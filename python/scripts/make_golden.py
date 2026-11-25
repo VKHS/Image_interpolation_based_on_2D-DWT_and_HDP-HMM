@@ -1,0 +1,219 @@
+"""Generate the golden test vectors used by the MATLAB test suite (matlab/tests/golden/*.mat).
+
+Every MATLAB function is checked against the Python reference on fixed inputs.
+Because both implementations use the same portable random number generator and
+consume it in the same order, even the Gibbs sampler is compared sweep by sweep.
+
+Run from the repository root:  python python/scripts/make_golden.py
+"""
+
+from __future__ import annotations
+
+import copy
+import sys
+from pathlib import Path
+
+import numpy as np
+import scipy.io as sio
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "python"))
+
+from dwt_hdphmm import Config, degrade, train  # noqa: E402
+from dwt_hdphmm.datasets import gallery  # noqa: E402
+from dwt_hdphmm.dwt import analysis_matrix, dwt2, idwt2, wavedec2, wzp  # noqa: E402
+from dwt_hdphmm.filter_learning import FilterLearningConfig, learn_filter, lm_fit  # noqa: E402
+from dwt_hdphmm.filters import (daub8_start, daubechies_filter, daubechies_magnitude, dct_design_matrix,  # noqa: E402
+                                half_to_amplitude, half_to_full, haar, paper_grid_amplitude, qmf)
+from dwt_hdphmm.hdphmm import HDPHMM, HDPHMMConfig, two_state_assignment  # noqa: E402
+from dwt_hdphmm.interscale import InterscaleConfig, chain_observations, predict_details, train_interscale  # noqa: E402
+from dwt_hdphmm.metrics import epsnr, fsim, phase_congruency, psnr, sobel_edge_mask, ssim  # noqa: E402
+from dwt_hdphmm.resize import resize_matrix  # noqa: E402
+from dwt_hdphmm.rng import PortableRNG  # noqa: E402
+from dwt_hdphmm.transband import cpcf_expand, spline_matrix, transband  # noqa: E402
+
+OUT = ROOT / "matlab" / "tests" / "golden"
+
+
+def save(name: str, **d) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    sio.savemat(OUT / f"{name}.mat", d, do_compression=True)
+    print(f"wrote {name}.mat")
+
+
+def state_dict(st, prefix=""):
+    return {prefix + "beta": st.beta, prefix + "pi0": st.pi0, prefix + "Pi": st.Pi, prefix + "mu": st.mu,
+            prefix + "sig2": st.sig2, prefix + "ra": st.ra, prefix + "rs2": st.rs2,
+            prefix + "alpha": st.alpha, prefix + "gamma": st.gamma}
+
+
+def cfg_dict(c: HDPHMMConfig):
+    return {k: float(v) if not isinstance(v, bool) else bool(v) for k, v in c.__dict__.items()}
+
+
+def main() -> None:
+    # ------------------------------------------------------------------ RNG
+    r = PortableRNG(2022)
+    u = r.uniform(1000)
+    nrm = r.normal(200)
+    shapes = np.array([0.3, 1.0, 2.5, 30.0, 1e-3])
+    lg = np.array([r.log_gamma(a) for a in shapes])
+    dirv = r.dirichlet([0.5, 1.0, 2.0, 1e-3])
+    bet = r.beta(2.0, 5.0)
+    save("golden_rng", seed=2022, u=u, nrm=nrm, shapes=shapes, lg=lg, dirv=dirv, bet=bet,
+         final_state=float(r.state), n_drawn=float(r.n_drawn))
+
+    # -------------------------------------------------------------- filters
+    c = daub8_start()
+    pos, grid = paper_grid_amplitude(c)
+    save("golden_filters", c_start=c, A_start=half_to_amplitude(c), h_sym=half_to_full(c), g_sym=qmf(half_to_full(c)),
+         db8=daubechies_filter(8), mag=daubechies_magnitude(np.linspace(0, np.pi, 33), 8), grid=grid,
+         D=dct_design_matrix(8))
+
+    # ------------------------------------------------------------------ DWT
+    rng = np.random.default_rng(11)
+    X = np.floor(rng.random((32, 48)) * 256)
+    hs = half_to_full(c)
+    LL, LH, HL, HH = dwt2(X, hs)
+    LLh, LHh, HLh, HHh = dwt2(X, haar())
+    LLp, LHp, HLp, HHp = dwt2(X, daubechies_filter(8), "periodic")
+    X64 = np.floor(rng.random((64, 64)) * 256)
+    dec = wavedec2(X64, hs, 3)
+    save("golden_dwt", X=X, LL=LL, LH=LH, HL=HL, HH=HH, LLh=LLh, LHh=LHh, HLh=HLh, HHh=HHh,
+         LLp=LLp, LHp=LHp, HLp=HLp, HHp=HHp, rec=idwt2(LL, LH, HL, HH, hs),
+         A32=analysis_matrix(hs, 32), P32=analysis_matrix(daubechies_filter(8), 32, "periodic"),
+         X64=X64, LL3=dec["LL"], LH1=dec[1][0], HL2=dec[2][1], HH3=dec[3][2],
+         Xs=X[:16, :24], wzp_out=wzp(X[:16, :24], hs))
+
+    # --------------------------------------------------------------- resize
+    hr = np.floor(rng.random((32, 32)) * 256)
+    save("golden_resize", Wd=resize_matrix(16, 8, 0.5, "bicubic", True),
+         Wu_bicubic=resize_matrix(8, 16, 2.0, "bicubic", True),
+         Wu_nearest=resize_matrix(8, 16, 2.0, "nearest", True),
+         Wu_bilinear=resize_matrix(8, 16, 2.0, "bilinear", True),
+         Wu_lanczos3=resize_matrix(8, 16, 2.0, "lanczos3", True),
+         hr=hr, lr_bicubic=degrade(hr, "bicubic"), lr_average=degrade(hr, "average"),
+         lr_bicubic_noq=degrade(hr, "bicubic", quantize=False))
+
+    # ------------------------------------------------------------ trans-band
+    B = rng.normal(size=(8, 12)) * 10
+    v = rng.normal(size=(9, 1))
+    save("golden_transband", B=B, S8=spline_matrix(8), S8g=spline_matrix(8, "grid"),
+         T_LH=transband(B, "LH"), T_HL=transband(B, "HL"), T_HH=transband(B, "HH"),
+         T_LHg=transband(B, "LH", alignment="grid"), T_LHs=transband(B, "LH", mode="spline"),
+         v=v, cp=cpcf_expand(v, 0), cpg=cpcf_expand(v, 0, "grid"))
+
+    # -------------------------------------------------------------- metrics
+    y, x = np.mgrid[0:64, 0:80]
+    im1 = np.floor(128 + 60 * np.sin(x / 7.0) * np.cos(y / 9.0) + 40 * (x > 40))
+    im2 = np.clip(np.floor(im1 + rng.normal(size=im1.shape) * 6), 0, 255)
+    big1 = np.kron(im1, np.ones((8, 8)))[:520, :600]
+    big2 = np.clip(big1 + np.kron(im2 - im1, np.ones((8, 8)))[:520, :600], 0, 255)
+    save("golden_metrics", im1=im1, im2=im2, psnr=psnr(im1, im2), ssim=ssim(im1, im2), fsim=fsim(im1, im2),
+         epsnr=epsnr(im1, im2), mask=sobel_edge_mask(im1).astype(np.float64), pc=phase_congruency(im1),
+         big1=big1, big2=big2, fsim_big=fsim(big1, big2))
+
+    # --------------------------------------------------------------- HDP-HMM
+    g = np.random.default_rng(5)
+    Y = g.normal(size=(60, 4))
+    Y[:, :2] += 2.0 * (g.random((60, 1)) < 0.5)
+    cfg = HDPHMMConfig(K=6, m0=0.0, k0=0.01, a0=2.0, b0=0.1)
+    m = HDPHMM(cfg, PortableRNG(77))
+    z0 = two_state_assignment(Y, 0.5)
+    m.init_params_from_assignment(Y, z0)
+    init = state_dict(m.state, "init_")
+    sweeps = {}
+    for it in range(3):
+        z = m.sweep(Y)
+        sweeps.update({f"z{it + 1}": z + 1})          # 1-based for MATLAB
+        sweeps.update(state_dict(m.state, f"s{it + 1}_"))
+    # leaf regression variant
+    W = g.normal(size=(60, 4)) * 3
+    Tt = g.normal(size=(60, 4)) * 3
+    W += 0.8 * Tt
+    Yl = np.hstack([Y[:, :3], np.full((60, 1), np.nan)])
+    cfgl = HDPHMMConfig(K=5, m0=0.0, k0=0.01, a0=2.0, b0=0.1, leaf=True, r0=0.0, l0=1.0, c0=2.0, d0=1.0)
+    ml = HDPHMM(cfgl, PortableRNG(78))
+    zl = two_state_assignment(Yl[:, :3], 0.5)
+    zl = np.hstack([zl, zl[:, 2:3]])
+    ml.init_params_from_assignment(Yl, zl, (W, Tt))
+    initl = state_dict(ml.state, "linit_")
+    leafs = {}
+    for it in range(2):
+        z = ml.sweep(Yl, (W, Tt))
+        leafs.update({f"lz{it + 1}": z + 1})
+        leafs.update(state_dict(ml.state, f"l{it + 1}_"))
+    # collapsed shared-path sweep
+    Ys = np.array([[1.0, 1.02, 0.9, 0.3, 0.01, 0.0]]) + 0.01 * g.normal(size=(5, 6))
+    cfgs = HDPHMMConfig(K=6, m0=0.5, k0=0.01, a0=2.0, b0=4e-4)
+    ms = HDPHMM(cfgs, PortableRNG(79))
+    seed = two_state_assignment(Ys[:1], 0.5)
+    ms.init_params_from_assignment(Ys[:1], seed)
+    shared = {"sinit_path": seed[0] + 1}
+    shared.update(state_dict(ms.state, "sinit_"))
+    path = seed[0].copy()
+    for it in range(3):
+        path = ms.sweep_shared_collapsed(Ys, path)
+        shared[f"spath{it + 1}"] = path + 1
+        shared.update(state_dict(ms.state, f"ss{it + 1}_"))
+    # CRP seating and CRT tables
+    mc = HDPHMM(cfgs, PortableRNG(80))
+    mc.init_params_from_assignment(Ys[:1], seed)
+    crp = mc.crp_seat(Ys[1], Ys[:1], seed) + 1
+    mt = HDPHMM(HDPHMMConfig(K=4), PortableRNG(81))
+    n0 = np.array([5.0, 0.0, 1.0, 0.0])
+    nn = np.array([[3, 0, 0, 1], [0, 0, 0, 0], [7, 2, 0, 0], [0, 0, 0, 9]], dtype=float)
+    tables = mt.sample_tables(n0, nn)
+    save("golden_hdphmm", Y=Y, cfg=cfg_dict(cfg), z0=z0 + 1, Yl=Yl, W=W, Tt=Tt, cfgl=cfg_dict(cfgl), zl0=zl + 1,
+         Ys=Ys, cfgs=cfg_dict(cfgs), crp=crp, n0=n0, nn=nn, tables=tables,
+         **init, **sweeps, **initl, **leafs, **shared)
+
+    # ----------------------------------------------------------- filter learning
+    pairs = []
+    gg = np.random.default_rng(9)
+    for _ in range(3):
+        hr = np.floor(np.clip(np.cumsum(gg.normal(size=(32, 32)) * 8, axis=1) + 128, 0, 255))
+        pairs.append((degrade(hr), hr))
+    c_lm, sse, cov = lm_fit(pairs[0][0], pairs[0][1], daub8_start(), 6)
+    fcfg = FilterLearningConfig(sweeps_per_pair=5, final_sweeps=20, lm_iters=4)
+    res = learn_filter(pairs, fcfg, PortableRNG(2022))
+    save("golden_filter_learning", X1=pairs[0][0], Y1=pairs[0][1], X2=pairs[1][0], Y2=pairs[1][1],
+         X3=pairs[2][0], Y3=pairs[2][1], c_lm=c_lm, sse=sse, cov=cov, c=res.c,
+         post_amp=res.posterior_amplitude, est=res.pair_estimates, n_states=np.array(res.n_states_trace, float),
+         alpha_trace=np.array(res.alpha_trace), gamma_trace=np.array(res.gamma_trace),
+         path=res.state_paths[0] + 1)
+
+    # ---------------------------------------------------------------- inter-scale
+    icfg = InterscaleConfig(sweeps=6, burn_in=2, thin=2, max_chains_per_pair=100)
+    icfg.hdp = copy.deepcopy(icfg.hdp)
+    icfg.hdp.K = 6
+    h = half_to_full(res.c)
+    ism = train_interscale(pairs, h, icfg, PortableRNG(2023))
+    d = {"h": h, "icfg_K": 6.0, "sweeps": 6.0, "burn_in": 2.0, "thin": 2.0, "max_chains": 100.0}
+    for name, om in ism.orient.items():
+        d[f"{name}_mean"] = om.mean
+        d[f"{name}_std"] = om.std
+        d[f"{name}_cg"] = om.constant_gain
+        d[f"{name}_ns"] = float(len(om.samples))
+        d[f"{name}_ra"] = np.stack([s.ra for s in om.samples])
+        d[f"{name}_mu"] = np.stack([s.mu for s in om.samples])
+        d[f"{name}_Pi"] = np.stack([s.Pi for s in om.samples])
+        d[f"{name}_z"] = om.final_z + 1
+    Xt = pairs[2][0]
+    bands, gains, shapes = predict_details(Xt, h, ism)
+    dec = wavedec2(Xt, h, 3)
+    save("golden_interscale", X1=pairs[0][0], Y1=pairs[0][1], X2=pairs[1][0], Y2=pairs[1][1],
+         X3=pairs[2][0], Y3=pairs[2][1], obs_LH=chain_observations(dec, 0),
+         bLH=bands[0], bHL=bands[1], bHH=bands[2], gLH=gains[0], **d)
+
+    # ------------------------------------------------------------------ pipeline
+    gal, info = gallery(["camera", "brick"], 3, patch=64, seed=3)
+    model = train(gal, Config.fast())
+    lr = degrade(gal[0][1])
+    save("golden_pipeline", gallery_r0=np.array([i[1] for i in info], float),
+         gallery_c0=np.array([i[2] for i in info], float), c=model.c, out=model.interpolate(lr),
+         lr=lr, hr0=gal[0][1])
+
+
+if __name__ == "__main__":
+    main()

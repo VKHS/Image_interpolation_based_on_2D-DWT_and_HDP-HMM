@@ -1,0 +1,129 @@
+PSNR,SSIM,EPSNR,image,fold,test_degradation,method
+29.898044,0.864123,21.574801,camera,A,bicubic,bicubic interpolation
+30.401552,0.878068,22.396964,camera,A,bicubic,Daub-8 start
+30.710182,0.886995,23.256295,camera,A,bicubic,learned on bicubic pairs
+30.558933,0.882450,22.885438,camera,A,bicubic,learned on average pairs
+29.989148,0.870470,21.624814,camera,A,average,bicubic interpolation
+30.319959,0.881328,22.330877,camera,A,average,Daub-8 start
+30.128441,0.880386,22.790283,camera,A,average,learned on bicubic pairs
+30.366007,0.882990,22.719871,camera,A,average,learned on average pairs
+36.322992,0.970058,31.372284,brick,A,bicubic,bicubic interpolation
+37.550621,0.975206,32.566176,brick,A,bicubic,Daub-8 start
+38.202931,0.974720,33.294921,brick,A,bicubic,learned on bicubic pairs
+37.934786,0.976049,33.073608,brick,A,bicubic,learned on average pairs
+36.383355,0.972219,31.219075,brick,A,average,bicubic interpolation
+37.437822,0.975610,32.240872,brick,A,average,Daub-8 start
+37.453746,0.970009,32.428294,brick,A,average,learned on bicubic pairs
+37.805566,0.975922,32.573899,brick,A,average,learned on average pairs
+31.039169,0.906763,21.650104,rocket,A,bicubic,bicubic interpolation
+31.465859,0.916069,22.064164,rocket,A,bicubic,Daub-8 start
+31.689939,0.920417,22.395322,rocket,A,bicubic,learned on bicubic pairs
+31.554120,0.918162,22.190613,rocket,A,bicubic,learned on average pairs
+31.179393,0.911906,21.691930,rocket,A,average,bicubic interpolation
+31.395255,0.918318,21.844576,rocket,A,average,Daub-8 start
+31.046363,0.913981,21.628560,rocket,A,average,learned on bicubic pairs
+31.341296,0.918114,21.845179,rocket,A,average,learned on average pairs
+32.895033,0.842164,23.949647,hubble,A,bicubic,bicubic interpolation
+33.745332,0.857463,25.378109,hubble,A,bicubic,Daub-8 start
+34.353038,0.864805,27.011827,hubble,A,bicubic,learned on bicubic pairs
+34.043479,0.860994,26.114896,hubble,A,bicubic,learned on average pairs
+33.097263,0.849241,24.126193,hubble,A,average,bicubic interpolation
+33.785576,0.859486,25.444449,hubble,A,average,Daub-8 start
+33.761406,0.851180,26.476122,hubble,A,average,learned on bicubic pairs
+33.997898,0.859405,26.147752,hubble,A,average,learned on average pairs
+30.419197,0.940127,21.226798,astronaut,B,bicubic,bicubic interpolation
+31.193964,0.948586,22.034576,astronaut,B,bicubic,Daub-8 start
+31.731058,0.951017,22.936518,astronaut,B,bicubic,learned on bicubic pairs
+31.468308,0.950973,22.472410,astronaut,B,bicubic,learned on average pairs
+30.612315,0.943382,21.343095,astronaut,B,average,bicubic interpolation
+31.206801,0.949426,22.004995,astronaut,B,average,Daub-8 start
+31.064614,0.944425,22.386098,astronaut,B,average,learned on bicubic pairs
+31.380216,0.950834,22.327784,astronaut,B,average,learned on average pairs
+23.357015,0.769047,18.790070,grass,B,bicubic,bicubic interpolation
+23.953333,0.806679,19.233701,grass,B,bicubic,Daub-8 start
+24.353005,0.834375,19.703306,grass,B,bicubic,learned on bicubic pairs
+24.144640,0.821356,19.505836,grass,B,bicubic,learned on average pairs
+23.521713,0.781976,18.656451,grass,B,average,bicubic interpolation
+23.946519,0.813420,18.842032,grass,B,average,Daub-8 start
+23.688374,0.820065,18.737585,grass,B,average,learned on bicubic pairs
+24.014108,0.823466,18.991707,grass,B,average,learned on average pairs
+32.720898,0.908890,26.250358,text,B,bicubic,bicubic interpolation
+33.817642,0.922501,27.428631,text,B,bicubic,Daub-8 start
+34.654398,0.927577,28.834347,text,B,bicubic,learned on bicubic pairs
+34.265035,0.926379,28.042512,text,B,bicubic,learned on average pairs
+32.943966,0.913977,26.369187,text,B,average,bicubic interpolation
+33.881983,0.923715,27.382940,text,B,average,Daub-8 start
+33.943642,0.916474,28.173377,text,B,average,learned on bicubic pairs
+34.231622,0.925309,27.953803,text,B,average,learned on average pairs
+50.453167,0.991856,48.095135,retina,B,bicubic,bicubic interpolation
+51.031693,0.992812,48.965461,retina,B,bicubic,Daub-8 start
+51.069303,0.992864,49.289877,retina,B,bicubic,learned on bicubic pairs
+51.198337,0.993113,49.328726,retina,B,bicubic,learned on average pairs
+50.491742,0.992280,48.043188,retina,B,average,bicubic interpolation
+50.974368,0.993051,48.772010,retina,B,average,Daub-8 start
+50.641877,0.992436,48.650774,retina,B,average,learned on bicubic pairs
+51.146309,0.993303,49.132657,retina,B,average,learned on average pairs
+33.874038,0.906615,28.865676,chelsea,C,bicubic,bicubic interpolation
+34.462826,0.920066,29.354349,chelsea,C,bicubic,Daub-8 start
+34.815824,0.928645,29.729432,chelsea,C,bicubic,learned on bicubic pairs
+34.623139,0.924332,29.589485,chelsea,C,bicubic,learned on average pairs
+34.046374,0.912177,28.704313,chelsea,C,average,bicubic interpolation
+34.446135,0.922754,28.831560,chelsea,C,average,Daub-8 start
+34.189672,0.922710,28.561836,chelsea,C,average,learned on bicubic pairs
+34.472892,0.924781,28.933586,chelsea,C,average,learned on average pairs
+27.491709,0.877533,23.131823,gravel,C,bicubic,bicubic interpolation
+28.426074,0.901320,23.952026,gravel,C,bicubic,Daub-8 start
+29.105177,0.914529,24.959324,gravel,C,bicubic,learned on bicubic pairs
+28.776704,0.909565,24.450255,gravel,C,bicubic,learned on average pairs
+27.700338,0.884895,23.121285,gravel,C,average,bicubic interpolation
+28.470783,0.904126,23.752416,gravel,C,average,Daub-8 start
+28.442890,0.903179,24.304311,gravel,C,average,learned on bicubic pairs
+28.719415,0.909546,24.207326,gravel,C,average,learned on average pairs
+27.348876,0.835364,19.457173,coins,C,bicubic,bicubic interpolation
+27.942318,0.854445,20.228644,coins,C,bicubic,Daub-8 start
+28.296992,0.861151,21.155446,coins,C,bicubic,learned on bicubic pairs
+28.113066,0.859036,20.699215,coins,C,bicubic,learned on average pairs
+27.512924,0.844230,19.570351,coins,C,average,bicubic interpolation
+27.921102,0.857379,20.270078,coins,C,average,Daub-8 start
+27.673523,0.846193,20.887858,coins,C,average,learned on bicubic pairs
+27.956953,0.857611,20.641197,coins,C,average,learned on average pairs
+29.325849,0.876329,21.377075,coffee,D,bicubic,bicubic interpolation
+29.980518,0.894467,22.096391,coffee,D,bicubic,Daub-8 start
+30.454316,0.905863,22.795198,coffee,D,bicubic,learned on bicubic pairs
+30.191502,0.899948,22.467724,coffee,D,bicubic,learned on average pairs
+29.539585,0.884147,21.473297,coffee,D,average,bicubic interpolation
+30.054666,0.900108,21.968996,coffee,D,average,Daub-8 start
+29.835363,0.899925,21.962904,coffee,D,average,learned on bicubic pairs
+30.167669,0.903432,22.236825,coffee,D,average,learned on average pairs
+33.093655,0.906540,30.128104,ihc,D,bicubic,bicubic interpolation
+34.285152,0.929094,31.300892,ihc,D,bicubic,Daub-8 start
+35.174119,0.943029,32.430705,ihc,D,bicubic,learned on bicubic pairs
+34.715475,0.936384,31.887613,ihc,D,bicubic,learned on average pairs
+33.375572,0.914257,30.148881,ihc,D,average,bicubic interpolation
+34.415710,0.933066,31.030349,ihc,D,average,Daub-8 start
+34.531725,0.937031,31.433068,ihc,D,average,learned on bicubic pairs
+34.789942,0.938650,31.586230,ihc,D,average,learned on average pairs
+24.475108,0.957119,9.803944,horse,D,bicubic,bicubic interpolation
+25.027453,0.954965,10.304726,horse,D,bicubic,Daub-8 start
+25.534657,0.939227,10.873511,horse,D,bicubic,learned on bicubic pairs
+25.319408,0.954005,10.546598,horse,D,bicubic,learned on average pairs
+24.818536,0.960732,10.124069,horse,D,average,bicubic interpolation
+25.382232,0.954467,10.677436,horse,D,average,Daub-8 start
+25.763076,0.932803,11.246215,horse,D,average,learned on bicubic pairs
+25.648926,0.951084,10.912820,horse,D,average,learned on average pairs
+10.387997,0.304896,19.421751,zoneplate,S,bicubic,bicubic interpolation
+10.590584,0.347499,16.248006,zoneplate,S,bicubic,Daub-8 start
+10.667069,0.369588,14.583331,zoneplate,S,bicubic,learned on bicubic pairs
+10.609878,0.350500,16.753646,zoneplate,S,bicubic,learned on average pairs
+10.423244,0.352785,16.116944,zoneplate,S,average,bicubic interpolation
+10.439981,0.389781,12.819170,zoneplate,S,average,Daub-8 start
+10.022433,0.387328,10.904817,zoneplate,S,average,learned on bicubic pairs
+10.312585,0.384021,13.203713,zoneplate,S,average,learned on average pairs
+20.531480,0.897441,15.301656,siemens,S,bicubic,bicubic interpolation
+21.315136,0.912386,15.863112,siemens,S,bicubic,Daub-8 start
+21.952742,0.916210,16.605227,siemens,S,bicubic,learned on bicubic pairs
+21.667317,0.914877,16.348192,siemens,S,bicubic,learned on average pairs
+20.692638,0.904099,15.264883,siemens,S,average,bicubic interpolation
+21.358693,0.915444,15.729847,siemens,S,average,Daub-8 start
+21.547717,0.908912,16.164098,siemens,S,average,learned on bicubic pairs
+21.678247,0.917749,16.142946,siemens,S,average,learned on average pairs

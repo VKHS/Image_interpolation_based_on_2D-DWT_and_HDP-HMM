@@ -1,0 +1,374 @@
+"""Block diagrams of the method (Graphviz).  Writes docs/diagrams/*.dot, *.svg and *.png.
+
+Run from the repository root:  python python/scripts/make_diagrams.py
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "docs" / "diagrams"
+
+INK = "#191919"
+INK2 = "#666666"
+BLUE = "#257de0"
+BLUE_BG = "#e8f1fc"
+RED = "#ec4647"
+RED_BG = "#fde9e9"
+DATA_BG = "#f4f4f4"
+OUT_BG = "#e7f5ea"
+GREEN = "#008a17"
+EDGE = "#7a7a7a"
+
+HEADER = f"""
+  graph [fontname="DejaVu Sans", fontsize=11, color="{INK2}", fontcolor="{INK}", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="{INK2}", fontcolor="{INK}", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="{EDGE}", fontcolor="{INK2}", arrowsize=0.7, penwidth=1.1];
+"""
+
+
+def lab(title: str, *lines: str, size: int = 9) -> str:
+    body = "".join(f'<BR/><FONT POINT-SIZE="{size}" COLOR="{INK2}">{ln}</FONT>' for ln in lines)
+    return f"<<B>{title}</B>{body}>"
+
+
+SUB = dict(zip("0123456789aehijklmnoprstuvx+", "₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₊"))
+SUP = dict(zip("0123456789Tn+−", "⁰¹²³⁴⁵⁶⁷⁸⁹ᵀⁿ⁺⁻"))
+
+
+def unicode_scripts(src: str) -> str:
+    """Replace <SUB>/<SUP> by Unicode sub/superscripts where every character has one
+    (avoids the baseline shift that makes HTML sub/superscripts touch the next line)."""
+    import re
+
+    def conv(table, m):
+        txt = m.group(1)
+        return "".join(table[ch] for ch in txt) if all(ch in table for ch in txt) else m.group(0)
+    src = re.sub(r"<SUB>([^<]+)</SUB>", lambda m: conv(SUB, m), src)
+    return re.sub(r"<SUP>([^<]+)</SUP>", lambda m: conv(SUP, m), src)
+
+
+def render(name: str, src: str) -> None:
+    src = unicode_scripts(src)
+    OUT.mkdir(parents=True, exist_ok=True)
+    dot = OUT / f"{name}.dot"
+    dot.write_text(src, encoding="utf-8")
+    subprocess.run(["dot", "-Tsvg", str(dot), "-o", str(OUT / f"{name}.svg")], check=True)
+    subprocess.run(["dot", "-Tpng", "-Gdpi=170", str(dot), "-o", str(OUT / f"{name}.png")], check=True)
+    print("wrote", name)
+
+
+# ----------------------------------------------------------------------------------- 1
+def pipeline_overview() -> str:
+    seed_line = (f"two-state seed: <FONT COLOR='{BLUE}'>blue = passband</FONT>, "
+                 f"<FONT COLOR='{RED}'>red = stopband</FONT>")
+    t1 = lab("Daub-8 in the frequency domain",
+             "Daub-8 magnitude |H(πk/8)|, k = 0…7  (16-point grid, DC at position 9)", seed_line)
+    return f"""digraph pipeline {{
+{HEADER}
+  rankdir=TB; compound=true; newrank=true;
+  label=<<B>Image interpolation based on 2D-DWT and HDP-HMM — complete workflow</B>>; labelloc=t; fontsize=13;
+
+  subgraph cluster_train {{
+    label=<<B>TRAINING</B>  <FONT COLOR="{INK2}">(offline, small LR–HR gallery)</FONT>>; style="rounded"; color="{BLUE}";
+    T0 [fillcolor="{DATA_BG}", label={lab("Gallery of J LR–HR pairs (X<SUB>j</SUB>, Y<SUB>j</SUB>)", "128×128 HR patches, J = 10…50 (default 30)", "LR = imresize(HR, ½, bicubic); test image never in its own gallery")}];
+    T1 [fillcolor="{BLUE_BG}", color="{BLUE}", label={t1}];
+    T2 [label={lab("Highest-PSNR filter of pair j", "Levenberg–Marquardt on Ŷ = AᵀX₂A,  X₂ = 2Xⱼ  (LR as LL₀; A built from the taps)", "DC held at √2 (normalised scaling filter)", "→ frequency coefficients a<SUB>j</SUB> (7 free bins) + Laplace precisions w<SUB>j</SUB>")}];
+    T3 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("Chinese-restaurant seating  (Eq. 4–10)", "first pair seated against the two-state seed;", "existing table ∝ n<SUB>k</SUB>/(n+α)·N(x; m<SUB>k</SUB>, v<SUB>k</SUB>),  new table ∝ α/(n+α)·N(x; m<SUB>0</SUB>, v<SUB>0</SUB>)")}];
+    T4 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("Blocked Gibbs cycle — HDP-HMM over the frequency bins", "① node blocks re-seated with the collapsed conditional (Eq. 4–10)", "② CRT tables → β ~ Dir(γ/K + m),  π<SUB>j</SUB> ~ Dir(αβ + n<SUB>j</SUB>)   (Eq. 3)", "③ (μ<SUB>k</SUB>, σ²<SUB>k</SUB>) ~ NIG, every pair weighted by its precision", "④ α, γ auxiliary-variable updates")}];
+    T5 [label={lab("Posterior filter of the cycle", "posterior mean amplitude per bin → symmetric 16-tap h", "(symmetrising step)   g[n] = (−1)<SUP>n</SUP> h[L−1−n]")}];
+    T6 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("Learned 2D-DWT filter bank (h, g)", "16 taps, linear phase, Σh = √2;  mid-band boost |H|/√2 ≈ 1.3 near 0.39π")}];
+    T7 [label={lab("Inter-scale training data", "3-level DWT of X<SUB>j</SUB>;  residual R<SUB>j</SUB> = Y<SUB>j</SUB> − WZP(X<SUB>j</SUB>)", "true level-0 bands W<SUB>0</SUB>;  trans-band shapes T of level 1")}];
+    T8 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("Inter-scale HDP-HMM  (one per orientation)", "chains level 3 → 2 → 1 → 0 (Fig. 5),  log-magnitude emissions", "leaf regression on the 2×2 children:  w ~ N(a<SUB>k</SUB> t, s²<SUB>k</SUB>)", "blocked Gibbs: FFBS, CRT, β, π, (μ, σ²), (a, s²), α, γ")}];
+    T9 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("Posterior samples", "gains a<SUB>k</SUB>, transitions Π, emissions (μ<SUB>k</SUB>, σ²<SUB>k</SUB>)")}];
+    T0 -> T2; T1 -> T2 [label=" start (pair 1)"]; T1 -> T3 [label=" seed"];
+    T2 -> T3; T3 -> T4; T4 -> T5;
+    T5 -> T2 [label=" next pair j+1:\\n posterior → initial distribution", color="{BLUE}", fontcolor="{BLUE}", constraint=false];
+    T5 -> T6 [label=" after pair J"]; T6 -> T7; T0 -> T7 [constraint=false]; T7 -> T8; T8 -> T9;
+  }}
+
+  subgraph cluster_infer {{
+    label=<<B>INTERPOLATION</B>  <FONT COLOR="{INK2}">(per LR image, 2×)</FONT>>; style="rounded"; color="{GREEN}";
+    I0 [fillcolor="{DATA_BG}", label={lab("LR image X", "N × M")}];
+    I1 [label={lab("3-level 2D-DWT with (h, g)", "LH<SUB>j</SUB>, HL<SUB>j</SUB>, HH<SUB>j</SUB>, j = 1,2,3  and  LL<SUB>3</SUB>  (Fig. 1)")}];
+    I2 [label={lab("Trans-band computation  (Sect. 2-E)", "LH: cubic spline row-wise, curvature-preserving fit column-wise", "HL: transposed rule;  HH: spline in both directions", "level-0 sample p at level-1 coordinate p/2 − ¼")}];
+    I3 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("Coarse-to-fine chains", "levels 3, 2, 1 observed; level 0 hidden", "forward filtering → P(z<SUB>0</SUB> = k | y<SUB>3</SUB>, y<SUB>2</SUB>, y<SUB>1</SUB>)")}];
+    I4 [label={lab("Gain map", "G = Σ<SUB>k</SUB> P(z<SUB>0</SUB> = k) a<SUB>k</SUB>, averaged over posterior samples")}];
+    I5 [label={lab("Level-0 sub-bands", "LH<SUB>0</SUB>, HL<SUB>0</SUB>, HH<SUB>0</SUB> = (G ↑2) ⊙ T")}];
+    I6 [label={lab("Inverse 2D-DWT  (Fig. 2, Fig. 9)", "LL<SUB>0</SUB> = 2X  (LR image as the level-0 LL sub-band)")}];
+    I7 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("HR image Ŷ", "2N × 2M")}];
+    I0 -> I1 -> I2 -> I5; I1 -> I3 -> I4 -> I5; I5 -> I6; I0 -> I6 [label=" LL₀ = 2X"]; I6 -> I7;
+  }}
+  T6 -> I1 [lhead=cluster_infer, color="{GREEN}", penwidth=1.6, label=" filters"];
+  T9 -> I4 [color="{GREEN}", penwidth=1.6, label=" posterior"];
+}}
+"""
+
+
+# ----------------------------------------------------------------------------------- 2
+def filter_bank() -> str:
+    def stage(prefix: str, src: str, lvl: int) -> str:
+        return f"""
+    {prefix}_r_h [label=<row-wise<BR/>LPF ↓2>]; {prefix}_r_g [label=<row-wise<BR/>HPF ↓2>];
+    {src} -> {prefix}_r_h; {src} -> {prefix}_r_g;
+    {prefix}_LL [fillcolor="{DATA_BG}", label=<LL<SUB>{lvl}</SUB>>]; {prefix}_LH [fillcolor="{BLUE_BG}", color="{BLUE}", label=<LH<SUB>{lvl}</SUB>>];
+    {prefix}_HL [fillcolor="{BLUE_BG}", color="{BLUE}", label=<HL<SUB>{lvl}</SUB>>]; {prefix}_HH [fillcolor="{BLUE_BG}", color="{BLUE}", label=<HH<SUB>{lvl}</SUB>>];
+    {prefix}_r_h -> {prefix}_LL [label="col LPF ↓2"]; {prefix}_r_h -> {prefix}_LH [label="col HPF ↓2"];
+    {prefix}_r_g -> {prefix}_HL [label="col LPF ↓2"]; {prefix}_r_g -> {prefix}_HH [label="col HPF ↓2"];
+"""
+    return f"""digraph fb {{
+{HEADER}
+  rankdir=LR; nodesep=0.18; ranksep=0.45;
+  label=<<B>Analysis, trans-band computation and synthesis (Fig. 9 written as matrices)</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">LH = A<SUB>g</SUB> X A<SUB>h</SUB><SUP>T</SUP>,  HL = A<SUB>h</SUB> X A<SUB>g</SUB><SUP>T</SUP>,  HH = A<SUB>g</SUB> X A<SUB>g</SUB><SUP>T</SUP>,  LL = A<SUB>h</SUB> X A<SUB>h</SUB><SUP>T</SUP>;   synthesis = transpose;   half-sample symmetric extension</FONT>>;
+  labelloc=t; fontsize=12;
+  X [fillcolor="{DATA_BG}", label=<<B>LR image X</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">N × M</FONT>>];
+  subgraph cluster_l1 {{ label="level 1"; style=rounded; color="#c2c2c2"; {stage('a', 'X', 1)} }}
+  subgraph cluster_l2 {{ label="level 2"; style=rounded; color="#c2c2c2"; {stage('b', 'a_LL', 2)} }}
+  subgraph cluster_l3 {{ label="level 3"; style=rounded; color="#c2c2c2"; {stage('c', 'b_LL', 3)} }}
+  TB [shape=box, fillcolor="{BLUE_BG}", color="{BLUE}", label=<<B>trans-band computation</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">LH<SUB>1</SUB>, HL<SUB>1</SUB>, HH<SUB>1</SUB> → 2× expansion<BR/>levels 3→2→1 chains → gains (HDP-HMM)</FONT>>];
+  a_LH -> TB; a_HL -> TB; a_HH -> TB;
+  b_LH -> TB [style=invis]; c_LH -> TB [color="{BLUE}", label="chains"]; b_HL -> TB [color="{BLUE}"];
+  LL0 [fillcolor="{DATA_BG}", label=<LL<SUB>0</SUB> = 2X>]; LH0 [fillcolor="{OUT_BG}", color="{GREEN}", label=<LH<SUB>0</SUB>>];
+  HL0 [fillcolor="{OUT_BG}", color="{GREEN}", label=<HL<SUB>0</SUB>>]; HH0 [fillcolor="{OUT_BG}", color="{GREEN}", label=<HH<SUB>0</SUB>>];
+  X -> LL0 [label="×2", constraint=false]; TB -> LH0; TB -> HL0; TB -> HH0;
+  s_cl [label=<↑2 col LPF>]; s_ch [label=<↑2 col HPF>]; s_cl2 [label=<↑2 col LPF>]; s_ch2 [label=<↑2 col HPF>];
+  LL0 -> s_cl; LH0 -> s_ch; HL0 -> s_cl2; HH0 -> s_ch2;
+  plus1 [shape=circle, label="+", width=0.3, fixedsize=true]; plus2 [shape=circle, label="+", width=0.3, fixedsize=true];
+  s_cl -> plus1; s_ch -> plus1; s_cl2 -> plus2; s_ch2 -> plus2;
+  s_rl [label=<↑2 row LPF>]; s_rh [label=<↑2 row HPF>];
+  plus1 -> s_rl; plus2 -> s_rh;
+  plus3 [shape=circle, label="+", width=0.3, fixedsize=true];
+  s_rl -> plus3; s_rh -> plus3;
+  HR [fillcolor="{OUT_BG}", color="{GREEN}", label=<<B>HR image Ŷ</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">2N × 2M</FONT>>];
+  plus3 -> HR;
+}}
+"""
+
+
+# ----------------------------------------------------------------------------------- 3
+def graphical_model_png() -> None:
+    """Plate diagram of the HDP-HMM drawn with matplotlib (exact placement, 1 unit = 1 inch)."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch
+
+    plt.rcParams["font.family"] = "DejaVu Sans"
+    W, Hh = 14.0, 7.7
+    fig = plt.figure(figsize=(W, Hh), dpi=170)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, Hh)
+    ax.axis("off")
+    R = 0.3
+
+    def node(x, y, txt, observed=False, target=False):
+        fc = DATA_BG if observed else (BLUE_BG if target else "white")
+        ax.add_patch(Circle((x, y), R, facecolor=fc, edgecolor=BLUE if target else INK2, lw=1.3, zorder=3))
+        ax.text(x, y, txt, ha="center", va="center", fontsize=13, color=INK, zorder=4)
+
+    def box(x0, y0, w, h, title, sub=None, color=INK2, tcolor=INK):
+        ax.add_patch(FancyBboxPatch((x0, y0), w, h, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                    facecolor="none", edgecolor=color, lw=1.2, zorder=1))
+        ax.text(x0 + 0.18, y0 + h - 0.14, title, ha="left", va="top", fontsize=11.5, color=tcolor,
+                fontweight="bold", zorder=2)
+        if sub:
+            ax.text(x0 + 0.18, y0 + h - 0.48, sub, ha="left", va="top", fontsize=10, color=INK2, zorder=2)
+
+    def arrow(p, q, color=EDGE, dashed=False, sa=22, sb=22, rad=0.0):
+        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=13, color=color, lw=1.25,
+                                     linestyle=(0, (4, 3)) if dashed else "-", shrinkA=sa, shrinkB=sb,
+                                     connectionstyle=f"arc3,rad={rad}", zorder=2))
+
+    def note(x, y, txt):
+        ax.text(x, y, txt, fontsize=10, color=INK2, ha="left", va="center")
+
+    ax.text(W / 2, Hh - 0.2, "HDP-HMM as implemented (Eq. 1–3, Fig. 5–6)", ha="center", va="top",
+            fontsize=15, fontweight="bold", color=INK)
+    ax.text(W / 2, Hh - 0.6, "shaded = observed   ·   boxes = repetition   ·   groups Gⱼ = transition "
+            "distributions out of each state (G-Blue, G-Red, … opened on demand)", ha="center", va="top",
+            fontsize=10.5, color=INK2)
+    # ---- global measures (left)
+    ax.text(0.8, 6.3, "γ", fontsize=16, ha="center", va="center", color=INK)
+    node(0.8, 5.2, "β")
+    arrow((0.8, 6.3), (0.8, 5.2), sa=10)
+    note(0.92, 5.78, "Dir(γ/K)")
+    ax.text(3.6, 6.3, "α", fontsize=16, ha="center", va="center", color=INK)
+    box(1.6, 3.95, 2.75, 1.75, "groups j = 1…K", "(G-Blue, G-Red, …)", color=BLUE, tcolor=BLUE)
+    node(3.6, 4.45, "πⱼ")
+    arrow((3.6, 6.3), (3.6, 4.45), sa=10)
+    note(3.72, 5.95, "Dir(αβ)")
+    arrow((0.8, 5.2), (3.6, 4.45), rad=0.15)
+    ax.text(3.2, 3.25, "H = NIG(m₀, k₀, a₀, b₀)", fontsize=12, ha="center", va="center", color=INK)
+    box(1.3, 0.9, 2.7, 1.6, "atoms k = 1…K", color="#c2c2c2")
+    node(3.3, 1.4, "θₖ")
+    arrow((3.3, 3.05), (3.3, 1.4), sa=4)
+    note(3.42, 2.75, "θₖ = (μₖ, σ²ₖ)")
+    # ---- filter-learning chain (top right)
+    box(4.7, 3.85, 9.1, 2.8, "filter learning — one chain over the frequency bins t = 1…7",
+        "aᵢₜ ~ N(μ(zₜ), σ²(zₜ) / wᵢₜ),  i = 1…J pairs,  wᵢₜ = precision of pair i's Laplace likelihood")
+    xs = [5.8, 7.5, 9.2, 10.9]
+    for i, (x, zl, al) in enumerate(zip(xs, ["z₁", "z₂", "…", "z₇"], ["aᵢ₁", "aᵢ₂", "…", "aᵢ₇"])):
+        if zl == "…":
+            ax.text(x, 5.3, "…", fontsize=18, ha="center", va="center", color=INK2)
+            ax.text(x, 4.3, "…", fontsize=18, ha="center", va="center", color=INK2)
+        else:
+            node(x, 5.3, zl)
+            node(x, 4.3, al, observed=True)
+            arrow((x, 5.3), (x, 4.3))
+        if i < 3:
+            arrow((x, 5.3), (xs[i + 1], 5.3), sa=22 if zl != "…" else 12, sb=22 if i + 1 != 2 else 12)
+    note(11.6, 4.8, "blue (passband) → transition\n→ red (stopband) bins")
+    # ---- inter-scale chain (bottom right)
+    box(4.7, 0.3, 9.1, 3.2, "inter-scale model — one chain per level-1 coefficient",
+        "quad-tree path level 3 → 0;  yₗ = standardised log2(1 + |W|);  z₀ hidden at test time")
+    xs2 = [5.8, 7.5, 9.2, 10.9]
+    for i, (x, zl) in enumerate(zip(xs2, ["z₃", "z₂", "z₁", "z₀"])):
+        node(x, 2.0, zl, target=(zl == "z₀"))
+        if i < 3:
+            node(x, 1.0, ["y₃", "y₂", "y₁"][i], observed=True)
+            arrow((x, 2.0), (x, 1.0))
+            arrow((x, 2.0), (xs2[i + 1], 2.0))
+    ax.add_patch(FancyBboxPatch((10.15, 0.72), 1.5, 0.56, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                facecolor=DATA_BG, edgecolor=INK2, lw=1.1, zorder=3))
+    ax.text(10.9, 1.08, "(w, t) × 4 children", fontsize=9.5, ha="center", va="center", color=INK, zorder=4)
+    ax.text(10.9, 0.86, "w ~ N(aₖ t, s²ₖ)", fontsize=9, ha="center", va="center", color=INK2, zorder=4)
+    arrow((10.9, 2.0), (10.9, 1.28), sb=2)
+    note(11.85, 1.6, "training only:\ngain aₖ per state")
+    # ---- couplings
+    arrow((3.6, 4.45), (5.8, 5.3), color=BLUE, dashed=True)
+    arrow((3.6, 4.45), (5.8, 2.0), color=BLUE, dashed=True, rad=-0.25)
+    arrow((3.3, 1.4), (5.8, 4.3), dashed=True, rad=-0.1)
+    arrow((3.3, 1.4), (5.8, 1.0), dashed=True)
+    for ext in ("png", "svg"):
+        fig.savefig(OUT / f"hdp_hmm_graphical_model.{ext}", facecolor="white")
+    plt.close(fig)
+    print("wrote hdp_hmm_graphical_model")
+
+
+# ----------------------------------------------------------------------------------- 4
+def gibbs_cycle() -> str:
+    return f"""digraph gibbs {{
+{HEADER}
+  rankdir=TB; nodesep=0.3; ranksep=0.32;
+  label=<<B>One blocked Gibbs sweep ("full cycle", Fig. 3: learning box steps 3 → 2 → 1)</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">random numbers are consumed in exactly this order in Python and MATLAB (portable MINSTD generator)</FONT>>;
+  labelloc=t; fontsize=12;
+  A [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("① state update  — posterior of the clusters", "filter learning: each frequency bin (block of J observations) re-seated with", "P(zₜ = k | ·) ∝ Π[z(t−1), k] · Π[k, z(t+1)] · p(a(·, t) | other blocks in k)   (Eq. 4–10, one uniform per bin)", "inter-scale model: forward filtering, backward sampling of all chains (one uniform per node)")}];
+  B [label={lab("② transition counts", "n<SUB>0k</SUB> (first node), n<SUB>jk</SUB> (j → k)")}];
+  C [label={lab("③ auxiliary table counts (Chinese restaurant tables)", "mⱼₖ = Σ (i = 1…nⱼₖ) Bernoulli( αβₖ / (αβₖ + i − 1) )")}];
+  D [label={lab("④ global weights", "β ~ Dir(γ/K + Σ<SUB>j</SUB> m<SUB>jk</SUB>)")}];
+  E [label={lab("⑤ group weights  (G-Blue, G-Red, …)", "π₀ ~ Dir(αβ + n₀),   πⱼ ~ Dir(αβ + nⱼ)   (nⱼ = counts out of state j)")}];
+  F [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("⑥ mixture parameters  (μ, σ)", "σ²<SUB>k</SUB> ~ IG(a<SUB>n</SUB>, b<SUB>n</SUB>),  μ<SUB>k</SUB> ~ N(m<SUB>n</SUB>, σ²<SUB>k</SUB>/k<SUB>n</SUB>)   (precision-weighted NIG)", "inter-scale leaf: s²<SUB>k</SUB> ~ IG,  a<SUB>k</SUB> ~ N   (Bayesian regression gain)")}];
+  G [label={lab("⑦ hyper-parameters  (α, G)", "α | tables: Beta/Bernoulli auxiliaries, Gamma draw;  γ | dishes: η ~ Beta, Gamma mixture")}];
+  K [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("keep sample after burn-in", "filter: running mean of μ(zₜ) per bin;  inter-scale: thinned snapshots")}];
+  A -> B -> C -> D -> E -> F -> G -> K;
+  K -> A [label=" next sweep", constraint=false, color="{BLUE}", fontcolor="{BLUE}"];
+}}
+"""
+
+
+# ----------------------------------------------------------------------------------- 5
+def two_state_png() -> None:
+    """Fig. 5 analogue: two-state transitions between consecutive nodes plus HDP-opened states."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+
+    plt.rcParams["font.family"] = "DejaVu Sans"
+    W, Hh = 11.0, 6.4
+    fig = plt.figure(figsize=(W, Hh), dpi=170)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, W)
+    ax.set_ylim(0, Hh)
+    ax.axis("off")
+
+    def state(x, y, title, sub, fc, ec, dashed=False):
+        ax.add_patch(FancyBboxPatch((x - 1.05, y - 0.38), 2.1, 0.76, boxstyle="round,pad=0.02,rounding_size=0.14",
+                                    facecolor=fc, edgecolor=ec, lw=1.4, linestyle=(0, (4, 3)) if dashed else "-",
+                                    zorder=3))
+        ax.text(x, y + 0.1, title, ha="center", va="center", fontsize=11.5, fontweight="bold",
+                color=INK if not dashed else INK2, zorder=4)
+        ax.text(x, y - 0.18, sub, ha="center", va="center", fontsize=9.5, color=INK2, zorder=4)
+
+    def arrow(p, q, color=EDGE, lw=1.3, dashed=False, rad=0.0, label=None, lpos=0.5, loff=(0, 0.12)):
+        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=14, color=color, lw=lw,
+                                     linestyle=(0, (4, 3)) if dashed else "-",
+                                     connectionstyle=f"arc3,rad={rad}", zorder=2))
+        if label:
+            x = p[0] + lpos * (q[0] - p[0]) + loff[0]
+            y = p[1] + lpos * (q[1] - p[1]) + loff[1]
+            ax.text(x, y, label, fontsize=12, color=INK, ha="center", va="center",
+                    bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none"), zorder=5)
+
+    ax.text(W / 2, Hh - 0.22, "Two-state model (Fig. 4–5) and its nonparametric extension", ha="center",
+            va="top", fontsize=14, fontweight="bold", color=INK)
+    ax.text(W / 2, Hh - 0.62, r"$f_W(w)=P(\mathrm{red})\,\mathcal{N}(w;\mu_{red},\sigma^2_{red})"
+            r"+P(\mathrm{blue})\,\mathcal{N}(w;\mu_{blue},\sigma^2_{blue})$   (Eq. 2) is the K = 2 case",
+            ha="center", va="top", fontsize=11, color=INK2)
+    xl, xr = 2.4, 8.6
+    for x, k in ((xl, "k − 1"), (xr, "k")):
+        ax.add_patch(FancyBboxPatch((x - 1.45, 1.35), 2.9, 3.85, boxstyle="round,pad=0.02,rounding_size=0.18",
+                                    facecolor="none", edgecolor="#c2c2c2", lw=1.1, zorder=1))
+        ax.text(x, 5.02, f"node {k}", ha="center", va="center", fontsize=11.5, color=INK)
+        state(x, 4.25, "state 0 (blue)", "large / central", BLUE_BG, BLUE)
+        state(x, 3.05, "state 1 (red)", "small / marginal", RED_BG, RED)
+        state(x, 1.9, "new state", "opened by the HDP", "white", "#c2c2c2", dashed=True)
+        ax.add_patch(FancyBboxPatch((x - 0.55, 0.25), 1.1, 0.6, boxstyle="round,pad=0.02,rounding_size=0.1",
+                                    facecolor=DATA_BG, edgecolor=INK2, lw=1.2, zorder=3))
+        sup = "k-1" if "1" in k else "k"
+        ax.text(x, 0.55, f"$W_i^{{{sup}}}$", ha="center", va="center", fontsize=13, color=INK, zorder=4)
+        ax.plot([x, x], [1.35, 0.85], color=INK2, lw=1.1, zorder=1)
+    a, b = xl + 1.05, xr - 1.05
+    arrow((a, 4.25), (b, 4.25), label="$T^{00}$", lpos=0.5)
+    arrow((a, 3.05), (b, 3.05), label="$T^{11}$", lpos=0.5)
+    arrow((a, 4.2), (b, 3.1), label="$T^{01}$", lpos=0.28, loff=(0, 0.05))
+    arrow((a, 3.1), (b, 4.2), label="$T^{10}$", lpos=0.72, loff=(0, 0.05))
+    arrow((a, 4.1), (b, 1.95), color="#b5b5b5", dashed=True)
+    arrow((a, 2.95), (b, 1.85), color="#b5b5b5", dashed=True)
+    ax.text(W / 2, 1.25, "transition rows πⱼ ~ DP(α, β): each state can open new states", ha="center",
+            va="center", fontsize=9.5, color=INK2)
+    for ext in ("png", "svg"):
+        fig.savefig(OUT / f"two_state_model.{ext}", facecolor="white")
+    plt.close(fig)
+    print("wrote two_state_model")
+
+
+# ----------------------------------------------------------------------------------- 6
+def sequential() -> str:
+    cells = []
+    for j, lbl in ((1, "1"), (2, "2"), (3, "…"), (4, "J")):
+        cells.append(f'p{j} [fillcolor="{DATA_BG}", label=<<B>pair {lbl}</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">(X, Y)</FONT>>];')
+        cells.append(f'f{j} [label=<<B>LM fit</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">highest PSNR</FONT>>];')
+        cells.append(f'g{j} [fillcolor="{BLUE_BG}", color="{BLUE}", label=<<B>Gibbs cycle</B><BR/><FONT POINT-SIZE="9" COLOR="{INK2}">{"1,000" if lbl == "J" else "100"} sweeps</FONT>>];')
+        cells.append(f'p{j} -> f{j} -> g{j};')
+    links = "\n  ".join(f'g{j} -> f{j + 1} [label=" posterior filter\\n = start", color="{BLUE}", fontcolor="{BLUE}"];' for j in range(1, 4))
+    return f"""digraph seq {{
+{HEADER}
+  rankdir=LR; nodesep=0.3; ranksep=0.35;
+  label=<<B>Sequential learning: "the algorithm takes the output as initial distribution for the next LR–HR set"</B>>; labelloc=t; fontsize=12;
+  seed [fillcolor="{BLUE_BG}", color="{BLUE}", label=<<B>Daub-8 two-state seed</B>>];
+  {' '.join(cells)}
+  seed -> f1; seed -> g1 [label=" CRP seating"];
+  {links}
+  out [fillcolor="{OUT_BG}", color="{GREEN}", label=<<B>learned filter bank</B>>];
+  g4 -> out;
+}}
+"""
+
+
+def main() -> None:
+    render("pipeline_overview", pipeline_overview())
+    render("filter_bank", filter_bank())
+    graphical_model_png()
+    render("blocked_gibbs_cycle", gibbs_cycle())
+    two_state_png()
+    render("sequential_learning", sequential())
+
+
+if __name__ == "__main__":
+    main()

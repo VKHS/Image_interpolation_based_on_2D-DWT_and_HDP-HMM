@@ -1,0 +1,22 @@
+digraph gibbs {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; nodesep=0.3; ranksep=0.32;
+  label=<<B>One blocked Gibbs sweep ("full cycle", Fig. 3: learning box steps 3 → 2 → 1)</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">random numbers are consumed in exactly this order in Python and MATLAB (portable MINSTD generator)</FONT>>;
+  labelloc=t; fontsize=12;
+  A [fillcolor="#e8f1fc", color="#257de0", label=<<B>① state update  — posterior of the clusters</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">filter learning: each frequency bin (block of J observations) re-seated with</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">P(zₜ = k | ·) ∝ Π[z(t−1), k] · Π[k, z(t+1)] · p(a(·, t) | other blocks in k)   (Eq. 4–10, one uniform per bin)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">inter-scale model: forward filtering, backward sampling of all chains (one uniform per node)</FONT>>];
+  B [label=<<B>② transition counts</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">n₀ₖ (first node), nⱼₖ (j → k)</FONT>>];
+  C [label=<<B>③ auxiliary table counts (Chinese restaurant tables)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">mⱼₖ = Σ (i = 1…nⱼₖ) Bernoulli( αβₖ / (αβₖ + i − 1) )</FONT>>];
+  D [label=<<B>④ global weights</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">β ~ Dir(γ/K + Σⱼ mⱼₖ)</FONT>>];
+  E [label=<<B>⑤ group weights  (G-Blue, G-Red, …)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">π₀ ~ Dir(αβ + n₀),   πⱼ ~ Dir(αβ + nⱼ)   (nⱼ = counts out of state j)</FONT>>];
+  F [fillcolor="#e8f1fc", color="#257de0", label=<<B>⑥ mixture parameters  (μ, σ)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">σ²ₖ ~ IG(aₙ, bₙ),  μₖ ~ N(mₙ, σ²ₖ/kₙ)   (precision-weighted NIG)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">inter-scale leaf: s²ₖ ~ IG,  aₖ ~ N   (Bayesian regression gain)</FONT>>];
+  G [label=<<B>⑦ hyper-parameters  (α, G)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">α | tables: Beta/Bernoulli auxiliaries, Gamma draw;  γ | dishes: η ~ Beta, Gamma mixture</FONT>>];
+  K [fillcolor="#e7f5ea", color="#008a17", label=<<B>keep sample after burn-in</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">filter: running mean of μ(zₜ) per bin;  inter-scale: thinned snapshots</FONT>>];
+  A -> B -> C -> D -> E -> F -> G -> K;
+  K -> A [label=" next sweep", constraint=false, color="#257de0", fontcolor="#257de0"];
+}

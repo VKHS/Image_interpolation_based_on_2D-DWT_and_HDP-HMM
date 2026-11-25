@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it, and the article it implements, as below."
+type: software
+title: "Image interpolation based on 2D-DWT and HDP-HMM"
+abstract: >-
+  Python and MATLAB implementation of 2x image interpolation with a learned
+  2D-DWT filter bank: the 16-tap symmetric scaling filter is learned in the
+  frequency domain from a small gallery of LR-HR pairs with an HDP-HMM
+  (weak-limit hierarchical Dirichlet process hidden Markov model, blocked
+  Gibbs sampling, Chinese-restaurant seating, sequential learning from a
+  Daub-8 start); the level-0 detail sub-bands are formed by a direction-aware
+  trans-band computation and an inter-scale HDP-HMM over coarse-to-fine
+  wavelet chains. Includes bit-reproducible sampling shared by both languages,
+  golden-vector parity tests, block diagrams, figures, an ablation study and
+  smoke tests.
+authors:
+  - family-names: "Khalili Sadaghiani"
+    given-names: "Abdolvahab"
+    orcid: "https://orcid.org/0000-0003-4870-2768"
+    affiliation: "Department of Electrical Engineering, Linköping University, Linköping, Sweden"
+repository-code: "https://github.com/VKHS/Image-interpolation-based-on-2D-DWT-and-HDP-HMM"
+url: "https://github.com/VKHS/Image-interpolation-based-on-2D-DWT-and-HDP-HMM"
+license: MIT
+version: "1.0.0"
+date-released: "2026-11-26"
+keywords:
+  - image interpolation
+  - super-resolution
+  - discrete wavelet transform
+  - filter bank learning
+  - hierarchical Dirichlet process
+  - HDP-HMM
+  - Gibbs sampling
+  - Bayesian nonparametrics
+preferred-citation:
+  type: article
+  title: "Image interpolation based on 2D-DWT and HDP-HMM"
+  authors:
+    - family-names: "Khalili Sadaghiani"
+      given-names: "AbdolVahab"
+      orcid: "https://orcid.org/0000-0003-4870-2768"
+    - family-names: "Forouzandeh"
+      given-names: "Behjat"
+  journal: "Pattern Analysis and Applications"
+  volume: 25
+  start: 361
+  end: 377
+  year: 2022
+  doi: "10.1007/s10044-022-01057-4"

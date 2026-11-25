@@ -1,0 +1,119 @@
+# 9. Tests and smoke tests
+
+```bash
+python -m pytest python/tests -q          # 50 tests, about 15 s
+```
+```matlab
+>> cd matlab; setup_paths; run_all_tests  % 12 test groups
+```
+
+The tests check each block against an independent truth — a closed form, a property that must
+hold exactly, a numerical integral, a synthetic problem with a known answer — and the whole
+pipeline end to end. They are grouped below by module; the name of every test states what it
+checks.
+
+## 9.1 Random numbers — `test_rng.py`
+
+| Test | Check |
+|---|---|
+| `test_minstd_reference_value` | seed 1: the first output is 48271 and the 10,000th state is 399,268,537 (the published MINSTD check value) |
+| `test_buffering_is_transparent` | 3 + 5 draws equal 8 draws at once, and 1 + 4,999 + 5,000 equal 10,000 across the 4,096-number jump-ahead blocks |
+| `test_uniform_range_and_mean` | values in (0, 1), mean 0.5 ± 0.003 |
+| `test_normal_moments` | Box–Muller normals: mean 0 ± 0.015, s.d. 1 ± 0.015 |
+| `test_gamma_moments` | Marsaglia–Tsang gamma variates for shapes 0.3, 1, 2.5 and 30: mean and variance equal the shape |
+| `test_dirichlet_and_beta` | Dir(1, 2, 7) rows sum to 1 with means 0.1, 0.2, 0.7; Dir(10⁻³, …) (weak-limit priors) stays finite; Beta(2, 6) has mean 0.25 |
+| `test_categorical_inverse_cdf` | the inverse-CDF rule shared with MATLAB |
+
+## 9.2 Filters — `test_filters.py`
+
+| Test | Check |
+|---|---|
+| `test_daubechies8_orthonormal_and_vanishing_moments` | the spectral factorisation gives 16 taps, $`\sum h = \sqrt2`$, orthonormal even shifts, 8 vanishing moments of $`g`$ |
+| `test_closed_form_magnitude_matches_time_domain_filter` | the closed-form $`\lvert H_8(\omega)\rvert`$ equals the FFT magnitude of the time-domain filter |
+| `test_daub8_start_reproduces_the_paper_grid` | the symmetric start has exactly the Daub-8 magnitude at $`\pi k/8`$ and the 16-point grid of the article (DC at position 9, zero at $`-\pi`$) |
+| `test_half_amplitude_roundtrip_and_symmetry` | random half filters round-trip through the amplitude samples to 1e-12; full filters are symmetric with a zero at π (type II) |
+| `test_qmf_of_symmetric_filter_is_antisymmetric_highpass` | $`g`$ is antisymmetric, $`\sum g = 0`$ (highpass) and $`\sum_n (-1)^n g[n] = \sum_n h[n]`$ |
+
+## 9.3 2D-DWT — `test_dwt.py`
+
+| Test | Check |
+|---|---|
+| `test_haar_symmetric_and_db8_periodic_are_perfect_reconstruction` | one- and multi-level transforms reconstruct to 1e-9 |
+| `test_symmetrised_daub8_is_near_perfect_reconstruction` | the symmetric start reconstructs with PSNR > 60 dB |
+| `test_analysis_matrix_rows_and_orthogonality` | orthonormal rows for an orthonormal filter in periodic mode; rows of the lowpass matrix sum to $`\sqrt2`$ |
+| `test_LH_responds_to_horizontal_edges` | a horizontal edge puts > 1000× more energy into LH than into HL, and conversely — the naming of the article |
+| `test_wzp_preserves_constants_and_doubles_size` | WZP of a constant image is the same constant at twice the size |
+
+## 9.4 Resizing and degradation — `test_resize_and_degradation.py`
+
+| Test | Check |
+|---|---|
+| `test_bicubic_downscale_weights_match_matlab_contributions` | the antialiased bicubic ↓2 weights equal MATLAB's (−0.01172, −0.03516, 0.11328, 0.43359, …) and rows sum to 1 |
+| `test_upscale_preserves_constants_and_border_folding` | ↑2 keeps constants; border contributions fold onto the edge pixel as in MATLAB |
+| `test_degradation_models` | 2×2 average and bicubic LR images are 8-bit integers of the right size |
+| `test_round_half_up_is_matlab_round` | 0.5 → 1, 1.5 → 2, 2.5 → 3 (MATLAB `round`, not banker's rounding) |
+
+## 9.5 Trans-band computation — `test_transband.py`
+
+| Test | Check |
+|---|---|
+| `test_level0_positions_are_quarter_offsets` | level-0 samples at $`p/2 - 1/4`$ (centred) or $`p/2`$ (grid) |
+| `test_spline_reproduces_cubics` | the not-a-knot spline matrix is exact on cubic polynomials |
+| `test_cpcf_reproduces_linear_and_quadratic_data` | the curvature-preserving fit is exact on lines and on parabolas |
+| `test_cpcf_has_no_overshoot_at_a_step_but_keeps_hill_curvature` | no value outside the data range at a step; at a hill top the fill stays above the chord (curvature kept) and below the peak; minmod rule |
+| `test_orientation_rules_and_sizes` | LH = spline row-wise + CPCF column-wise, HL transposed, HH spline², level-0 size |
+
+## 9.6 HDP-HMM — `test_hdphmm.py`
+
+| Test | Check |
+|---|---|
+| `test_sampler_recovers_states_and_means` | on synthetic two-state chains the blocked sampler with K = 12 occupies 2–4 states, recovers the means −1 and 2 within 0.1, and labels > 97 % of the nodes correctly |
+| `test_ffbs_is_exact_for_separated_emissions` | with well-separated emissions FFBS returns the true paths |
+| `test_crt_tables_are_bounded_by_customers` | 1 ≤ tables ≤ customers for every occupied restaurant, 0 otherwise |
+| `test_crp_seating_matches_equation_9_special_case` | with $`m_0 = 0`$, $`k_0 = 1`$ and unit variance, a point at the predictive mean $`n\bar x/(n+1)`$ of Eq. (9) joins the cluster; a point at −40 opens the first empty table (Eq. 10) |
+| `test_shared_path_collapsed_sweep_ties_only_indistinguishable_nodes` | in the shared-path sampler equal values are tied to one state, distinct values get their own states, the state means match the data |
+| `test_nig_evidence_matches_numerical_integration` | the closed-form NIG evidence equals a 2-D numerical integral |
+| `test_weighted_evidence_reduces_to_unweighted_and_downweights_outliers` | unit weights give the unweighted evidence; an outlier with weight 10⁻⁴ barely lowers the evidence of a tight cluster |
+
+## 9.7 Filter learning — `test_filter_learning.py`
+
+| Test | Check |
+|---|---|
+| `test_jacobian_matches_finite_differences` | the exact Jacobian of the WZP reconstruction equals central differences |
+| `test_lm_recovers_the_generating_filter` | on pairs generated by a known filter, Levenberg–Marquardt recovers it to 1e-7 with DC fixed at $`\sqrt2`$ |
+| `test_hdp_hmm_posterior_filter_is_close_to_the_truth` | with noisy pairs the sequential HDP-HMM posterior is within 0.03 of the true amplitudes at every bin, and the two near-zero stopband bins are tied in one state |
+| `test_pooled_least_squares_variant` | the least-squares learner of the ablation recovers the generating filter to 1e-6 from two pairs |
+
+## 9.8 Inter-scale model — `test_interscale.py`
+
+| Test | Check |
+|---|---|
+| `test_chain_observations_follow_the_quadtree` | the chain of level-1 coefficient (r, c) reads levels 3, 2, 1 at (r/4, c/4), (r/2, c/2), (r, c) |
+| `test_children_and_parent_upsampling_are_consistent` | 2×2 children ordering and parent replication agree |
+| `test_oracle_subbands_restore_the_hr_image` | with the true level-0 sub-bands the inverse DWT restores the HR image above 55 dB and 10 dB above WZP |
+| `test_training_and_prediction_shapes` | training keeps the requested posterior samples; predicted bands, gains and shapes have level-0/level-1 sizes and are finite |
+
+## 9.9 Metrics — `test_metrics.py`
+
+| Test | Check |
+|---|---|
+| `test_psnr_known_value` | PSNR of a uniform error of 1 is $`20\log_{10}255`$ |
+| `test_identity_and_monotonicity` | SSIM = FSIM = 1 for identical images; both decrease from a Gaussian blur of σ = 0.8 to σ = 1.6 |
+| `test_phase_congruency_peaks_on_a_step` | phase congruency peaks at a step edge and is low in flat regions |
+| `test_edge_mask_and_epsnr` | the Sobel mask marks the edge and nothing else; EPSNR of a known error on the edge |
+| `test_conv2_same_is_matlab_aligned` | `conv2(..., 'same')` alignment for even kernels as in MATLAB (needed by FSIM) |
+
+## 9.10 Pipeline smoke tests — `test_pipeline_smoke.py`
+
+| Test | Check |
+|---|---|
+| `test_bundled_images_exist` | all 16 test images exist and have sizes divisible by 16 |
+| `test_end_to_end_interpolation` | train on 4 pairs with `Config.fast()`, interpolate a crop of `coins`: right size, finite, 0…255, not worse than bicubic by more than 0.5 dB; `return_parts` exposes the three bands |
+| `test_save_load_roundtrip` | `.mat` and `.npz` models reproduce the interpolation to 1e-9 |
+| `test_training_is_reproducible` | the same seed gives the identical filter and state trace; another seed gives another sampler trace |
+
+## 9.11 MATLAB
+
+The MATLAB suite (`run_all_tests`, Sect. 8.4) repeats the property and smoke checks and adds the
+golden-vector parity tests listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity):
+every function is compared with the Python result, and the samplers sweep by sweep.

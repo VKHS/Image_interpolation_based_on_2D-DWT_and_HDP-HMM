@@ -1,0 +1,34 @@
+# MATLAB implementation
+
+Function-by-function MATLAB counterpart of the Python package (base MATLAB, no toolboxes).
+
+```matlab
+>> cd matlab
+>> setup_paths
+>> demo_quickstart        % 2x interpolation of 'camera' with the bundled model
+>> demo_walkthrough       % the algorithm step by step (Figs. 1-9 of the article)
+>> demo_evaluate_all      % cross-validated evaluation of all test images
+>> run_all_tests          % parity with Python (golden vectors), properties, smoke test
+```
+
+```matlab
+model = dh_load_model(fullfile(dh_datasets('root'), 'models', 'dwt_hdphmm_bicubic_x2.mat'));
+lr = dh_image_utils('degrade', dh_datasets('load', 'rocket'));
+y  = dh_image_utils('uint8range', dh_interpolate(model, lr));
+
+pairs = dh_datasets('gallery', dh_datasets('training_for', 'A'), 30, 128, 7);
+model = dh_train(pairs, dh_config(), true);          % dh_config('paper'): 10,000 sweeps per cycle
+dh_save_model(model, 'my_model.mat');
+```
+
+| Folder | Contents |
+|---|---|
+| `core/` | random numbers (`DhRng`), filters, matrix 2D-DWT, imresize, trans-band computation, HDP-HMM (`DhHdpHmm`), filter learning, inter-scale model, training, interpolation, datasets, model files |
+| `metrics/` | PSNR, SSIM, phase congruency, FSIM, EPSNR and sub-band EPSNR |
+| `baselines/` | nearest, bilinear, bicubic, Lanczos-3, Daub-8 wavelet zero padding |
+| `demos/` | quick start, walkthrough, full evaluation |
+| `tests/` | `run_all_tests`, golden-vector parity tests (`golden/*.mat` written by `python/scripts/make_golden.py`), property tests, smoke test |
+
+Python and MATLAB share the portable random number generator and its consumption order, so a
+model trained in one language is the same model in the other, and the sampler tests compare
+sweep by sweep. Full guide: [docs/08_matlab_guide.md](../docs/08_matlab_guide.md).

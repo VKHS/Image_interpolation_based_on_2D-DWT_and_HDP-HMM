@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dwt-hdphmm"
+version = "1.0.0"
+description = "Image interpolation based on 2D-DWT and HDP-HMM (reference implementation)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Abdolvahab Khalili Sadaghiani" }]
+dependencies = ["numpy>=1.21", "scipy>=1.8", "pillow>=9.0"]
+
+[project.optional-dependencies]
+experiments = ["pandas>=1.4", "matplotlib>=3.5", "scikit-image>=0.19", "pytest>=7"]
+
+[project.scripts]
+dwt-hdphmm = "dwt_hdphmm.cli:main"
+
+[tool.setuptools]
+packages = ["dwt_hdphmm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

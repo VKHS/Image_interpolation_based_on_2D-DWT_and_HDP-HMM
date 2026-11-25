@@ -1,0 +1,19 @@
+digraph seq {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.3; ranksep=0.35;
+  label=<<B>Sequential learning: "the algorithm takes the output as initial distribution for the next LR–HR set"</B>>; labelloc=t; fontsize=12;
+  seed [fillcolor="#e8f1fc", color="#257de0", label=<<B>Daub-8 two-state seed</B>>];
+  p1 [fillcolor="#f4f4f4", label=<<B>pair 1</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">(X, Y)</FONT>>]; f1 [label=<<B>LM fit</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">highest PSNR</FONT>>]; g1 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Gibbs cycle</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">100 sweeps</FONT>>]; p1 -> f1 -> g1; p2 [fillcolor="#f4f4f4", label=<<B>pair 2</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">(X, Y)</FONT>>]; f2 [label=<<B>LM fit</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">highest PSNR</FONT>>]; g2 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Gibbs cycle</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">100 sweeps</FONT>>]; p2 -> f2 -> g2; p3 [fillcolor="#f4f4f4", label=<<B>pair …</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">(X, Y)</FONT>>]; f3 [label=<<B>LM fit</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">highest PSNR</FONT>>]; g3 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Gibbs cycle</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">100 sweeps</FONT>>]; p3 -> f3 -> g3; p4 [fillcolor="#f4f4f4", label=<<B>pair J</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">(X, Y)</FONT>>]; f4 [label=<<B>LM fit</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">highest PSNR</FONT>>]; g4 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Gibbs cycle</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">1,000 sweeps</FONT>>]; p4 -> f4 -> g4;
+  seed -> f1; seed -> g1 [label=" CRP seating"];
+  g1 -> f2 [label=" posterior filter\n = start", color="#257de0", fontcolor="#257de0"];
+  g2 -> f3 [label=" posterior filter\n = start", color="#257de0", fontcolor="#257de0"];
+  g3 -> f4 [label=" posterior filter\n = start", color="#257de0", fontcolor="#257de0"];
+  out [fillcolor="#e7f5ea", color="#008a17", label=<<B>learned filter bank</B>>];
+  g4 -> out;
+}

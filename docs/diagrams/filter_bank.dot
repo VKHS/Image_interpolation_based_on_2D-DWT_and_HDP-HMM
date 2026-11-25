@@ -1,0 +1,53 @@
+digraph fb {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.18; ranksep=0.45;
+  label=<<B>Analysis, trans-band computation and synthesis (Fig. 9 written as matrices)</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">LH = A<SUB>g</SUB> X Aₕᵀ,  HL = Aₕ X A<SUB>g</SUB>ᵀ,  HH = A<SUB>g</SUB> X A<SUB>g</SUB>ᵀ,  LL = Aₕ X Aₕᵀ;   synthesis = transpose;   half-sample symmetric extension</FONT>>;
+  labelloc=t; fontsize=12;
+  X [fillcolor="#f4f4f4", label=<<B>LR image X</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">N × M</FONT>>];
+  subgraph cluster_l1 { label="level 1"; style=rounded; color="#c2c2c2"; 
+    a_r_h [label=<row-wise<BR/>LPF ↓2>]; a_r_g [label=<row-wise<BR/>HPF ↓2>];
+    X -> a_r_h; X -> a_r_g;
+    a_LL [fillcolor="#f4f4f4", label=<LL₁>]; a_LH [fillcolor="#e8f1fc", color="#257de0", label=<LH₁>];
+    a_HL [fillcolor="#e8f1fc", color="#257de0", label=<HL₁>]; a_HH [fillcolor="#e8f1fc", color="#257de0", label=<HH₁>];
+    a_r_h -> a_LL [label="col LPF ↓2"]; a_r_h -> a_LH [label="col HPF ↓2"];
+    a_r_g -> a_HL [label="col LPF ↓2"]; a_r_g -> a_HH [label="col HPF ↓2"];
+ }
+  subgraph cluster_l2 { label="level 2"; style=rounded; color="#c2c2c2"; 
+    b_r_h [label=<row-wise<BR/>LPF ↓2>]; b_r_g [label=<row-wise<BR/>HPF ↓2>];
+    a_LL -> b_r_h; a_LL -> b_r_g;
+    b_LL [fillcolor="#f4f4f4", label=<LL₂>]; b_LH [fillcolor="#e8f1fc", color="#257de0", label=<LH₂>];
+    b_HL [fillcolor="#e8f1fc", color="#257de0", label=<HL₂>]; b_HH [fillcolor="#e8f1fc", color="#257de0", label=<HH₂>];
+    b_r_h -> b_LL [label="col LPF ↓2"]; b_r_h -> b_LH [label="col HPF ↓2"];
+    b_r_g -> b_HL [label="col LPF ↓2"]; b_r_g -> b_HH [label="col HPF ↓2"];
+ }
+  subgraph cluster_l3 { label="level 3"; style=rounded; color="#c2c2c2"; 
+    c_r_h [label=<row-wise<BR/>LPF ↓2>]; c_r_g [label=<row-wise<BR/>HPF ↓2>];
+    b_LL -> c_r_h; b_LL -> c_r_g;
+    c_LL [fillcolor="#f4f4f4", label=<LL₃>]; c_LH [fillcolor="#e8f1fc", color="#257de0", label=<LH₃>];
+    c_HL [fillcolor="#e8f1fc", color="#257de0", label=<HL₃>]; c_HH [fillcolor="#e8f1fc", color="#257de0", label=<HH₃>];
+    c_r_h -> c_LL [label="col LPF ↓2"]; c_r_h -> c_LH [label="col HPF ↓2"];
+    c_r_g -> c_HL [label="col LPF ↓2"]; c_r_g -> c_HH [label="col HPF ↓2"];
+ }
+  TB [shape=box, fillcolor="#e8f1fc", color="#257de0", label=<<B>trans-band computation</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LH₁, HL₁, HH₁ → 2× expansion<BR/>levels 3→2→1 chains → gains (HDP-HMM)</FONT>>];
+  a_LH -> TB; a_HL -> TB; a_HH -> TB;
+  b_LH -> TB [style=invis]; c_LH -> TB [color="#257de0", label="chains"]; b_HL -> TB [color="#257de0"];
+  LL0 [fillcolor="#f4f4f4", label=<LL₀ = 2X>]; LH0 [fillcolor="#e7f5ea", color="#008a17", label=<LH₀>];
+  HL0 [fillcolor="#e7f5ea", color="#008a17", label=<HL₀>]; HH0 [fillcolor="#e7f5ea", color="#008a17", label=<HH₀>];
+  X -> LL0 [label="×2", constraint=false]; TB -> LH0; TB -> HL0; TB -> HH0;
+  s_cl [label=<↑2 col LPF>]; s_ch [label=<↑2 col HPF>]; s_cl2 [label=<↑2 col LPF>]; s_ch2 [label=<↑2 col HPF>];
+  LL0 -> s_cl; LH0 -> s_ch; HL0 -> s_cl2; HH0 -> s_ch2;
+  plus1 [shape=circle, label="+", width=0.3, fixedsize=true]; plus2 [shape=circle, label="+", width=0.3, fixedsize=true];
+  s_cl -> plus1; s_ch -> plus1; s_cl2 -> plus2; s_ch2 -> plus2;
+  s_rl [label=<↑2 row LPF>]; s_rh [label=<↑2 row HPF>];
+  plus1 -> s_rl; plus2 -> s_rh;
+  plus3 [shape=circle, label="+", width=0.3, fixedsize=true];
+  s_rl -> plus3; s_rh -> plus3;
+  HR [fillcolor="#e7f5ea", color="#008a17", label=<<B>HR image Ŷ</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">2N × 2M</FONT>>];
+  plus3 -> HR;
+}

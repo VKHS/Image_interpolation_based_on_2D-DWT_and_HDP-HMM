@@ -1,0 +1,44 @@
+digraph pipeline {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; compound=true; newrank=true;
+  label=<<B>Image interpolation based on 2D-DWT and HDP-HMM — complete workflow</B>>; labelloc=t; fontsize=13;
+
+  subgraph cluster_train {
+    label=<<B>TRAINING</B>  <FONT COLOR="#666666">(offline, small LR–HR gallery)</FONT>>; style="rounded"; color="#257de0";
+    T0 [fillcolor="#f4f4f4", label=<<B>Gallery of J LR–HR pairs (Xⱼ, Yⱼ)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">128×128 HR patches, J = 10…50 (default 30)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">LR = imresize(HR, ½, bicubic); test image never in its own gallery</FONT>>];
+    T1 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Daub-8 in the frequency domain</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Daub-8 magnitude |H(πk/8)|, k = 0…7  (16-point grid, DC at position 9)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">two-state seed: <FONT COLOR='#257de0'>blue = passband</FONT>, <FONT COLOR='#ec4647'>red = stopband</FONT></FONT>>];
+    T2 [label=<<B>Highest-PSNR filter of pair j</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Levenberg–Marquardt on Ŷ = AᵀX₂A,  X₂ = 2Xⱼ  (LR as LL₀; A built from the taps)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">DC held at √2 (normalised scaling filter)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">→ frequency coefficients aⱼ (7 free bins) + Laplace precisions wⱼ</FONT>>];
+    T3 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Chinese-restaurant seating  (Eq. 4–10)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">first pair seated against the two-state seed;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">existing table ∝ nₖ/(n+α)·N(x; mₖ, vₖ),  new table ∝ α/(n+α)·N(x; m₀, v₀)</FONT>>];
+    T4 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Blocked Gibbs cycle — HDP-HMM over the frequency bins</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">① node blocks re-seated with the collapsed conditional (Eq. 4–10)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">② CRT tables → β ~ Dir(γ/K + m),  πⱼ ~ Dir(αβ + nⱼ)   (Eq. 3)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">③ (μₖ, σ²ₖ) ~ NIG, every pair weighted by its precision</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">④ α, γ auxiliary-variable updates</FONT>>];
+    T5 [label=<<B>Posterior filter of the cycle</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">posterior mean amplitude per bin → symmetric 16-tap h</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(symmetrising step)   g[n] = (−1)ⁿ h[L−1−n]</FONT>>];
+    T6 [fillcolor="#e7f5ea", color="#008a17", label=<<B>Learned 2D-DWT filter bank (h, g)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">16 taps, linear phase, Σh = √2;  mid-band boost |H|/√2 ≈ 1.3 near 0.39π</FONT>>];
+    T7 [label=<<B>Inter-scale training data</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">3-level DWT of Xⱼ;  residual Rⱼ = Yⱼ − WZP(Xⱼ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">true level-0 bands W₀;  trans-band shapes T of level 1</FONT>>];
+    T8 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Inter-scale HDP-HMM  (one per orientation)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">chains level 3 → 2 → 1 → 0 (Fig. 5),  log-magnitude emissions</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">leaf regression on the 2×2 children:  w ~ N(aₖ t, s²ₖ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">blocked Gibbs: FFBS, CRT, β, π, (μ, σ²), (a, s²), α, γ</FONT>>];
+    T9 [fillcolor="#e7f5ea", color="#008a17", label=<<B>Posterior samples</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">gains aₖ, transitions Π, emissions (μₖ, σ²ₖ)</FONT>>];
+    T0 -> T2; T1 -> T2 [label=" start (pair 1)"]; T1 -> T3 [label=" seed"];
+    T2 -> T3; T3 -> T4; T4 -> T5;
+    T5 -> T2 [label=" next pair j+1:\n posterior → initial distribution", color="#257de0", fontcolor="#257de0", constraint=false];
+    T5 -> T6 [label=" after pair J"]; T6 -> T7; T0 -> T7 [constraint=false]; T7 -> T8; T8 -> T9;
+  }
+
+  subgraph cluster_infer {
+    label=<<B>INTERPOLATION</B>  <FONT COLOR="#666666">(per LR image, 2×)</FONT>>; style="rounded"; color="#008a17";
+    I0 [fillcolor="#f4f4f4", label=<<B>LR image X</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">N × M</FONT>>];
+    I1 [label=<<B>3-level 2D-DWT with (h, g)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LHⱼ, HLⱼ, HHⱼ, j = 1,2,3  and  LL₃  (Fig. 1)</FONT>>];
+    I2 [label=<<B>Trans-band computation  (Sect. 2-E)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LH: cubic spline row-wise, curvature-preserving fit column-wise</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">HL: transposed rule;  HH: spline in both directions</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">level-0 sample p at level-1 coordinate p/2 − ¼</FONT>>];
+    I3 [fillcolor="#e8f1fc", color="#257de0", label=<<B>Coarse-to-fine chains</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">levels 3, 2, 1 observed; level 0 hidden</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">forward filtering → P(z₀ = k | y₃, y₂, y₁)</FONT>>];
+    I4 [label=<<B>Gain map</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">G = Σₖ P(z₀ = k) aₖ, averaged over posterior samples</FONT>>];
+    I5 [label=<<B>Level-0 sub-bands</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LH₀, HL₀, HH₀ = (G ↑2) ⊙ T</FONT>>];
+    I6 [label=<<B>Inverse 2D-DWT  (Fig. 2, Fig. 9)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LL₀ = 2X  (LR image as the level-0 LL sub-band)</FONT>>];
+    I7 [fillcolor="#e7f5ea", color="#008a17", label=<<B>HR image Ŷ</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">2N × 2M</FONT>>];
+    I0 -> I1 -> I2 -> I5; I1 -> I3 -> I4 -> I5; I5 -> I6; I0 -> I6 [label=" LL₀ = 2X"]; I6 -> I7;
+  }
+  T6 -> I1 [lhead=cluster_infer, color="#008a17", penwidth=1.6, label=" filters"];
+  T9 -> I4 [color="#008a17", penwidth=1.6, label=" posterior"];
+}

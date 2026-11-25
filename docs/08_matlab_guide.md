@@ -1,0 +1,69 @@
+# 8. MATLAB guide
+
+The MATLAB implementation in [`matlab/`](../matlab) is a function-by-function counterpart of the
+Python package. It uses base MATLAB only (R2016b or newer for implicit expansion, `repelem` and
+local functions in scripts); no Image Processing, Wavelet or Statistics toolbox is needed — the
+resizing, the metrics and the random number generator are part of the code.
+
+## 8.1 Setup and quick start
+
+```matlab
+>> cd matlab
+>> setup_paths                 % adds core/, metrics/, baselines/, demos/, tests/
+>> demo_quickstart             % 2x interpolation of 'camera' with the bundled fold-A model
+>> run_all_tests               % parity with Python + properties + smoke test
+```
+
+`demo_quickstart` loads `models/dwt_hdphmm_bicubic_x2_foldA.mat` (trained without `camera`),
+degrades `camera` with the MATLAB-compatible bicubic down-sampling, interpolates it, prints PSNR
+and SSIM of bicubic interpolation and of the method, and shows a zoom. The same computation in
+Python gives 29.90 dB / 0.8641 (bicubic) and 30.71 dB / 0.8870 (proposed). Set `TRAIN = true` at
+the top of the demo to train the model in MATLAB instead.
+
+## 8.2 Main functions
+
+| Task | Function |
+|---|---|
+| configuration | `cfg = dh_config()` · `dh_config('paper')` (10,000 sweeps per cycle) · `dh_config('fast')` |
+| test images, folds, galleries | `dh_datasets('load', 'camera')`, `dh_datasets('training_for', 'A')`, `[pairs, info] = dh_datasets('gallery', names, 30, 128, 7)` |
+| degradation | `lr = dh_image_utils('degrade', hr, 'bicubic')` (or `'average'`) |
+| training | `model = dh_train(pairs, cfg, verbose)` → filter learning (`dh_learn_filter`) + inter-scale model (`dh_train_interscale`) |
+| interpolation | `[y, parts] = dh_interpolate(model, lr)`; `parts.bands`, `parts.gains`, `parts.shapes` |
+| model files | `dh_save_model(model, 'm.mat')`, `model = dh_load_model('m.mat')` — the same file layout as Python's `Model.save('m.mat')` |
+| filters | `dh_filters('daub8')`, `'full'`, `'half'`, `'amp'`, `'qmf'`, `'grid'`, `'dct'`, `'haar'`, `'freqz'`; `dh_daub_magnitude`, `dh_daubechies_filter` |
+| 2D-DWT | `dh_dwt2`, `dh_idwt2`, `dh_wavedec2` (`dec.LL`, `dec.details{j} = {LH, HL, HH}`), `dh_waverec2`, `dh_wzp`, `dh_analysis_matrix` |
+| trans-band | `dh_transband(B, 'LH')`, `dh_spline_matrix`, `dh_cpcf_expand`, `dh_minmod` |
+| HDP-HMM | `DhHdpHmm` (handle class: `sweep`, `sweep_shared_collapsed`, `ffbs`, `sample_tables`, `sample_emissions`, `sample_hyper`, `crp_seat`, `init_params_from_assignment`), `dh_nig_log_evidence`, `dh_nig_log_evidence_w` |
+| random numbers | `DhRng(seed)` (`uniform`, `normal`, `log_gamma`, `gamma`, `beta`, `dirichlet`), `dh_categorical` |
+| metrics | `dh_psnr`, `dh_ssim`, `dh_fsim`, `dh_phase_congruency`, `dh_edge_metrics('epsnr' \| 'mask' \| 'pool' \| 'subband', ...)` |
+| baselines | `dh_baseline('nearest' \| 'bilinear' \| 'bicubic' \| 'lanczos3' \| 'wzp_db8' \| 'wzp_db8sym', lr)`, `dh_imresize` |
+
+Indices follow MATLAB conventions (1-based); HMM states are numbered 1…K and the two-state seed
+uses 1 = blue, 2 = red. Everything else — shapes, orientation naming, defaults — is the same as in
+Python.
+
+## 8.3 Demos
+
+| Demo | What it does |
+|---|---|
+| `demo_quickstart` | load the fold-A model (or train it), interpolate `camera`, print PSNR/SSIM, show a zoom |
+| `demo_walkthrough` | the whole algorithm on `chelsea`: gallery, Daub-8 start vs learned amplitude on the 16-point grid, Gibbs traces (occupied states, α, γ), three-level decomposition, trans-band shapes and gain maps, evaluation |
+| `demo_evaluate_all` | the cross-validated protocol of Sect. 6.1 (five folds, four methods, PSNR/SSIM/FSIM/EPSNR) → `results/matlab_results.csv` |
+
+## 8.4 Tests
+
+`run_all_tests` runs twelve test groups and prints `PASS`/`FAIL` per group:
+
+* **Golden-vector parity** (`test_*_golden`): the MATLAB result of every module is compared with
+  vectors written by the Python implementation ([`python/scripts/make_golden.py`](../python/scripts/make_golden.py),
+  stored in `matlab/tests/golden/`). Because both languages draw from the same portable generator
+  in the same order, the samplers are compared sweep by sweep and state paths must match exactly.
+  The tolerances are listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity).
+* **Properties** (`test_properties`): perfect reconstruction (Haar in symmetric mode, Daub-8 in
+  periodic mode), near-perfect reconstruction with the symmetrised Daub-8, orientation of LH/HL,
+  WZP of a constant, antisymmetric QMF, CPCF exact on quadratics, the quarter-offset grid.
+* **Smoke test** (`smoke_test`): training with `dh_config('fast')` on a small gallery,
+  interpolation, output range, save/load round trip.
+
+After a change in the Python implementation, `python python/scripts/make_golden.py` regenerates
+the golden vectors.
