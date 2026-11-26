@@ -6,7 +6,9 @@ function [out, info] = dh_datasets(op, varargin)
 %   im    = dh_datasets('load', name)            grayscale double image
 %   F     = dh_datasets('folds')                 struct of folds A..D (natural images)
 %   names = dh_datasets('natural') / ('synthetic') / ('all')
-%   f     = dh_datasets('fold_of', name)          'A'..'D' or 'S' (synthetic)
+%   names = dh_datasets('extended')               ten further images (data/test_images/extended),
+%                                                 never used for training (docs/13_effect_gallery.md)
+%   f     = dh_datasets('fold_of', name)          'A'..'D' or 'S' (synthetic and extended)
 %   names = dh_datasets('training_for', fold)     gallery images allowed for a fold
 %   [pairs, info] = dh_datasets('gallery', names, n_pairs, patch, seed, degradation, min_std)
 %
@@ -18,7 +20,11 @@ switch op
     case 'root'
         out = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     case 'path'
-        out = fullfile(dh_datasets('root'), 'data', 'test_images', [varargin{1} '.png']);
+        if any(strcmp(dh_datasets('extended'), varargin{1}))
+            out = fullfile(dh_datasets('root'), 'data', 'test_images', 'extended', [varargin{1} '.png']);
+        else
+            out = fullfile(dh_datasets('root'), 'data', 'test_images', [varargin{1} '.png']);
+        end
     case 'load'
         out = dh_image_utils('load', dh_datasets('path', varargin{1}));
     case 'folds'
@@ -33,6 +39,9 @@ switch op
         out = {'zoneplate', 'siemens'};
     case 'all'
         out = [dh_datasets('natural'), dh_datasets('synthetic')];
+    case 'extended'
+        out = {'cell', 'clock', 'slanted_edge', 'gratings', 'dead_leaves', 'fractal_noise', ...
+               'checkerboard', 'phantom', 'blobs', 'document'};
     case 'fold_of'
         F = dh_datasets('folds');
         out = 'S';

@@ -1,0 +1,81 @@
+PSNR,SSIM,EPSNR,image,fold,stage,lr_quantised,err_std
+55.580075,0.997404,54.305651,cell,S,bicubic,True,0.424165
+54.544894,0.996654,53.983498,cell,S,Daub-8 start (WZP),True,0.477853
+53.272094,0.995584,50.373668,cell,S,learned filter (WZP),True,0.553268
+53.281407,0.995586,50.547887,cell,S,proposed,True,0.552675
+53.801521,0.996048,53.517770,cell,S,oracle details,True,0.520551
+65.396380,0.999774,57.001766,cell,S,bicubic,False,0.137000
+62.108853,0.999537,51.606328,cell,S,learned filter (WZP),False,0.200031
+62.221623,0.999543,51.879560,cell,S,proposed,False,0.197451
+46.491434,0.985160,34.402802,clock,S,bicubic,True,1.207725
+46.959501,0.985635,35.568435,clock,S,Daub-8 start (WZP),True,1.144364
+47.048878,0.985123,36.632215,clock,S,learned filter (WZP),True,1.132651
+47.041508,0.985115,36.609938,clock,S,proposed,True,1.133613
+49.057138,0.989445,41.704550,clock,S,oracle details,True,0.898839
+46.530404,0.985222,34.407305,clock,S,bicubic,False,1.202319
+47.341159,0.986241,36.666766,clock,S,learned filter (WZP),False,1.095170
+47.337703,0.986238,36.657930,clock,S,proposed,False,1.095606
+38.478939,0.994702,18.943622,slanted_edge,S,bicubic,True,3.038038
+39.154100,0.994783,19.850047,slanted_edge,S,Daub-8 start (WZP),True,2.810834
+39.544137,0.992379,20.980259,slanted_edge,S,learned filter (WZP),True,2.687406
+39.538717,0.992299,20.986805,slanted_edge,S,proposed,True,2.689084
+45.140796,0.991905,30.404404,slanted_edge,S,oracle details,True,1.410913
+38.474361,0.994692,18.941688,slanted_edge,S,bicubic,False,3.039640
+39.551805,0.992418,20.977364,slanted_edge,S,learned filter (WZP),False,2.685035
+39.547037,0.992368,20.980676,slanted_edge,S,proposed,False,2.686509
+20.809946,0.871759,15.261750,gratings,S,bicubic,True,23.229656
+22.450056,0.916696,16.089604,gratings,S,Daub-8 start (WZP),True,19.232564
+24.378614,0.949658,16.766769,gratings,S,learned filter (WZP),True,15.403131
+24.383759,0.949774,16.766769,gratings,S,proposed,True,15.394009
+28.483999,0.988355,30.069004,gratings,S,oracle details,True,9.601523
+20.797275,0.871306,15.261750,gratings,S,bicubic,False,23.263573
+24.378667,0.949593,16.766769,gratings,S,learned filter (WZP),False,15.403053
+24.376398,0.949583,16.766769,gratings,S,proposed,False,15.407074
+24.403339,0.883941,17.549001,dead_leaves,S,bicubic,True,15.359364
+25.242747,0.904935,18.331286,dead_leaves,S,Daub-8 start (WZP),True,13.944496
+25.857759,0.911860,19.313265,dead_leaves,S,learned filter (WZP),True,12.991288
+25.857606,0.911805,19.318160,dead_leaves,S,proposed,True,12.991517
+26.814921,0.918873,22.055036,dead_leaves,S,oracle details,True,11.635742
+24.404793,0.883989,17.549488,dead_leaves,S,bicubic,False,15.356793
+25.860967,0.912074,19.315348,dead_leaves,S,learned filter (WZP),False,12.986491
+25.861182,0.912007,19.320425,dead_leaves,S,proposed,False,12.986170
+28.791648,0.729607,28.302712,fractal_noise,S,bicubic,True,9.267397
+29.213138,0.763174,28.609335,fractal_noise,S,Daub-8 start (WZP),True,8.828426
+29.458827,0.789242,28.821475,fractal_noise,S,learned filter (WZP),True,8.582204
+29.458616,0.789235,28.826596,fractal_noise,S,proposed,True,8.582412
+30.363187,0.901183,29.991157,fractal_noise,S,oracle details,True,7.733584
+28.794408,0.729726,28.304418,fractal_noise,S,bicubic,False,9.264453
+29.466058,0.789507,28.826199,fractal_noise,S,learned filter (WZP),False,8.575063
+29.464469,0.789440,28.830854,fractal_noise,S,proposed,False,8.576631
+19.037352,0.884355,,checkerboard,S,bicubic,True,28.488696
+19.825212,0.906398,,checkerboard,S,Daub-8 start (WZP),True,26.018340
+20.695742,0.926203,,checkerboard,S,learned filter (WZP),True,23.537108
+20.693507,0.926153,,checkerboard,S,proposed,True,23.543165
+23.270652,0.963328,,checkerboard,S,oracle details,True,17.498771
+19.037105,0.884356,,checkerboard,S,bicubic,False,28.489508
+20.696981,0.926231,,checkerboard,S,learned filter (WZP),False,23.533751
+20.693642,0.926153,,checkerboard,S,proposed,False,23.542798
+28.642685,0.973292,15.371823,phantom,S,bicubic,True,9.427582
+29.732511,0.973906,16.461346,phantom,S,Daub-8 start (WZP),True,8.315910
+30.852042,0.961251,17.898624,phantom,S,learned filter (WZP),True,7.310317
+30.866736,0.961117,17.921406,phantom,S,proposed,True,7.297957
+33.307061,0.946523,24.944098,phantom,S,oracle details,True,5.509514
+28.896070,0.975175,15.563819,phantom,S,bicubic,False,9.156414
+31.290150,0.965437,18.230489,phantom,S,learned filter (WZP),False,6.950762
+31.303099,0.965333,18.249873,phantom,S,proposed,False,6.940406
+28.033635,0.958988,16.723651,blobs,S,bicubic,True,10.112497
+28.832420,0.961692,17.639596,blobs,S,Daub-8 start (WZP),True,9.223998
+29.351647,0.943263,18.915972,blobs,S,learned filter (WZP),True,8.688760
+29.355942,0.943159,18.923281,blobs,S,proposed,True,8.684465
+30.157021,0.904204,21.716058,blobs,S,oracle details,True,7.919342
+28.033784,0.958993,16.723710,blobs,S,bicubic,False,10.112325
+29.353031,0.943439,18.913712,blobs,S,learned filter (WZP),False,8.687376
+29.355400,0.943348,18.919397,blobs,S,proposed,False,8.685007
+20.033972,0.855121,14.101691,document,S,bicubic,True,25.400459
+20.651856,0.871502,14.451344,document,S,Daub-8 start (WZP),True,23.656295
+21.195824,0.871026,14.740612,document,S,learned filter (WZP),True,22.218099
+21.194988,0.871044,14.740770,document,S,proposed,True,22.220232
+25.446866,0.893555,20.410892,document,S,oracle details,True,13.606242
+20.034425,0.855122,14.101126,document,S,bicubic,False,25.399135
+21.196000,0.871112,14.739900,document,S,learned filter (WZP),False,22.217688
+21.194788,0.871113,14.740026,document,S,proposed,False,22.220779

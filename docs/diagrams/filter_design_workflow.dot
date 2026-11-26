@@ -1,0 +1,24 @@
+digraph fd {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.3; ranksep=0.4;
+  label=<<B>Coefficient design: from eight amplitude samples to a 2D-DWT filter bank</B>>; labelloc=t; fontsize=12;
+  amp [fillcolor="#e8f1fc", color="#257de0", label=<<B>amplitude samples</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Aₖ = A(πk/8), k = 0…7</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">A₀ = √2 (DC fixed)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">A(π) = 0 automatically</FONT>>];
+  half [label=<<B>half filter</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">c = D⁻¹ A</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">Dₖₘ = 2 cos(πk(m + ½)/8)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(scaled DCT-II)</FONT>>];
+  full [label=<<B>scaling filter h</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">16 taps, symmetric:</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">[c₇ … c₀ c₀ … c₇]</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">linear phase</FONT>>];
+  qmf [label=<<B>wavelet filter g</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">g[n] = (−1)ⁿ h[15 − n]</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">antisymmetric, highpass</FONT>>];
+  mats [label=<<B>analysis matrices</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Aₕ, A<SUB>g</SUB> (n/2 × n)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">half-sample symmetric</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">extension</FONT>>];
+  dwt [fillcolor="#e7f5ea", color="#008a17", label=<<B>2D-DWT / IDWT</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LL = Aₕ X Aₕᵀ …</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">synthesis = transpose</FONT>>];
+  wzp [fillcolor="#e7f5ea", color="#008a17", label=<<B>interpolation kernel</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">WZP: Aₕᵀ (2X) Aₕ</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">1-D kernel √2 h[t] at</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">offsets t/2 − 3.75</FONT>>];
+  amp -> half -> full -> qmf -> mats -> dwt;
+  full -> wzp;
+  lm [fillcolor="#f4f4f4", label=<<B>per pair</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">LM: highest PSNR</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">of Aₕᵀ(2X)Aₕ vs Y</FONT>>];
+  hdp [fillcolor="#e8f1fc", color="#257de0", label=<<B>HDP-HMM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">ties bins 1…7 into states,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">posterior mean amplitudes</FONT>>];
+  lm -> hdp [label=" aⱼ, vⱼ"];
+  hdp -> amp [label=" â (bins 1…7)", color="#257de0", fontcolor="#257de0"];
+}

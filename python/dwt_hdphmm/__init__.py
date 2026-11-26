@@ -1,4 +1,5 @@
-"""Image interpolation based on 2D-DWT and HDP-HMM - reference implementation.
+"""Image interpolation based on 2D-DWT and HDP-HMM - reference implementation
+by Abdolvahab Khalili Sadaghiani of the method of the article
 
 A. Khalili Sadaghiani and B. Forouzandeh, "Image interpolation based on 2D-DWT
 and HDP-HMM", Pattern Analysis and Applications 25:361-377 (2022),

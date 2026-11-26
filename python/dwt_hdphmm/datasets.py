@@ -30,8 +30,18 @@ SYNTHETIC = ["zoneplate", "siemens"]
 NATURAL = [n for f in FOLDS.values() for n in f]
 ALL_TEST = NATURAL + SYNTHETIC
 
+# Extended test set (docs/13_effect_gallery.md): never used for training; interpolated with the
+# fold-S model, whose gallery comes from the fourteen photographs above.
+EXTENDED_DIR = IMAGE_DIR / "extended"
+EXTENDED_PHOTOS = ["cell", "clock"]
+EXTENDED_SYNTHETIC = ["slanted_edge", "gratings", "dead_leaves", "fractal_noise", "checkerboard",
+                      "phantom", "blobs", "document"]
+EXTENDED = EXTENDED_PHOTOS + EXTENDED_SYNTHETIC
+
 
 def image_path(name: str) -> Path:
+    if name in EXTENDED:
+        return EXTENDED_DIR / f"{name}.png"
     return IMAGE_DIR / f"{name}.png"
 
 
@@ -40,6 +50,8 @@ def load_test_image(name: str) -> np.ndarray:
 
 
 def fold_of(name: str) -> str:
+    if name in EXTENDED:
+        return "S"
     for f, names in FOLDS.items():
         if name in names:
             return f

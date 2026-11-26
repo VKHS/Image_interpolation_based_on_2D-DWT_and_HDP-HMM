@@ -1,0 +1,28 @@
+digraph dph {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.3; ranksep=0.42;
+  label=<<B>From the Dirichlet distribution to the HDP-HMM</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">each step adds one idea; the bottom row shows where it is used in the method</FONT>>;
+  labelloc=t; fontsize=12;
+  a [label=<<B>Dirichlet distribution</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">π ~ Dir(α₁, …, αₖ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">finitely many probabilities</FONT>>];
+  b [label=<<B>Dirichlet process</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">G ~ DP(α, H)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">infinitely many atoms:</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">stick breaking / CRP</FONT>>];
+  c [label=<<B>DP mixture</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">θᵢ ~ G,  yᵢ ~ F(θᵢ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">number of clusters inferred</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(Eq. 1)</FONT>>];
+  d [fillcolor="#e8f1fc", color="#257de0", label=<<B>hierarchical DP</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">G₀ ~ DP(γ, H),  Gⱼ ~ DP(α, G₀)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">groups share atoms</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(Eq. 3, Fig. 6)</FONT>>];
+  e [fillcolor="#e8f1fc", color="#257de0", label=<<B>HDP-HMM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">group j = current state:</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">πⱼ ~ DP(α, β), β ~ GEM(γ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">transition rows share states</FONT>>];
+  f [label=<<B>weak limit</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">β ~ Dir(γ/K…), πⱼ ~ Dir(αβ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">K = 12, blocked Gibbs</FONT>>];
+  a -> b [label=" K → ∞"]; b -> c [label=" + likelihood"]; c -> d [label=" + groups"]; d -> e [label=" + Markov chain"]; e -> f [label=" truncation"];
+  ua [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">β, π₀, πⱼ draws</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">of every sweep</FONT>>];
+  ub [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">new states: a bin or a chain</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">can open an empty state</FONT>>];
+  uc [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">CRP seating of the</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">first pair (Eqs. 7–10)</FONT>>];
+  ud [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">blue / red / … states</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">shared by all transition rows</FONT>>];
+  ue [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">chains over frequency bins (filter)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">and over scales 3 → 2 → 1 → 0</FONT>>];
+  uf [fillcolor="#f4f4f4", label=<<B>used for</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">the implementation of both</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">samplers (Sect. 2.5)</FONT>>];
+  a -> ua [style=dashed, arrowhead=none]; b -> ub [style=dashed, arrowhead=none]; c -> uc [style=dashed, arrowhead=none];
+  d -> ud [style=dashed, arrowhead=none]; e -> ue [style=dashed, arrowhead=none]; f -> uf [style=dashed, arrowhead=none];
+  { rank=same; a; ua; } { rank=same; b; ub; } { rank=same; c; uc; } { rank=same; d; ud; } { rank=same; e; ue; } { rank=same; f; uf; }
+}

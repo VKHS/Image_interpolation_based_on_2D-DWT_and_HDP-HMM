@@ -20,17 +20,21 @@
 │   │   ├── baselines.py       nearest, bilinear, bicubic, Lanczos-3, Daub-8 wavelet zero padding
 │   │   ├── datasets.py        test images, folds, galleries
 │   │   ├── evaluation.py      evaluation protocol shared by scripts and tests
+│   │   ├── diagnostics.py     MCMC diagnostics: autocorrelation, IAT, ESS, split R-hat, co-assignment
+│   │   ├── examples/          side examples of chapters 10-13: gibbs, dp, wavelets, targets, effects
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 50 pytest tests (unit, property, sampler, smoke)
-│   └── scripts/               experiments, figures, block diagrams, tables, golden vectors
+│   ├── tests/                 74 pytest tests (unit, property, sampler, side examples, smoke)
+│   └── scripts/               experiments, Gibbs test runs, figures (incl. chapters 10-13), block diagrams, tables, golden vectors
 ├── matlab/
-│   ├── core/                  the same algorithm, function by function (dh_*.m, DhRng, DhHdpHmm)
+│   ├── core/                  the same algorithm, function by function (dh_*.m, DhRng, DhHdpHmm),
+│   │                          and dh_mcmc_diagnostics, dh_dp, dh_wavelet_tools for the side examples
 │   ├── metrics/               dh_psnr, dh_ssim, dh_fsim, dh_phase_congruency, dh_edge_metrics
 │   ├── baselines/             dh_baseline
-│   ├── demos/                 demo_quickstart, demo_walkthrough, demo_evaluate_all
+│   ├── demos/                 demo_quickstart, demo_walkthrough, demo_evaluate_all, and the demos of
+│   │                          chapters 10-13 (Gibbs sampling, Dirichlet processes, wavelet design, effect gallery)
 │   └── tests/                 parity tests against golden vectors, property tests, smoke test
 ├── models/                    pre-trained models (.npz for Python, .mat for MATLAB)
-├── data/test_images/          16 test images (+ colour versions)
+├── data/test_images/          16 test images (+ colour versions) and 10 extended test images
 ├── results/                   measured results (CSV) of every experiment
 ├── paper_results/             Tables 1–6 of the article transcribed to CSV
 └── docs/                      this documentation, figures/ and diagrams/

@@ -49,6 +49,13 @@ Python.
 | `demo_quickstart` | load the fold-A model (or train it), interpolate `camera`, print PSNR/SSIM, show a zoom |
 | `demo_walkthrough` | the whole algorithm on `chelsea`: gallery, Daub-8 start vs learned amplitude on the 16-point grid, Gibbs traces (occupied states, α, γ), three-level decomposition, trans-band shapes and gain maps, evaluation |
 | `demo_evaluate_all` | the cross-validated protocol of Sect. 6.1 (five folds, four methods, PSNR/SSIM/FSIM/EPSNR) → `results/matlab_results.csv` |
+| `demo_gibbs_side_examples` | chapter 10: Gibbs sampling of a correlated Gaussian (ESS against theory, blocked draws), label switching in a mixture, FFBS against single-site state updates in `DhHdpHmm` |
+| `demo_dirichlet_processes` | chapter 11: stick breaking, Chinese restaurant process, CRT distribution, weak-limit prior, HDP-HMM prior draws |
+| `demo_wavelet_design` | chapter 12: cascade algorithm, vanishing moments, five coefficient designs on the fold-A test images, ramp error and noise gain, filter-bank distortion |
+| `demo_effect_gallery` | chapter 13: the stages of the method on the ten extended images with the bundled model, and the `cell` control |
+
+The four demos of chapters 10–13 print the Python values of the chapters next to their own; they
+use the side-example functions `dh_mcmc_diagnostics`, `dh_dp` and `dh_wavelet_tools` (base MATLAB).
 
 ## 8.4 Tests
 

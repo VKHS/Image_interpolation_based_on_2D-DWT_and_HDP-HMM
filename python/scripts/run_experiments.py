@@ -7,6 +7,7 @@ Usage (from the repository root):
     python python/scripts/run_experiments.py gallery
     python python/scripts/run_experiments.py sweeps
     python python/scripts/run_experiments.py degradation
+    python python/scripts/run_experiments.py extended
     python python/scripts/run_experiments.py all
 
 Protocol: 4-fold split of the 14 natural test images (gallery images never
@@ -32,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
 from dwt_hdphmm import BASELINES, Config, degrade, train, wzp  # noqa: E402
-from dwt_hdphmm.datasets import FOLDS, SYNTHETIC, gallery, load_test_image, training_images_for  # noqa: E402
+from dwt_hdphmm.datasets import EXTENDED, FOLDS, SYNTHETIC, gallery, load_test_image, training_images_for  # noqa: E402
 from dwt_hdphmm.evaluation import evaluate, timed  # noqa: E402
 from dwt_hdphmm.filter_learning import FilterLearningConfig, learn_filter  # noqa: E402
 from dwt_hdphmm.filters import daub8_start, daubechies_filter, half_to_full  # noqa: E402
@@ -254,14 +255,107 @@ def run_degradation() -> pd.DataFrame:
     return df
 
 
+# ------------------------------------------------------------------- extended test set
+def run_extended() -> pd.DataFrame:
+    """Ten further images (never used for training) interpolated with the fold-S model; slanted-edge
+    MTF and grating modulation of every method."""
+    from dwt_hdphmm.examples import effects as E
+    from dwt_hdphmm.examples import targets as T
+    out_dir = OUTS / "extended"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    model = main_model("S")
+    methods = dict(BASELINES)
+    methods["proposed"] = model.interpolate
+    rows, outputs = [], {}
+    for name in EXTENDED:
+        hr = load_test_image(name)
+        lr = degrade(hr)
+        save_gray(out_dir / f"{name}_lr.png", lr)
+        for meth, fn in methods.items():
+            out, sec = timed(fn, lr, repeat=2)
+            out = to_uint8_range(out)
+            save_gray(out_dir / f"{name}_{meth}.png", out)
+            outputs[(name, meth)] = out
+            r = evaluate(hr, out)
+            r.update(image=name, fold="S", method=meth, seconds=sec, height=hr.shape[0], width=hr.shape[1])
+            rows.append(r)
+            print(f"  {name:13s} {meth:11s} PSNR {r['PSNR']:.3f}  SSIM {r['SSIM']:.4f}  FSIM {r['FSIM']:.4f}")
+    df = pd.DataFrame(rows)
+    df.to_csv(RES / "extended_results.csv", index=False, float_format="%.6f")
+    # slanted-edge MTF (system MTF: bicubic down-sampling followed by the interpolator)
+    mtf_rows = []
+    hr = load_test_image("slanted_edge")
+    for meth in ["HR"] + list(methods):
+        img = hr if meth == "HR" else outputs[("slanted_edge", meth)]
+        f, m = E.mtf_slanted_edge(img)
+        for fi, mi in zip(f, m):
+            if fi <= 0.5 + 1e-9:
+                mtf_rows.append({"method": meth, "freq": fi, "mtf": mi, "mtf50": E.mtf50(f, m)})
+    pd.DataFrame(mtf_rows).to_csv(RES / "extended_mtf.csv", index=False, float_format="%.6f")
+    # grating modulation transfer
+    g, freqs, groups = T.sine_gratings(256, 512)
+    hr = load_test_image("gratings")
+    ref = E.grating_modulation(hr, freqs, groups)
+    g_rows = []
+    for meth in methods:
+        mo = E.grating_modulation(outputs[("gratings", meth)], freqs, groups)
+        for o, label in enumerate(("vertical bars", "horizontal bars")):
+            for f, v, r0 in zip(freqs, mo[o], ref[o]):
+                g_rows.append({"method": meth, "orientation": label, "freq": f, "modulation": v / r0})
+    pd.DataFrame(g_rows).to_csv(RES / "extended_gratings.csv", index=False, float_format="%.6f")
+    return df
+
+
+def run_extended_stages() -> pd.DataFrame:
+    """Where the gain comes from, image by image: the stages of the method on the extended set.
+
+    bicubic -> WZP with the Daub-8 start -> WZP with the learned filter -> + inter-scale details
+    (the proposed method) -> + oracle details (the true residual sub-bands: the ceiling of any detail
+    predictor with this filter).  The interpolators are also run on LR images that are *not* rounded
+    to 8 bits, which isolates the effect of the LR quantisation noise.
+    """
+    model = main_model("S")
+    oracle = copy.copy(model)
+    oracle.interscale = copy.copy(model.interscale)
+    oracle.interscale.cfg = copy.copy(model.interscale.cfg)
+    oracle.interscale.cfg.gain_model = "oracle"
+    rows = []
+    for name in EXTENDED:
+        hr = load_test_image(name)
+        for quant in (True, False):
+            lr = degrade(hr, quantize=quant)
+            stages = {"bicubic": lambda: BASELINES["bicubic"](lr),
+                      "learned filter (WZP)": lambda: wzp(lr, model.h),
+                      "proposed": lambda: model.interpolate(lr)}
+            if quant:
+                stages = {"bicubic": stages["bicubic"],
+                          "Daub-8 start (WZP)": lambda: BASELINES["wzp_db8sym"](lr),
+                          "learned filter (WZP)": stages["learned filter (WZP)"],
+                          "proposed": stages["proposed"],
+                          "oracle details": lambda: oracle.interpolate(lr, Y_true=hr)}
+            for stage, fn in stages.items():
+                out = fn()
+                r = evaluate(hr, out, with_fsim=False, with_subbands=False)
+                err = to_uint8_range(out) - hr
+                r.update(image=name, fold="S", stage=stage, lr_quantised=quant, err_std=float(np.std(err)))
+                rows.append(r)
+                print(f"  {name:13s} {'8-bit' if quant else 'float'} {stage:22s} PSNR {r['PSNR']:.3f}")
+    df = pd.DataFrame(rows)
+    df.to_csv(RES / "extended_stages.csv", index=False, float_format="%.6f")
+    return df
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["main", "ablation", "gallery", "sweeps", "degradation", "all"])
+    ap.add_argument("what", choices=["main", "ablation", "gallery", "sweeps", "degradation", "extended",
+                                     "stages", "all"])
     a = ap.parse_args()
     RES.mkdir(exist_ok=True)
-    todo = ["main", "ablation", "gallery", "sweeps", "degradation"] if a.what == "all" else [a.what]
+    todo = (["main", "ablation", "gallery", "sweeps", "degradation", "extended", "stages"] if a.what == "all"
+            else [a.what])
     for w in todo:
         t0 = time.perf_counter()
         {"main": run_main, "ablation": run_ablation, "gallery": run_gallery,
-         "sweeps": run_sweeps, "degradation": run_degradation}[w]()
+         "sweeps": run_sweeps, "degradation": run_degradation, "extended": run_extended,
+         "stages": run_extended_stages}[w]()
         print(f"== {w} done in {time.perf_counter() - t0:.0f} s")

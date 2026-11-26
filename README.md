@@ -1,6 +1,9 @@
 # Image interpolation based on 2D-DWT and HDP-HMM
 
-Python and MATLAB implementation of the method of
+**Abdolvahab Khalili Sadaghiani** · Department of Electrical Engineering, Linköping University ·
+[ORCID 0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768)
+
+Python and MATLAB implementation, documentation and experiments for the method of the article
 
 > A. Khalili Sadaghiani and B. Forouzandeh, **"Image interpolation based on 2D-DWT and HDP-HMM"**,
 > *Pattern Analysis and Applications* 25, 361–377 (2022). [doi:10.1007/s10044-022-01057-4](https://doi.org/10.1007/s10044-022-01057-4)
@@ -35,8 +38,20 @@ inverse 2D-DWT produces the HR image.
   learned filter bank (+0.47 dB over the Daub-8 start), the nonparametric state space (+0.99 dB
   over the two-state model) and the trans-band and inter-scale stage (±0.00 dB; +2.17 dB with the
   true level-0 sub-bands, the bound for any detail predictor).
+* **Ten further test images** never used in training — slanted edge, sine gratings, dead leaves,
+  fractal noise, checkerboard, phantom, blobs, rendered text and two photographs — measure the
+  effect stage by stage: +1.14 dB over bicubic on average, MTF50 0.238 instead of 0.194
+  cycles/pixel, full contrast up to 0.18 cycles/pixel, and one image where the method loses, with
+  the two mechanisms behind it isolated ([chapter 13](docs/13_effect_gallery.md)).
+* **The samplers under test** ([chapter 10](docs/10_gibbs_sampling.md)): four chains of the filter
+  learner from four initial states reach the same posterior in one sweep (R̂ ≤ 1.003 for every
+  quantity); truncation, prior and budget studies; FFBS against single-site updates.
+* **Dirichlet processes and wavelets explained from the ground up** with numerical side examples
+  ([chapter 11](docs/11_dirichlet_processes.md), [chapter 12](docs/12_wavelets_and_filter_design.md)):
+  stick breaking to HDP-HMM; cascade algorithm, vanishing moments, frequency tiling, coefficient
+  design and PSNR landscapes.
 * **Fully documented:** methodology with every equation, a figure-by-figure walkthrough, the
-  mapping from the article to the code, 50 Python tests and a MATLAB parity suite.
+  mapping from the article to the code, 74 Python tests and a MATLAB parity suite.
 
 ## Results measured in this repository
 
@@ -89,6 +104,38 @@ zero; [Sect. 6.5](docs/06_experiments_and_ablation.md) shows why, with a control
 
 Details, the gallery-size and sampling-budget studies and the degradation study are in
 [docs/06_experiments_and_ablation.md](docs/06_experiments_and_ablation.md).
+
+## Effect on ten further images
+
+Ten images chosen to probe one property each, never part of a training gallery, interpolated
+with the bundled model ([chapter 13](docs/13_effect_gallery.md)):
+
+| Image | bicubic (dB) | Lanczos-3 | Daub-8 start (WZP) | proposed | proposed − bicubic |
+|---|---|---|---|---|---|
+| `cell` (smooth phase image) | 55.58 | 55.12 | 54.54 | 53.28 | −2.30 |
+| `clock` (motion-blurred photograph) | 46.49 | 46.83 | 46.96 | 47.04 | +0.55 |
+| `slanted_edge` | 38.48 | 38.90 | 39.15 | 39.54 | +1.06 |
+| `gratings` | 20.81 | 21.83 | 22.45 | 24.38 | +3.57 |
+| `dead_leaves` | 24.40 | 24.99 | 25.24 | 25.86 | +1.45 |
+| `fractal_noise` | 28.79 | 29.03 | 29.21 | 29.46 | +0.67 |
+| `checkerboard` | 19.04 | 19.56 | 19.83 | 20.69 | +1.66 |
+| `phantom` | 28.64 | 29.49 | 29.73 | 30.87 | +2.22 |
+| `blobs` | 28.03 | 28.56 | 28.83 | 29.36 | +1.32 |
+| `document` (rendered text) | 20.03 | 20.41 | 20.65 | 21.20 | +1.16 |
+
+![Grating modulation](docs/figures/effects/e05_grating_modulation.png)
+
+* The learned filter returns the full amplitude of sine gratings up to 0.18 cycles/pixel, where
+  bicubic keeps 62 %, and raises MTF50 from 0.194 to 0.238 cycles/pixel — its coefficients invert
+  the attenuation of the down-sampling to within 2 % up to $`3\pi/8`$
+  ([Sect. 12.11](docs/12_wavelets_and_filter_design.md#1211-designs-follow-the-degradation)).
+* As on the main test set, the gain is the learned filter: the detail path changes the PSNR by
+  −0.01 to +0.02 dB, although the true detail sub-bands would be worth 0.5–5.6 dB.
+* On `cell` the method loses 2.30 dB. Two costs of the learned design are isolated: a white-noise
+  gain of 1.63 (bicubic 0.66) that amplifies the 8-bit rounding noise of the LR image, and a
+  single vanishing moment, so ramps come back with an alternating error of 0.076 grey levels per
+  unit slope. SSIM also falls slightly on binary images (`blobs`, `phantom`) because of ringing at
+  sharp edges ([Sects. 13.6–13.7](docs/13_effect_gallery.md#136-where-the-method-loses-cell)).
 
 ## Quick start
 
@@ -153,13 +200,20 @@ print(psnr(hr, model(degrade(hr))))                            # 30.71 dB (bicub
 | [07 Python guide](docs/07_python_guide.md) | installation, command line, API, training, reproduction |
 | [08 MATLAB guide](docs/08_matlab_guide.md) | functions, demos, tests |
 | [09 Tests and smoke tests](docs/09_smoke_tests.md) | what every test checks |
+| [10 Gibbs sampling](docs/10_gibbs_sampling.md) | Gibbs sampling on three side examples (correlated Gaussian, label switching, FFBS vs single-site), the workflow of the filter learner, test runs: multi-chain diagnostics, truncation, prior sensitivity, inter-scale budget |
+| [11 Dirichlet processes](docs/11_dirichlet_processes.md) | Dirichlet distribution, stick breaking, CRP, DP mixture, HDP, Chinese restaurant franchise, CRT distribution, weak limit, HDP-HMM prior — each with a numerical example |
+| [12 Wavelets and filter design](docs/12_wavelets_and_filter_design.md) | cascade algorithm, vanishing moments and symmetry, frequency tiling, sub-band statistics, sparse approximation; coefficient design, PSNR landscapes, ramps and noise gain, distortion and alias, degradation-specific designs |
+| [13 Effect gallery](docs/13_effect_gallery.md) | ten further test images: results stage by stage, MTF, grating modulation, radial spectra, where and why the method loses |
 
 Block diagrams: [workflow](docs/diagrams/pipeline_overview.png) ·
 [filter bank and trans-band](docs/diagrams/filter_bank.png) ·
 [HDP-HMM graphical model](docs/diagrams/hdp_hmm_graphical_model.png) ·
 [blocked Gibbs sweep](docs/diagrams/blocked_gibbs_cycle.png) ·
 [two-state model](docs/diagrams/two_state_model.png) ·
-[sequential learning](docs/diagrams/sequential_learning.png)
+[sequential learning](docs/diagrams/sequential_learning.png) ·
+[Gibbs workflow](docs/diagrams/gibbs_workflow.png) ·
+[from the Dirichlet distribution to the HDP-HMM](docs/diagrams/dp_hierarchy.png) ·
+[coefficient design](docs/diagrams/filter_design_workflow.png)
 (SVG next to each PNG, Graphviz sources of the flow diagrams).
 
 ## Published results of the article
@@ -192,11 +246,11 @@ image set.
 
 ```text
 python/dwt_hdphmm/   Python package (filters, DWT, HDP-HMM, filter learning, trans-band, inter-scale, metrics, CLI)
-python/tests/        50 pytest tests
+python/tests/        74 pytest tests
 python/scripts/      experiments, figures, diagrams, tables, golden vectors, test-image export
 matlab/              MATLAB implementation, demos and parity tests
 models/              pre-trained models (.npz / .mat)
-data/test_images/    16 test images (CC0 / public domain / generated)
+data/test_images/    16 test images + 10 extended test images (CC0 / public domain / generated)
 results/             measured results (CSV)
 paper_results/       Tables 1–6 of the article (CSV)
 docs/                documentation, figures, block diagrams
@@ -210,11 +264,30 @@ python python/scripts/make_figures.py          # docs/figures
 python python/scripts/make_diagrams.py         # docs/diagrams (Graphviz)
 python python/scripts/make_tables.py           # tables of this README and of docs/
 python python/scripts/make_golden.py           # MATLAB parity vectors
+python python/scripts/run_gibbs_runs.py all    # Gibbs-sampler test runs (chapter 10)
+python python/scripts/figures_gibbs.py         # chapter 10 figures
+python python/scripts/figures_dp.py            # chapter 11 figures
+python python/scripts/figures_wavelets.py      # chapter 12 figures
+python python/scripts/figures_effects.py       # chapter 13 figures
 ```
 
 ## Citation
 
-If you use this code, please cite the article:
+This repository — code, documentation, figures and experiments — is the work of
+**Abdolvahab Khalili Sadaghiani**, its sole author. To cite it (GitHub: *Cite this repository*,
+from [CITATION.cff](CITATION.cff)):
+
+```bibtex
+@software{KhaliliSadaghiani_DWT_HDPHMM_2026,
+  author  = {Khalili Sadaghiani, Abdolvahab},
+  title   = {Image interpolation based on {2D-DWT} and {HDP-HMM}: Python and MATLAB implementation},
+  year    = {2026},
+  url     = {https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM},
+  license = {MIT}
+}
+```
+
+The method itself is published in the article (its published author list):
 
 ```bibtex
 @article{KhaliliSadaghiani2022DWTHDPHMM,
@@ -228,18 +301,6 @@ If you use this code, please cite the article:
 }
 ```
 
-and, for the implementation, [CITATION.cff](CITATION.cff) (GitHub: *Cite this repository*):
-
-```bibtex
-@software{KhaliliSadaghiani_DWT_HDPHMM_2026,
-  author  = {Khalili Sadaghiani, Abdolvahab},
-  title   = {Image interpolation based on {2D-DWT} and {HDP-HMM}: Python and MATLAB implementation},
-  year    = {2026},
-  url     = {https://github.com/VKHS/Image-interpolation-based-on-2D-DWT-and-HDP-HMM},
-  license = {MIT}
-}
-```
-
 ## License
 
 Code, documentation and figures: [MIT License](LICENSE), © 2026 Abdolvahab Khalili Sadaghiani.
@@ -248,5 +309,6 @@ restrictions; see [data/README.md](data/README.md)).
 
 ## Author
 
-**Abdolvahab Khalili Sadaghiani** — Department of Electrical Engineering, Linköping University,
-Linköping, Sweden · ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768)
+**Abdolvahab Khalili Sadaghiani** (sole author of this repository) — Department of Electrical
+Engineering, Linköping University, Linköping, Sweden ·
+ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768)

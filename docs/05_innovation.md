@@ -85,3 +85,23 @@ all pairs at once: −0.10 dB with one pair, −0.17 dB with two, −0.02 dB wit
 amplitude levels (4 states for one pair, 6–7 for 10–50 pairs), and the tying costs a little
 accuracy. The nonparametric state space is essential to this description: the parametric
 two-state model loses 0.99 dB (A4).
+
+**The learned coefficients are, to within 2 %, the inverse of the degradation in the LR band.**
+Multiplied by the response of the bicubic down-sampling, the learned amplitude gives an end-to-end
+pass band of 1.003, 0.992 and 0.982 at $`\pi/8`$, $`2\pi/8`$ and $`3\pi/8`$, where bicubic
+interpolation gives 0.991, 0.877 and 0.576 (Sect. 12.11). On images never used in training this
+returns the full amplitude of sine gratings up to 0.18 cycles/pixel and raises MTF50 from 0.194 to
+0.238 cycles/pixel (Sects. 13.3–13.4).
+
+**The design has two measurable costs.** The symmetric 16-tap filters have one vanishing moment,
+so ramps are not reproduced exactly (0.076 grey levels per unit slope for the learned filter,
+0 for bicubic), and the mid-band boost amplifies white noise (variance gain 1.63 against 0.66).
+They decide the one image of the extended set on which the method loses, the smooth `cell` image
+(−2.30 dB, Sect. 13.6), and cause ringing that lowers SSIM slightly on binary images (Sect. 13.7).
+
+**The filter sampler mixes in one sweep.** Four chains started from four different states reach
+the same posterior after one sweep, with $`\hat R \le 1.003`$ for every quantity; six states are
+used for seven frequency bins at every truncation $`K \ge 6`$, and the posterior filter is
+insensitive to the prior (Sects. 10.7–10.9). The collapsed, block-wise re-seating of whole frequency
+bins is what makes it fast; single-site state updates fail on a persistent HMM where FFBS succeeds
+(Sect. 10.5).

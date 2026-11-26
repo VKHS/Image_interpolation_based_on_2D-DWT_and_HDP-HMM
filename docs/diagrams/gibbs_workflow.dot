@@ -1,0 +1,46 @@
+digraph gw {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; nodesep=0.28; ranksep=0.34; compound=true;
+  label=<<B>Gibbs sampling workflow of the filter learner</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">data → initial state → sweeps → draws → diagnostics → posterior summaries → symmetric filter</FONT>>;
+  labelloc=t; fontsize=12;
+  data [fillcolor="#f4f4f4", label=<<B>data</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">J LR–HR pairs → LM fit of each pair → amplitudes aⱼ(bins 1…7)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">Laplace variances vⱼ → precision weights wⱼ = median(v) / vⱼ</FONT>>];
+  subgraph cluster_init { label=<<B>initial state</B>>; style="rounded,dashed"; color="#666666"; fontsize=10;
+    i1 [label=<<B>two-state seed</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Daub-8 split at 0.5:</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">blue = bins 1–4, red = 5–7</FONT>>];
+    i2 [label=<<B>CRP seating</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">first pair seated</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">one bin at a time (Eqs. 4–10)</FONT>>];
+    i3 [label=<<B>alternatives (test runs)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">one state · seven states ·</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">random path</FONT>>];
+    i1 -> i2;
+  }
+  subgraph cluster_sweep { label=<<B>one sweep (blocked Gibbs)</B>>; style="rounded"; color="#257de0"; fontcolor="#257de0"; fontsize=10;
+    s1 [fillcolor="#e8f1fc", color="#257de0", label=<<B>① bins re-seated (collapsed)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">P(zₜ = k | ·) ∝ Π[z(t−1),k] Π[k,z(t+1)] · Z(Sₖ ∪ bin t)/Z(Sₖ)</FONT>>];
+    s2 [label=<<B>② counts → ③ CRT tables</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">nⱼₖ, mⱼₖ</FONT>>];
+    s3 [label=<<B>④ β → ⑤ π₀, πⱼ</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Dirichlet draws (weak limit, K = 12)</FONT>>];
+    s4 [label=<<B>⑥ μₖ, σₖ²</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">weighted NIG posterior</FONT>>];
+    s5 [label=<<B>⑦ α, γ</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">auxiliary-variable updates</FONT>>];
+    s1 -> s2 -> s3 -> s4 -> s5;
+  }
+  draws [label=<<B>draws of sweep s</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">path z<SUP>(s)</SUP> (7 bins), amplitudes μ(zₜ)<SUP>(s)</SUP>,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">occupied states, α, γ, log-likelihood</FONT>>];
+  subgraph cluster_diag { label=<<B>diagnostics (several chains)</B>>; style="rounded"; color="#ec4647"; fontcolor="#ec4647"; fontsize=10;
+    d1 [fillcolor="#fde9e9", color="#ec4647", label=<<B>burn-in</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">first half of each cycle</FONT>>];
+    d2 [fillcolor="#fde9e9", color="#ec4647", label=<<B>split R̂</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">rank-normalised, chains from</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">different initial states</FONT>>];
+    d3 [fillcolor="#fde9e9", color="#ec4647", label=<<B>ESS / autocorrelation</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">integrated autocorrelation time</FONT>>];
+    d4 [fillcolor="#fde9e9", color="#ec4647", label=<<B>label-invariant summaries</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">μ(zₜ) per bin, co-assignment P(zₛ = zₜ)</FONT>>];
+    { rank=same; d1; d2; d3; d4; }
+  }
+  post [fillcolor="#e7f5ea", color="#008a17", label=<<B>posterior summary</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">âₜ = mean of μ(zₜ), posterior s.d., tied bins</FONT>>];
+  sym [fillcolor="#e7f5ea", color="#008a17", label=<<B>symmetrising step → filter bank</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">c = D⁻¹ √2 [1, â₁…â₇],  h = [c₇…c₀ c₀…c₇],  g = QMF(h)</FONT>>];
+  data -> i1 [lhead=cluster_init];
+  i2 -> s1 [lhead=cluster_sweep, label=" start"];
+  i3 -> s1 [lhead=cluster_sweep, style=dashed];
+  s5 -> draws;
+  draws -> s1 [label=" next sweep", constraint=false, color="#257de0", fontcolor="#257de0"];
+  draws -> d1 [lhead=cluster_diag];
+  d1 -> d2 [style=invis]; d2 -> d3 [style=invis]; d3 -> d4 [style=invis];
+  d2 -> post [ltail=cluster_diag];
+  post -> sym;
+}

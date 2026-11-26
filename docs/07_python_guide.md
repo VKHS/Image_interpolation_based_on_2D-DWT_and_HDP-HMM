@@ -7,7 +7,7 @@ experiments, figures and tests. From the repository root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 50 tests, about 15 s
+python -m pytest python/tests -q            # 74 tests, about 20 s
 ```
 
 The editable install keeps the package next to the bundled images and models, which the
@@ -115,12 +115,18 @@ python python/scripts/make_figures.py             # docs/figures/*.png
 python python/scripts/make_diagrams.py            # docs/diagrams/* (needs Graphviz 'dot')
 python python/scripts/make_tables.py              # fills the result tables of README.md and docs/
 python python/scripts/make_golden.py              # matlab/tests/golden/*.mat for the MATLAB parity tests
+python python/scripts/run_gibbs_runs.py all       # Gibbs-sampler test runs -> results/gibbs_*.csv (about 20 min)
+python python/scripts/figures_gibbs.py            # docs/figures/gibbs/*.png   (chapter 10)
+python python/scripts/figures_dp.py               # docs/figures/dp/*.png      (chapter 11)
+python python/scripts/figures_wavelets.py         # docs/figures/wavelets/*.png (chapter 12)
+python python/scripts/figures_effects.py          # docs/figures/effects/*.png (chapter 13)
 ```
 
 `run_experiments.py` caches the trained models of the five folds in `results/cache/` (not
 versioned); a complete run takes about an hour on one CPU core (main comparison 3 min, ablation
-5 min, gallery size 35 min, sampling budget 10 min, degradation 2 min). Single studies run with
-`run_experiments.py main|ablation|gallery|sweeps|degradation`.
+5 min, gallery size 35 min, sampling budget 10 min, degradation 2 min, extended set 1 min).
+Single studies run with `run_experiments.py main|ablation|gallery|sweeps|degradation|extended|stages`.
+The figure scripts of chapters 10–13 take one or more figure names (`figures_wavelets.py w07 w08`).
 
 | Script | Output |
 |---|---|
@@ -129,3 +135,9 @@ versioned); a complete run takes about an hour on one CPU core (main comparison 
 | `run_experiments.py gallery` | `results/gallery_size.csv` — J ∈ {1, 2, 5, 10, 20, 30, 40, 50} × 3 galleries × 3 learners |
 | `run_experiments.py sweeps` | `results/sweeps.csv` — 10 … 10,000 sweeps in the last cycle |
 | `run_experiments.py degradation` | `results/degradation.csv` — bicubic / average training × test degradation |
+| `run_experiments.py extended` | `results/extended_results.csv` (10 extended images × 7 methods), `extended_mtf.csv` (slanted-edge MTF), `extended_gratings.csv` (grating modulation) |
+| `run_experiments.py stages` | `results/extended_stages.csv` — the stages of the method (start filter, learned filter, details, oracle details), LR rounded and not rounded |
+| `run_gibbs_runs.py filter` | `results/gibbs_filter_diagnostics.csv`, `gibbs_filter_coassignment.csv` — four chains of the filter learner: R̂, ESS, posterior summaries |
+| `run_gibbs_runs.py truncation` / `prior` | `results/gibbs_truncation.csv`, `gibbs_prior_sensitivity.csv` |
+| `run_gibbs_runs.py hmm` | `results/gibbs_hmm_samplers.csv` — FFBS against single-site updates on a synthetic HMM |
+| `run_gibbs_runs.py interscale` | `results/gibbs_interscale_budget.csv` — inter-scale sampler, 150 against 600 sweeps |

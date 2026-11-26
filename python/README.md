@@ -6,7 +6,7 @@ Python implementation of *Image interpolation based on 2D-DWT and HDP-HMM*
 ```bash
 pip install -e ".[experiments]"          # from this folder; or  pip install -e "python[experiments]"  from the repository root
 python -m dwt_hdphmm interpolate ../data/test_images/camera.png camera_x2.png
-python -m pytest -q                        # 50 tests, about 15 s
+python -m pytest -q                        # 74 tests, about 20 s
 ```
 
 ```python

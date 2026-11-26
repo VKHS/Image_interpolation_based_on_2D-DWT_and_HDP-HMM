@@ -76,5 +76,35 @@ def main() -> None:
     save("siemens", siemens_star())
 
 
+def extended() -> None:
+    """Extended test set: two more CC0 / public-domain photographs and eight synthetic targets."""
+    from dwt_hdphmm.examples import targets as T
+    out = OUT / "extended"
+    out.mkdir(parents=True, exist_ok=True)
+
+    def put(name, im):
+        im = crop_to_multiple(np.asarray(im), 16)
+        Image.fromarray(im.astype(np.uint8)).save(out / f"{name}.png")
+        print(f"extended/{name:13s} {im.shape}")
+
+    try:
+        import skimage.data as D
+        put("cell", D.cell())                    # CC0 (quantitative phase image)
+        put("clock", D.clock())                  # public domain (motion-blurred photograph)
+    except ImportError:
+        print("scikit-image not installed: the two extended photographs are not re-exported")
+    put("slanted_edge", T.slanted_edge(256, 5.0))
+    put("gratings", T.sine_gratings(256, 512)[0])
+    put("dead_leaves", T.dead_leaves(512))
+    put("fractal_noise", T.fractal_noise(512))
+    put("checkerboard", T.rotated_checkerboard(256))
+    put("phantom", T.shepp_logan(256))
+    put("blobs", T.blobs(256))
+    put("document", T.document())
+
+
 if __name__ == "__main__":
-    main()
+    import sys as _sys
+    if "--extended-only" not in _sys.argv:
+        main()
+    extended()

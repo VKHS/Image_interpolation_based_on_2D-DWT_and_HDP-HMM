@@ -1,7 +1,7 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 50 tests, about 15 s
+python -m pytest python/tests -q          # 74 tests, about 20 s
 ```
 ```matlab
 >> cd matlab; setup_paths; run_all_tests  % 12 test groups
@@ -112,7 +112,41 @@ checks.
 | `test_save_load_roundtrip` | `.mat` and `.npz` models reproduce the interpolation to 1e-9 |
 | `test_training_is_reproducible` | the same seed gives the identical filter and state trace; another seed gives another sampler trace |
 
-## 9.11 MATLAB
+## 9.11 MCMC diagnostics — `test_diagnostics.py`
+
+| Test | Check |
+|---|---|
+| `test_autocorr_of_ar1_is_geometric` | the autocorrelation of an AR(1) chain with coefficient 0.8 is $`0.8^k`$ (40,000 draws, ±0.03) |
+| `test_iat_of_ar1_matches_theory` | the integrated autocorrelation time with Sokal windowing is $`(1+\phi)/(1-\phi)`$ within 15 % for $`\phi = 0, 0.5, 0.9`$ |
+| `test_ess_counts_independent_draws` | 8,000 independent draws give an ESS of 6,500–9,500; AR(1) chains with $`\phi = 0.9`$ less than 15 % of their length |
+| `test_split_rhat_detects_disagreeing_chains` | $`\hat R`$ ≈ 1 for identical chains, > 1.1 when one chain is shifted or every chain drifts |
+| `test_rank_normalisation_is_monotone_and_handles_ties` | rank normalisation keeps the order, gives ties one value and has mean 0 |
+| `test_coassignment_is_label_invariant` | co-assignment probabilities of known paths; relabelling the states changes nothing |
+| `test_summarize_fields` | posterior summary fields and values for standard normal draws |
+
+## 9.12 Side examples — `test_side_examples.py`
+
+| Test | Check |
+|---|---|
+| `test_bivariate_gibbs_is_ar1_with_coefficient_rho_squared` | the $`x`$-chain of the bivariate-normal Gibbs sampler has autocorrelation $`\rho^{2k}`$ and unit variance |
+| `test_gmm_gibbs_recovers_separated_components` | the mixture sampler recovers the means ±2 |
+| `test_label_errors` | matched Hamming error is zero for a relabelling; purity error is zero for a split state |
+| `test_stick_breaking_weights` | GEM weights are non-negative, sum to at most 1, and their means are $`\frac{1}{1+\alpha}(\frac{\alpha}{1+\alpha})^{k-1}`$ |
+| `test_crp_table_count_matches_expectation` | the mean number of CRP tables equals $`\sum_i \alpha/(\alpha+i-1)`$ |
+| `test_crt_pmf_is_a_distribution_with_the_right_mean` | the Stirling-number pmf sums to 1 with mean $`\sum_i a/(a+i)`$; Bernoulli-sum draws have the same mean |
+| `test_hdp_groups_share_the_atoms_of_g0` | HDP draws: shapes, normalisation |
+| `test_weak_limit_prior_and_hdp_hmm_prior` | Dirichlet weak-limit weights are normalised; with large $`\alpha`$ the transition rows follow $`\beta`$ |
+| `test_cascade_haar_and_daubechies` | the cascade algorithm gives the Haar box and Haar wavelet exactly; $`\int\varphi = 1`$ and $`\int\psi = 0`$ for Daub-4 and the symmetric start |
+| `test_vanishing_moments_and_bank_transfer` | Daub-4 has four vanishing moments; Daub-8 has $`T(\omega) = 1`$; the alias term vanishes for the symmetric start too |
+| `test_multilevel_1d_decomposition_shapes` | four-level 1-D Haar decomposition: sizes and energy preservation |
+| `test_design_from_amplitudes_round_trip_and_kernel` | amplitudes → filter round trip; WZP kernel offsets ±3.75 and both phases summing to 1; Keys kernel values |
+| `test_wzp_evaluator_matches_direct_wzp` | the basis-matrix evaluator of the PSNR landscapes equals direct WZP |
+| `test_targets_shapes_and_range` | synthetic targets have the requested size and 8-bit range |
+| `test_extended_images_are_bundled` | the ten extended images exist with sizes divisible by 16 |
+| `test_mtf_of_the_hr_edge_and_of_bicubic` | the slanted-edge MTF starts at 1 and bicubic interpolation lowers MTF50 |
+| `test_ramp_reproduction_and_noise_gain` | bicubic reproduces ramps exactly; the symmetric start leaves an alternating error; white-noise gains of bicubic (≈ 0.66) and of the start (≈ 1.0) |
+
+## 9.13 MATLAB
 
 The MATLAB suite (`run_all_tests`, Sect. 8.4) repeats the property and smoke checks and adds the
 golden-vector parity tests listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity):

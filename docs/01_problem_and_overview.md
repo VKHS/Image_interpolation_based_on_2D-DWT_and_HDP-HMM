@@ -90,3 +90,7 @@ the LL sub-band gives the HR image (Fig. 9).
 | [07 Python guide](07_python_guide.md) | installation, API, command line, training, reproduction |
 | [08 MATLAB guide](08_matlab_guide.md) | the MATLAB toolbox, demos and parity tests |
 | [09 Smoke tests](09_smoke_tests.md) | what every test checks and why |
+| [10 Gibbs sampling](10_gibbs_sampling.md) | Gibbs sampling explained on three side examples; the workflow of the filter learner; test runs: four chains from different initial states (R̂, ESS, co-assignment), truncation level, prior sensitivity, inter-scale sampler budget |
+| [11 Dirichlet processes](11_dirichlet_processes.md) | from the Dirichlet distribution to the HDP-HMM: stick breaking, CRP, DP mixture, HDP, Chinese restaurant franchise, CRT distribution, weak limit — each with a numerical example |
+| [12 Wavelets and filter design](12_wavelets_and_filter_design.md) | scaling functions and wavelets, vanishing moments and symmetry, frequency tiling, sub-band statistics, sparse approximation; coefficient design, PSNR landscapes, ramps and noise gain, distortion and alias, degradation-specific designs |
+| [13 Effect gallery](13_effect_gallery.md) | ten further test images: results stage by stage, slanted-edge MTF, grating modulation, radial spectra, where and why the method loses |

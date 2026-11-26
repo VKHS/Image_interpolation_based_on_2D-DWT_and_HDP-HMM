@@ -361,6 +361,104 @@ def sequential() -> str:
 """
 
 
+# ----------------------------------------------------------------------------------- 7
+def gibbs_workflow() -> str:
+    """Complete sampling workflow of the filter learner, from data to filter, with diagnostics."""
+    return f"""digraph gw {{
+{HEADER}
+  rankdir=TB; nodesep=0.28; ranksep=0.34; compound=true;
+  label=<<B>Gibbs sampling workflow of the filter learner</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">data → initial state → sweeps → draws → diagnostics → posterior summaries → symmetric filter</FONT>>;
+  labelloc=t; fontsize=12;
+  data [fillcolor="{DATA_BG}", label={lab("data", "J LR–HR pairs → LM fit of each pair → amplitudes a<SUB>j</SUB>(bins 1…7)", "Laplace variances v<SUB>j</SUB> → precision weights w<SUB>j</SUB> = median(v) / v<SUB>j</SUB>")}];
+  subgraph cluster_init {{ label=<<B>initial state</B>>; style="rounded,dashed"; color="{INK2}"; fontsize=10;
+    i1 [label={lab("two-state seed", "Daub-8 split at 0.5:", "blue = bins 1–4, red = 5–7")}];
+    i2 [label={lab("CRP seating", "first pair seated", "one bin at a time (Eqs. 4–10)")}];
+    i3 [label={lab("alternatives (test runs)", "one state · seven states ·", "random path")}];
+    i1 -> i2;
+  }}
+  subgraph cluster_sweep {{ label=<<B>one sweep (blocked Gibbs)</B>>; style="rounded"; color="{BLUE}"; fontcolor="{BLUE}"; fontsize=10;
+    s1 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("① bins re-seated (collapsed)", "P(zₜ = k | ·) ∝ Π[z(t−1),k] Π[k,z(t+1)] · Z(Sₖ ∪ bin t)/Z(Sₖ)")}];
+    s2 [label={lab("② counts → ③ CRT tables", "n<SUB>jk</SUB>, m<SUB>jk</SUB>")}];
+    s3 [label={lab("④ β → ⑤ π₀, πⱼ", "Dirichlet draws (weak limit, K = 12)")}];
+    s4 [label={lab("⑥ μₖ, σₖ²", "weighted NIG posterior")}];
+    s5 [label={lab("⑦ α, γ", "auxiliary-variable updates")}];
+    s1 -> s2 -> s3 -> s4 -> s5;
+  }}
+  draws [label={lab("draws of sweep s", "path z<SUP>(s)</SUP> (7 bins), amplitudes μ(zₜ)<SUP>(s)</SUP>,", "occupied states, α, γ, log-likelihood")}];
+  subgraph cluster_diag {{ label=<<B>diagnostics (several chains)</B>>; style="rounded"; color="{RED}"; fontcolor="{RED}"; fontsize=10;
+    d1 [fillcolor="{RED_BG}", color="{RED}", label={lab("burn-in", "first half of each cycle")}];
+    d2 [fillcolor="{RED_BG}", color="{RED}", label={lab("split R̂", "rank-normalised, chains from", "different initial states")}];
+    d3 [fillcolor="{RED_BG}", color="{RED}", label={lab("ESS / autocorrelation", "integrated autocorrelation time")}];
+    d4 [fillcolor="{RED_BG}", color="{RED}", label={lab("label-invariant summaries", "μ(zₜ) per bin, co-assignment P(zₛ = zₜ)")}];
+    {{ rank=same; d1; d2; d3; d4; }}
+  }}
+  post [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("posterior summary", "â<SUB>t</SUB> = mean of μ(zₜ), posterior s.d., tied bins")}];
+  sym [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("symmetrising step → filter bank", "c = D⁻¹ √2 [1, â₁…â₇],  h = [c₇…c₀ c₀…c₇],  g = QMF(h)")}];
+  data -> i1 [lhead=cluster_init];
+  i2 -> s1 [lhead=cluster_sweep, label=" start"];
+  i3 -> s1 [lhead=cluster_sweep, style=dashed];
+  s5 -> draws;
+  draws -> s1 [label=" next sweep", constraint=false, color="{BLUE}", fontcolor="{BLUE}"];
+  draws -> d1 [lhead=cluster_diag];
+  d1 -> d2 [style=invis]; d2 -> d3 [style=invis]; d3 -> d4 [style=invis];
+  d2 -> post [ltail=cluster_diag];
+  post -> sym;
+}}
+"""
+
+
+# ----------------------------------------------------------------------------------- 8
+def dp_hierarchy() -> str:
+    """From the Dirichlet distribution to the HDP-HMM, and where each level sits in the method."""
+    return f"""digraph dph {{
+{HEADER}
+  rankdir=LR; nodesep=0.3; ranksep=0.42;
+  label=<<B>From the Dirichlet distribution to the HDP-HMM</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">each step adds one idea; the bottom row shows where it is used in the method</FONT>>;
+  labelloc=t; fontsize=12;
+  a [label={lab("Dirichlet distribution", "π ~ Dir(α₁, …, αₖ)", "finitely many probabilities")}];
+  b [label={lab("Dirichlet process", "G ~ DP(α, H)", "infinitely many atoms:", "stick breaking / CRP")}];
+  c [label={lab("DP mixture", "θᵢ ~ G,  yᵢ ~ F(θᵢ)", "number of clusters inferred", "(Eq. 1)")}];
+  d [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("hierarchical DP", "G₀ ~ DP(γ, H),  Gⱼ ~ DP(α, G₀)", "groups share atoms", "(Eq. 3, Fig. 6)")}];
+  e [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("HDP-HMM", "group j = current state:", "πⱼ ~ DP(α, β), β ~ GEM(γ)", "transition rows share states")}];
+  f [label={lab("weak limit", "β ~ Dir(γ/K…), πⱼ ~ Dir(αβ)", "K = 12, blocked Gibbs")}];
+  a -> b [label=" K → ∞"]; b -> c [label=" + likelihood"]; c -> d [label=" + groups"]; d -> e [label=" + Markov chain"]; e -> f [label=" truncation"];
+  ua [fillcolor="{DATA_BG}", label={lab("used for", "β, π₀, πⱼ draws", "of every sweep")}];
+  ub [fillcolor="{DATA_BG}", label={lab("used for", "new states: a bin or a chain", "can open an empty state")}];
+  uc [fillcolor="{DATA_BG}", label={lab("used for", "CRP seating of the", "first pair (Eqs. 7–10)")}];
+  ud [fillcolor="{DATA_BG}", label={lab("used for", "blue / red / … states", "shared by all transition rows")}];
+  ue [fillcolor="{DATA_BG}", label={lab("used for", "chains over frequency bins (filter)", "and over scales 3 → 2 → 1 → 0")}];
+  uf [fillcolor="{DATA_BG}", label={lab("used for", "the implementation of both", "samplers (Sect. 2.5)")}];
+  a -> ua [style=dashed, arrowhead=none]; b -> ub [style=dashed, arrowhead=none]; c -> uc [style=dashed, arrowhead=none];
+  d -> ud [style=dashed, arrowhead=none]; e -> ue [style=dashed, arrowhead=none]; f -> uf [style=dashed, arrowhead=none];
+  {{ rank=same; a; ua; }} {{ rank=same; b; ub; }} {{ rank=same; c; uc; }} {{ rank=same; d; ud; }} {{ rank=same; e; ue; }} {{ rank=same; f; uf; }}
+}}
+"""
+
+
+# ----------------------------------------------------------------------------------- 9
+def filter_design_workflow() -> str:
+    """How eight numbers become a 2D-DWT filter bank, and where the learning acts."""
+    return f"""digraph fd {{
+{HEADER}
+  rankdir=LR; nodesep=0.3; ranksep=0.4;
+  label=<<B>Coefficient design: from eight amplitude samples to a 2D-DWT filter bank</B>>; labelloc=t; fontsize=12;
+  amp [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("amplitude samples", "A<SUB>k</SUB> = A(πk/8), k = 0…7", "A₀ = √2 (DC fixed)", "A(π) = 0 automatically")}];
+  half [label={lab("half filter", "c = D⁻¹ A", "D<SUB>km</SUB> = 2 cos(πk(m + ½)/8)", "(scaled DCT-II)")}];
+  full [label={lab("scaling filter h", "16 taps, symmetric:", "[c₇ … c₀ c₀ … c₇]", "linear phase")}];
+  qmf [label={lab("wavelet filter g", "g[n] = (−1)ⁿ h[15 − n]", "antisymmetric, highpass")}];
+  mats [label={lab("analysis matrices", "A<SUB>h</SUB>, A<SUB>g</SUB> (n/2 × n)", "half-sample symmetric", "extension")}];
+  dwt [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("2D-DWT / IDWT", "LL = A<SUB>h</SUB> X A<SUB>h</SUB>ᵀ …", "synthesis = transpose")}];
+  wzp [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("interpolation kernel", "WZP: A<SUB>h</SUB>ᵀ (2X) A<SUB>h</SUB>", "1-D kernel √2 h[t] at", "offsets t/2 − 3.75")}];
+  amp -> half -> full -> qmf -> mats -> dwt;
+  full -> wzp;
+  lm [fillcolor="{DATA_BG}", label={lab("per pair", "LM: highest PSNR", "of A<SUB>h</SUB>ᵀ(2X)A<SUB>h</SUB> vs Y")}];
+  hdp [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("HDP-HMM", "ties bins 1…7 into states,", "posterior mean amplitudes")}];
+  lm -> hdp [label=" a<SUB>j</SUB>, v<SUB>j</SUB>"];
+  hdp -> amp [label=" â (bins 1…7)", color="{BLUE}", fontcolor="{BLUE}"];
+}}
+"""
+
+
 def main() -> None:
     render("pipeline_overview", pipeline_overview())
     render("filter_bank", filter_bank())
@@ -368,6 +466,9 @@ def main() -> None:
     render("blocked_gibbs_cycle", gibbs_cycle())
     two_state_png()
     render("sequential_learning", sequential())
+    render("gibbs_workflow", gibbs_workflow())
+    render("dp_hierarchy", dp_hierarchy())
+    render("filter_design_workflow", filter_design_workflow())
 
 
 if __name__ == "__main__":

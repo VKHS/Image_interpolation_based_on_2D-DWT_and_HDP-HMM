@@ -8,6 +8,10 @@ Function-by-function MATLAB counterpart of the Python package (base MATLAB, no t
 >> demo_quickstart        % 2x interpolation of 'camera' with the bundled model
 >> demo_walkthrough       % the algorithm step by step (Figs. 1-9 of the article)
 >> demo_evaluate_all      % cross-validated evaluation of all test images
+>> demo_gibbs_side_examples   % docs/10: Gibbs sampling side examples, FFBS vs single-site
+>> demo_dirichlet_processes   % docs/11: stick breaking, CRP, CRT, weak limit, HDP-HMM prior
+>> demo_wavelet_design        % docs/12: cascade, vanishing moments, coefficient design
+>> demo_effect_gallery        % docs/13: the stages of the method on the extended images
 >> run_all_tests          % parity with Python (golden vectors), properties, smoke test
 ```
 
@@ -23,10 +27,10 @@ dh_save_model(model, 'my_model.mat');
 
 | Folder | Contents |
 |---|---|
-| `core/` | random numbers (`DhRng`), filters, matrix 2D-DWT, imresize, trans-band computation, HDP-HMM (`DhHdpHmm`), filter learning, inter-scale model, training, interpolation, datasets, model files |
+| `core/` | random numbers (`DhRng`), filters, matrix 2D-DWT, imresize, trans-band computation, HDP-HMM (`DhHdpHmm`), filter learning, inter-scale model, training, interpolation, datasets, model files; MCMC diagnostics (`dh_mcmc_diagnostics`), Dirichlet-process and wavelet side examples (`dh_dp`, `dh_wavelet_tools`) |
 | `metrics/` | PSNR, SSIM, phase congruency, FSIM, EPSNR and sub-band EPSNR |
 | `baselines/` | nearest, bilinear, bicubic, Lanczos-3, Daub-8 wavelet zero padding |
-| `demos/` | quick start, walkthrough, full evaluation |
+| `demos/` | quick start, walkthrough, full evaluation; side examples of chapters 10–13 (Gibbs sampling, Dirichlet processes, wavelet design, effect gallery) |
 | `tests/` | `run_all_tests`, golden-vector parity tests (`golden/*.mat` written by `python/scripts/make_golden.py`), property tests, smoke test |
 
 Python and MATLAB share the portable random number generator and its consumption order, so a
