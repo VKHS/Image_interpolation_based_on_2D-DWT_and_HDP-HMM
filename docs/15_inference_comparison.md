@@ -3,9 +3,11 @@
 This chapter runs the fifteen engines of [chapter 14](14_inference_engines.md) (the exact
 enumeration with its three targets, six samplers, five point estimates and three variational
 methods) on the same problems and measures them against the exact posteriors: on the real LR–HR
-galleries of the five folds (the *pilot data*), on nested galleries of 1–30 pairs, and on four
-families of synthetic problems with a known answer. Every engine is also judged where it matters for
-the method: the PSNR, SSIM and edge PSNR of every test image interpolated with the filter it learns.
+galleries of the five folds (the *pilot data*), on nested galleries of 1–30 pairs, on four
+families of simulated problems with a known answer, and on five galleries of synthetic images that
+go through the whole pipeline. Every engine is also judged where it matters for the method: the
+PSNR, SSIM and edge PSNR of every test image interpolated with the filter it learns — on the
+simulated problems against the images of the true filter.
 
 Every number below is measured: it comes from `results/inference/*.csv` and `*.npz`, written by
 [`run_inference.py`](../python/scripts/run_inference.py); the figures are drawn by
@@ -20,11 +22,12 @@ Every number below is measured: it comes from `results/inference/*.csv` and `*.n
 |---|---|---|---|
 | **pilot** | the gallery of every fold (A–D: 30 pairs from the other folds; S: 30 pairs from all fourteen photographs, for the two synthetic charts) | all, with checkpoints | the three exact posteriors |
 | **bank size** | nested fold-A galleries, J = 1, 2, 4, 8, 16, 30 pairs | all | the same |
-| **synthetic** | S1 filter-like, S2 two-level, S3 ambiguous: J = 2, 10, 30, six replicates each; S4: 40 draws from the prior, J = 10 | all | the exact posteriors and the truth |
+| **synthetic** | S1 filter-like, S2 two-level, S3 ambiguous: J = 2, 10, 30, six replicates each; S4: 40 draws from the prior, J = 10 | all, with checkpoints of the first replicate of every scenario and size | the exact posteriors and the truth (also as images: Sect. 15.14) |
+| **synthetic images** | five synthetic folds of procedural images (dead leaves, fractal noise, blobs, charts, mixed; [`data/synthetic/`](../data/synthetic/)): 30 pairs each, 16 synthetic test images | all, with checkpoints | the three exact posteriors |
 | **mixing** | fold A and one S3 problem (J = 10) | the six samplers, four chains from four starts, 3000 sweeps | the exact posteriors |
 
 Budgets: samplers 3000 sweeps with 1000 burn-in on the pilot data and 2000 / 500 on the synthetic
-data; VB 500 iterations; SVI 400 steps; memoized VB until its bound stops improving (23–37 laps on
+data (the synthetic images get the pilot budget); VB 500 iterations; SVI 400 steps; memoized VB until its bound stops improving (23–37 laps on
 the pilot data, at most 40); EM and hard EM six restarts for every K = 1..7. Every sampler starts
 from the two-state seed of the learner, VB and SVI from seven states (one per bin), memoized VB from
 one state. All runs use one CPU core.
@@ -187,23 +190,23 @@ and both SVA solvers none.
 <!-- BEGIN:inf_synthetic -->
 | Engine | S1: TV | S1: ARI | S2: TV | S2: ARI | S3: TV | S3: ARI | S4: P(true) | S4: cover 50 % | S4: cover 90 % | median time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| exact · weak limit | — | 0.862 | — | 1.000 | — | 0.290 | 0.954 | 0.496 | 0.861 | 0.32 |
-| exact · HDP | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.496 | 0.861 | 0.29 |
+| exact · weak limit | — | 0.862 | — | 1.000 | — | 0.290 | 0.954 | 0.496 | 0.861 | 0.29 |
+| exact · HDP | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.496 | 0.861 | 0.27 |
 | exact · HDP, α = γ = 1 | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.500 | 0.864 | 0.06 |
-| `gibbs-repo` | 0.001 | 0.862 | 0.010 | 1.000 | 0.022 | 0.290 | 0.956 | 0.496 | 0.864 | 3.38 |
-| `gibbs-ffbs` | 0.207 | 0.811 | 0.017 | 1.000 | 0.033 | 0.290 | 0.958 | 0.500 | 0.861 | 3.99 |
-| `pgibbs` | 0.119 | 0.819 | 0.020 | 1.000 | 0.037 | 0.290 | 0.951 | 0.493 | 0.861 | 4.64 |
-| `gibbs-da` | 0.001 | 0.885 | 0.007 | 1.000 | 0.017 | 0.294 | 0.952 | 0.500 | 0.871 | 1.01 |
-| `beam` | 1.000 | 0.497 | 0.028 | 1.000 | 0.047 | 0.290 | 0.955 | 0.493 | 0.861 | 1.41 |
-| `split-merge` | 0.001 | 0.862 | 0.005 | 1.000 | 0.017 | 0.290 | 0.952 | 0.500 | 0.861 | 3.61 |
-| `em` (BIC) | 0.997 | 0.463 | 0.029 | 1.000 | 0.099 | 0.294 | 0.925 | 0.000 | 0.000 | 0.96 |
-| `em-k12` | 0.001 | 1.000 | 1.000 | 0.174 | 1.000 | 0.329 | 0.055 | 0.007 | 0.014 | 0.60 |
+| `gibbs-repo` | 0.001 | 0.862 | 0.010 | 1.000 | 0.022 | 0.290 | 0.956 | 0.496 | 0.864 | 3.29 |
+| `gibbs-ffbs` | 0.207 | 0.811 | 0.017 | 1.000 | 0.033 | 0.290 | 0.958 | 0.500 | 0.861 | 3.85 |
+| `pgibbs` | 0.119 | 0.819 | 0.020 | 1.000 | 0.037 | 0.290 | 0.951 | 0.493 | 0.861 | 4.39 |
+| `gibbs-da` | 0.001 | 0.885 | 0.007 | 1.000 | 0.017 | 0.294 | 0.952 | 0.500 | 0.871 | 0.92 |
+| `beam` | 1.000 | 0.497 | 0.028 | 1.000 | 0.047 | 0.290 | 0.955 | 0.493 | 0.861 | 1.35 |
+| `split-merge` | 0.001 | 0.862 | 0.005 | 1.000 | 0.017 | 0.290 | 0.952 | 0.500 | 0.861 | 3.53 |
+| `em` (BIC) | 0.997 | 0.463 | 0.029 | 1.000 | 0.099 | 0.294 | 0.925 | 0.000 | 0.000 | 0.95 |
+| `em-k12` | 0.001 | 1.000 | 1.000 | 0.174 | 1.000 | 0.329 | 0.055 | 0.007 | 0.014 | 0.56 |
 | `hard-em` (ICL) | 0.999 | 0.474 | 0.029 | 1.000 | 0.173 | 0.287 | 0.875 | 0.000 | 0.000 | 0.04 |
 | `sva` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.080 | 0.425 | 0.000 | 0.000 | 0.00 |
 | `sva-exact` | 0.001 | 0.910 | 0.501 | 0.648 | 0.995 | 0.303 | 0.725 | 0.000 | 0.000 | 0.02 |
-| `vb` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.000 | 0.000 | 0.496 | 0.936 | 1.98 |
-| `svi` | 1.000 | 0.000 | 1.000 | 0.159 | 0.992 | 0.196 | 0.240 | 0.461 | 0.879 | 1.44 |
-| `memo-vb` | 0.002 | 0.697 | 0.036 | 1.000 | 0.140 | 0.286 | 0.925 | 0.475 | 0.854 | 0.40 |
+| `vb` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.000 | 0.000 | 0.496 | 0.936 | 1.88 |
+| `svi` | 1.000 | 0.000 | 1.000 | 0.159 | 0.992 | 0.196 | 0.240 | 0.461 | 0.879 | 1.36 |
+| `memo-vb` | 0.002 | 0.697 | 0.036 | 1.000 | 0.140 | 0.286 | 0.925 | 0.475 | 0.854 | 0.38 |
 <!-- END:inf_synthetic -->
 
 *S1–S3: median TV to the engine's target and mean adjusted Rand index of the MAP partition against
@@ -386,7 +389,185 @@ pair on the exact posterior and on the interpolation of its fold.*
   0.97 to 0.13 and the MAP partition changes; without pair 16 of fold C it rises from 0.21 to 0.63.
   These are the only two of the 150 leave-one-out runs in which the MAP partition changes.
 
-## 15.13 What the comparison establishes
+## 15.13 Synthetic image galleries
+
+The scenarios of Sect. 15.2 test the engines on the problem the filter learner solves, but they
+bypass the images. The five *synthetic folds* go through the whole pipeline — gallery, LM fits,
+engine, filter, interpolation — with images whose generating process is known and reproducible
+(Fig. 15.14): 26 gallery images of four procedural families and 16 test images, written to
+[`data/synthetic/`](../data/synthetic/) with their generator, parameters and seed in
+[`manifest.csv`](../data/synthetic/manifest.csv)
+([`synthetic_images.py`](../python/dwt_hdphmm/inference/synthetic_images.py)).
+
+* **DL** dead leaves: opaque discs with power-law radii — edges at every scale; **FN** fractal
+  noise: Gaussian fields with a 1/f² spectrum, the power law of natural images; **BL** blobs:
+  thresholded smooth random fields — two grey levels, curved edges; six gallery images and two new
+  test instances each.
+* **CH** charts: two rotated checkerboards, two sets of sine gratings, two slanted edges, a zone
+  plate up to 0.30 cycles/pixel and a 24-spoke star; tested on the bundled zone plate and Siemens
+  star (the test images of pilot fold S).
+* **MX** mixed: all 26 gallery images; tested on the eight synthetic images of the effect gallery
+  (chapter 13).
+
+Each fold gets a gallery of 30 pairs, drawn exactly like the pilot galleries, every engine with the
+pilot budget and checkpoints (`checkpoints/synthetic_folds/fold_*/`), per-image diagnostics,
+200 posterior-predictive filters, and for comparison the filter learned on the natural gallery of
+pilot fold S.
+
+![synthetic data](figures/inference/i16_synthetic_data.png)
+
+*Figure 15.14 — the synthetic image data: (a) gallery and test images of the five folds; (b) the LM
+fits of the 30 pairs per fold against those of the natural galleries; (c) their precision weights.*
+
+The LM fits of the synthetic pairs follow the natural profile: bin 3 raised to 1.27–1.33 and bin 5
+lowered to 0.12–0.21 on DL, FN, BL and MX (fold means). The charts differ: their pairs scatter
+widely in bins 3–5 (bin 4 at 1.13 ± 0.57, bin 5 at 0.41 ± 0.7, mean ± s.d.), and their precision
+weights range over a factor of 4,100 (the mixed gallery, which contains them: 4,500), against
+15–64 on DL, FN and BL.
+
+<!-- BEGIN:inf_synthfolds -->
+| Synthetic fold | exact MAP partition | P(MAP) | E[#states] | P(bins 6, 7 tied) | within TV 0.05 | their max \|ΔPSNR\| (dB) | further from their target (TV) |
+|---|---|---|---|---|---|---|---|
+| DL · dead leaves | 1\|2\|3\|4\|5\|6\|7 | 1.000 | 7.00 | 0.000 | 11 | 0.0001 | `beam` (0.16), `em` (BIC) (1.00), `hard-em` (ICL) (1.00) |
+| FN · fractal noise | 1\|2\|3\|4\|5\|67 | 0.999 | 6.00 | 0.999 | 9 | 0.0002 | `em-k12` (1.00), `sva` (1.00), `vb` (1.00), `svi` (1.00), `memo-vb` (1.00) |
+| BL · blobs | 1\|2\|3\|4\|5\|6\|7 | 1.000 | 7.00 | 0.000 | 12 | 0.0003 | `em` (BIC) (1.00), `hard-em` (ICL) (1.00) |
+| CH · charts | 1\|2\|3\|4\|5\|67 | 0.828 | 5.83 | 1.000 | 3 | 0.0006 | `gibbs-ffbs` (0.83), `pgibbs` (1.00), `beam` (1.00), `em` (BIC) (1.00), `em-k12` (0.17), `hard-em` (ICL) (1.00), `sva` (1.00), `sva-exact` (0.17), `vb` (1.00), `svi` (0.24), `memo-vb` (0.76) |
+| MX · mixed | 1\|2\|3\|4\|5\|67 | 0.999 | 6.00 | 0.999 | 8 | 0.0297 | `pgibbs` (0.08), `beam` (1.00), `em-k12` (1.00), `hard-em` (ICL) (1.00), `sva` (1.00), `vb` (1.00) |
+<!-- END:inf_synthfolds -->
+
+*Exact posterior of every synthetic fold and the engines within TV 0.05 of their target (with the
+largest PSNR difference among them, on the fold's test images); the others with their TV.*
+
+* **The data settle the number of states, and it depends on the images.** The exact posterior keeps
+  all seven bins apart on dead leaves and blobs (P = 1.000) and ties bins 6 and 7 on fractal noise
+  and the mixed gallery (P = 0.999). Only the charts leave a choice: 1|2|3|4|5|67 with probability
+  0.83, 14|2|3|5|67 with 0.17.
+* **The collapsed samplers reach the exact posterior on every fold** (TV of `gibbs-repo`
+  0.000–0.027, `gibbs-da` 0.000–0.004, `split-merge` 0.000–0.010). On the charts `gibbs-ffbs` and `pgibbs` do not (TV
+  0.83 and 1.00), nor does the beam sampler on the charts and the mixed gallery (1.00).
+* **The point and variational engines repeat their fixed answers.** EM + BIC and hard EM tie bins 6
+  and 7 on every fold, which is wrong on dead leaves and blobs; VB and the greedy SVA solver keep
+  them apart on every fold, which is wrong on fractal noise, the charts and the mixed gallery.
+  Memoized VB merges bins 1 and 2 on fractal noise (12|3|4|5|67) and bins 1 and 4 on the charts.
+
+![synthetic folds](figures/inference/i17_synthetic_folds.png)
+
+*Figure 15.15 — (a) TV to the exact target per engine and synthetic fold; (b) the learned filters
+against the natural-gallery filter; (c) PSNR of the own-gallery filter and of the Daub-8 start
+against the natural-gallery filter on every synthetic test image; (d) per-image PSNR of every
+engine minus the exact posterior's.*
+
+<!-- BEGIN:inf_synthfold_images -->
+| Image (fold) | natural gallery (fold S) | own synthetic gallery | difference | Daub-8 start | posterior 5–95 % PSNR | max \|Δ\|, collapsed & exact | max \|Δ\|, point & variational | Δ beam |
+|---|---|---|---|---|---|---|---|---|
+| dl_test_1 (DL) | 25.299 | 25.311 | +0.012 | 24.705 | 25.309 – 25.312 | 0.0000 | 0.0049 | 0.000 |
+| dl_test_2 (DL) | 24.911 | 24.920 | +0.009 | 24.326 | 24.919 – 24.921 | 0.0000 | 0.0025 | +0.001 |
+| fn_test_1 (FN) | 28.524 | 28.537 | +0.013 | 28.287 | 28.536 – 28.537 | 0.0000 | 0.0066 | 0.000 |
+| fn_test_2 (FN) | 29.086 | 29.095 | +0.009 | 28.854 | 29.095 – 29.096 | 0.0000 | 0.0014 | 0.000 |
+| bl_test_1 (BL) | 28.782 | 28.812 | +0.030 | 28.268 | 28.807 – 28.812 | 0.0000 | 0.0227 | 0.000 |
+| bl_test_2 (BL) | 29.086 | 29.116 | +0.030 | 28.543 | 29.113 – 29.118 | 0.0000 | 0.0207 | 0.000 |
+| zoneplate (CH) | 10.667 | 10.679 | +0.012 | 10.591 | 10.654 – 10.694 | 0.0006 | 0.0022 | -0.027 |
+| siemens (CH) | 21.952 | 21.954 | +0.002 | 21.315 | 21.869 – 21.975 | 0.0016 | 0.0291 | -0.431 |
+| slanted_edge (MX) | 39.544 | 39.521 | -0.023 | 39.154 | 39.388 – 39.552 | 0.0000 | 0.1520 | -1.110 |
+| gratings (MX) | 24.379 | 24.313 | -0.066 | 22.450 | 24.096 – 24.461 | 0.0000 | 0.1035 | -1.086 |
+| dead_leaves (MX) | 25.858 | 25.854 | -0.004 | 25.243 | 25.796 – 25.859 | 0.0000 | 0.0538 | -0.537 |
+| fractal_noise (MX) | 29.459 | 29.460 | +0.001 | 29.213 | 29.434 – 29.465 | 0.0000 | 0.0114 | -0.158 |
+| checkerboard (MX) | 20.696 | 20.657 | -0.038 | 19.825 | 20.566 – 20.726 | 0.0000 | 0.1001 | -0.695 |
+| phantom (MX) | 30.853 | 30.879 | +0.026 | 29.733 | 30.761 – 30.922 | 0.0001 | 0.0877 | -0.904 |
+| blobs (MX) | 29.351 | 29.334 | -0.018 | 28.832 | 29.147 – 29.365 | 0.0001 | 0.2140 | -1.389 |
+| document (MX) | 21.196 | 21.198 | +0.002 | 20.652 | 21.162 – 21.215 | 0.0000 | 0.0231 | -0.197 |
+<!-- END:inf_synthfold_images -->
+
+*PSNR (dB) of every synthetic test image with the filter of the natural gallery (pilot fold S) and
+with the exact posterior-mean filter of its own synthetic gallery, the posterior-predictive range,
+and the largest deviations of the engines from the exact filter.*
+
+* **A gallery of the same kind of image does not help.** The filter learned on the image's own
+  synthetic gallery is within −0.066 to +0.030 dB of the filter learned on natural photographs on
+  every synthetic test image; over the 16 images both average 26.228 dB. The natural-gallery filter
+  is 0.08 (`zoneplate`) to 1.93 dB (`gratings`) above the Daub-8 start, 0.60 dB on average. The learned filter undoes
+  the bicubic degradation, which is the same for every image: the six learned responses of
+  Fig. 15.15 b lie on top of each other.
+* **Engines that reach their target give the same images**: within 0.002 dB of the exact filter
+  on every synthetic test image. The point and variational engines stay within 0.029 dB on the
+  DL, FN, BL and CH test images and reach 0.21 dB on the mixed fold (hard EM, `blobs`).
+* **Small errors in dB are still outside the posterior.** On dead leaves and blobs the
+  posterior-predictive 5–95 % range of PSNR is only 0.002–0.005 dB wide, and EM + BIC — which ties
+  bins 6 and 7 against the data — lies outside it on all four test images; so does memoized VB on
+  both fractal-noise images and hard EM on four of the eight mixed-fold images. On the mixed
+  gallery the range is 0.03–0.37 dB wide.
+* **The uncollapsed samplers fail where they fail on the pilot data**: `pgibbs` loses 0.47 dB on
+  `siemens`, the beam sampler up to 1.39 dB on the mixed fold (`blobs`), where its posterior still
+  merges bins 3 and 4.
+
+## 15.14 Image-level error on the simulated problems
+
+The simulated problems have a true amplitude profile, and so a *true filter*. Every engine's
+posterior-mean filter and the true filter interpolate the 16 synthetic test images of Sect. 15.13
+(`synthetic_images.csv`: 94 problems × 17 posteriors × 16 images); two measures follow per image:
+the PSNR between the engine's output and the true filter's output — how close the engine's images
+are to the images of the truth (higher is closer, identical images give ∞) — and the change in
+PSNR against the HR image (ΔPSNR, engine minus true filter). The first replicate of every scenario
+and size (S4: the first two draws) keeps the checkpoints of every engine
+(`checkpoints/synthetic/<scenario>_J<J>_r<rep>/`), and every simulated problem — Y, W, the true
+partition, amplitudes, state means and s.d., α and γ — is stored in `synthetic_problems.npz`.
+
+![image-level error](figures/inference/i18_image_error_simulated.png)
+
+*Figure 15.16 — (a) PSNR between each engine's output and the output of the true filter (median
+over the 16 synthetic test images, then over the problems); (b, c) the same per problem against the
+TV distance of the partition and against the amplitude error.*
+
+<!-- BEGIN:inf_synthetic_images -->
+| Engine | S1: PSNR to the true-filter output | S2: PSNR to the true-filter output | S3: PSNR to the true-filter output | S4: PSNR to the true-filter output | S1: ΔPSNR | S2: ΔPSNR | S3: ΔPSNR | S4: ΔPSNR |
+|---|---|---|---|---|---|---|---|---|
+| exact · weak limit | 46.7 | 60.3 | 54.5 | 61.1 | -0.026 | -0.004 | +0.025 | 0.000 |
+| exact · HDP | 46.7 | 60.3 | 54.5 | 61.3 | -0.026 | -0.002 | +0.025 | 0.000 |
+| exact · HDP, α = γ = 1 | 46.7 | 60.3 | 54.5 | 61.1 | -0.026 | -0.004 | +0.025 | 0.000 |
+| `gibbs-repo` | 46.7 | 60.3 | 54.5 | 61.2 | -0.026 | -0.004 | +0.025 | 0.000 |
+| `gibbs-ffbs` | 42.5 | 60.3 | 54.6 | 61.2 | -0.120 | -0.002 | +0.025 | 0.000 |
+| `pgibbs` | 41.5 | 60.3 | 54.4 | 61.3 | -0.120 | -0.004 | +0.025 | 0.000 |
+| `gibbs-da` | 46.7 | 60.3 | 54.6 | 61.3 | -0.026 | -0.002 | +0.025 | 0.000 |
+| `beam` | 36.8 | 60.3 | 54.5 | 61.2 | -0.421 | -0.004 | +0.024 | 0.000 |
+| `split-merge` | 46.7 | 60.3 | 54.4 | 61.2 | -0.026 | -0.002 | +0.025 | 0.000 |
+| `em` (BIC) | 34.4 | 60.3 | 53.9 | 61.1 | -0.704 | -0.005 | +0.025 | 0.000 |
+| `em-k12` | 46.7 | 55.2 | 53.6 | 57.9 | -0.026 | +0.011 | +0.015 | +0.002 |
+| `hard-em` (ICL) | 34.3 | 60.3 | 53.0 | 61.1 | -0.706 | -0.005 | +0.027 | 0.000 |
+| `sva` | 46.6 | 55.1 | 53.8 | 59.3 | -0.025 | -0.001 | +0.010 | 0.000 |
+| `sva-exact` | 46.7 | 58.2 | 54.2 | 60.5 | -0.026 | -0.001 | +0.022 | 0.000 |
+| `vb` | 46.6 | 55.1 | 53.7 | 56.8 | -0.025 | -0.001 | +0.013 | +0.001 |
+| `svi` | 46.7 | 54.7 | 53.2 | 58.5 | -0.026 | -0.018 | +0.017 | 0.000 |
+| `memo-vb` | 46.7 | 60.3 | 53.8 | 61.1 | -0.026 | -0.005 | +0.025 | 0.000 |
+<!-- END:inf_synthetic_images -->
+
+*Median over the problems of each scenario: PSNR (dB) between each engine's output and the true
+filter's output (median over the 16 images), and ΔPSNR against the HR image (mean over the images;
+engine minus true filter).*
+
+* **Where the engines reach their target, their images are as close to the truth as the data
+  allow**: the exact posteriors and the collapsed samplers give the same image error (within
+  0.5 dB), 40.0, 46.9 and 50.0 dB on S1 with 2, 10 and 30 pairs, 56.5–63.5 dB on S2, 47.9–56.0 on S3
+  and 61.1 on S4 (exact posterior, weak limit).
+* **The image error follows the amplitudes, not the partition**: over every approximate engine and
+  S1–S3 problem its Spearman correlation with the amplitude RMSE is −0.97, with the TV distance of
+  the partition −0.26 (Fig. 15.16 b, c). A wrong partition costs image accuracy only through the
+  amplitudes it implies.
+* **Merging distinct levels costs most.** With two pairs, EM + BIC, hard EM and memoized VB merge
+  levels of S1 and their images are 32.1 dB from the truth, against 40.0 dB for the exact posterior
+  (EM + BIC and hard EM still 33.9 and 34.0 dB with ten pairs); over S1, EM + BIC and hard EM lose
+  0.70 dB against the true filter (median over the problems), the exact posterior 0.026 dB. The beam sampler stays 3.3–14.4 dB below
+  the exact posterior on S1 (36.7, 38.8 and 35.6 dB) and loses 0.42 dB.
+* **Not tying costs where the truth ties.** On S2 — two blocks of four and three bins — the engines
+  that keep every bin apart (EM with K = 12, greedy SVA, VB, SVI) estimate each amplitude from its
+  own bin and are 4.7–6.0 dB further from the true images than the exact posterior (50.5–58.8
+  against 56.5–63.5 dB).
+* **ΔPSNR against the HR image measures something else.** The true filters of the scenarios are
+  simulation parameters, not optimal interpolators (S1's true filter gives 26.2 dB on average, S3's
+  16.3 dB), so an estimation error can raise the PSNR against the HR image — by up to 0.80 dB (VB
+  on S2) — or lower it, by up to 2.32 dB (`gibbs-ffbs` on S1 with two pairs). The image-level
+  accuracy of an engine is the PSNR to the true filter's output.
+
+## 15.15 What the comparison establishes
 
 1. **The exact posterior is cheap and settles every comparison.** Seven bins have 877 partitions;
    with α and γ integrated on a grid the posterior takes 0.3–0.4 s (0.08 s with α = γ = 1) and
@@ -417,16 +598,27 @@ pair on the exact posterior and on the interpolation of its fold.*
    gives a fast single answer whose quality depends on λ₂ and on the optimiser: the greedy moves of
    the paper never merge states, and the global minimum of the same objective follows the exact MAP
    partition only over part of the λ₂ path.
+7. **Synthetic images confirm the pilot results and add one.** On five galleries of procedural
+   images the collapsed samplers again reach the exact posterior and the engines that reach their
+   target give the same images within 0.002 dB; the number of states the data support depends on
+   the image family (seven on dead leaves and blobs, six on fractal noise). A gallery of the same
+   kind of image is not better than a gallery of photographs: the learned filter undoes the
+   degradation, not the image content. On the simulated problems an engine's image-level error
+   follows its amplitude error (ρ = −0.97), not its partition error (ρ = −0.26).
 
-## 15.14 Reproduction
+## 15.16 Reproduction
 
 ```bash
-python python/scripts/run_inference.py all        # results/inference/ (about 40 min on two cores)
+python python/scripts/run_inference.py all        # results/inference/ (about 50 min on two cores)
 python python/scripts/figures_inference.py        # docs/figures/inference/*.png
 python python/scripts/make_tables.py              # the tables of this chapter
 ```
 
-Single studies: `run_inference.py problems | pilot | bank | synthetic | mixing | sva | pairs | vbinit`
-(`pilot` writes the checkpoints of every engine to `results/inference/checkpoints/fold_*/`).
+Single studies: `run_inference.py problems | pilot | bank | synthfolds | synthetic | mixing | sva | pairs |
+vbinit`. `pilot`, `synthfolds` and `synthetic` write the checkpoints of every engine to
+`results/inference/checkpoints/fold_*/`, `synthetic_folds/fold_*/` and
+`synthetic/<scenario>_J<J>_r<rep>/`; the synthetic images are written by
+`python python/scripts/prepare_test_images.py --synthetic-only` (and drawn from their seeds when
+missing).
 MATLAB: `demo_inference_engines` reproduces the exact posterior, EM + BIC and the SVA minimum of
 fold A ([chapter 8](08_matlab_guide.md)).

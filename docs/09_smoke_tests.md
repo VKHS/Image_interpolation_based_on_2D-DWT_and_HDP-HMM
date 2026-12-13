@@ -1,7 +1,7 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 98 tests, about 80 s
+python -m pytest python/tests -q          # 105 tests, about 80 s
 ```
 ```matlab
 >> cd matlab; setup_paths; run_all_tests  % 13 test groups
@@ -146,7 +146,7 @@ checks.
 | `test_mtf_of_the_hr_edge_and_of_bicubic` | the slanted-edge MTF starts at 1 and bicubic interpolation lowers MTF50 |
 | `test_ramp_reproduction_and_noise_gain` | bicubic reproduces ramps exactly; the symmetric start leaves an alternating error; white-noise gains of bicubic (≈ 0.66) and of the start (≈ 1.0) |
 
-## 9.13 Inference engines — `test_inference.py`
+## 9.13 Inference engines — `test_inference.py`, `test_synthetic_images.py`
 
 | Test | Checks |
 |---|---|
@@ -166,6 +166,14 @@ checks.
 | `test_point_engines_return_a_law` | EM, hard EM, SVA and SVI return a normalised law and seven amplitudes |
 | `test_filter_learning_with_an_engine` | `learn_filter` with `engine="exact"` returns a finite filter and posterior amplitudes |
 | `test_problem_rows_and_stats` | block statistics and the sub-problem of selected pairs |
+
+Synthetic image data — `test_synthetic_images.py`:
+
+| Test | Checks |
+|---|---|
+| `test_folds_are_well_formed` | gallery and test images of a synthetic fold never overlap; the mixed fold draws on all four families; 16 synthetic test images in all |
+| `test_stored_images_are_reproduced_from_their_seed` | five of the PNGs in `data/synthetic/` equal the images their generators draw from the recorded seeds |
+| `test_synthetic_fold_problem` | a synthetic gallery gives finite observations of the seven bins and positive precision weights |
 
 ## 9.14 MATLAB
 

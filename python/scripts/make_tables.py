@@ -262,7 +262,83 @@ def inference_tables() -> dict:
             tab[INF_LABEL[e]] = [f"{p:.3f} ({k:.1f})" for p, k in zip(ps[e], ns[e])]
         tab.index.name = "J"
         T["inf_bank"] = md(tab)
+    if (INF / "synthfold_runs.csv").exists():
+        T.update(synthetic_fold_tables(approx))
+    if (INF / "synthetic_images.csv").exists():
+        T["inf_synthetic_images"] = synthetic_image_table()
     return T
+
+
+SFOLDS = ["DL", "FN", "BL", "CH", "MX"]
+SFOLD_LABEL = {"DL": "dead leaves", "FN": "fractal noise", "BL": "blobs", "CH": "charts", "MX": "mixed"}
+CONVERGED_REF = ["gibbs-repo", "gibbs-da", "split-merge", "exact-hdp", "exact-hdp-fixed"]
+POINT_VAR = ["em", "em-k12", "hard-em", "sva", "sva-exact", "vb", "svi", "memo-vb"]
+
+
+def _part(p: str) -> str:
+    return str(p).replace("|", "\\|")
+
+
+def synthetic_fold_tables(approx) -> dict:
+    sr = pd.read_csv(INF / "synthfold_runs.csv")
+    si = pd.read_csv(INF / "synthfold_images.csv")
+    sp = pd.read_csv(INF / "synthfold_predictive.csv")
+    P = si.pivot_table(index="engine", columns="image", values="PSNR")
+    D = P.sub(P.loc["exact"], axis=1)
+    rows = []
+    for f in SFOLDS:
+        d = sr[sr.fold == f].set_index("engine")
+        ex = d.loc["exact"]
+        names = list(sp[sp.fold == f].image)
+        ok = [e for e in approx if d.loc[e, "tv_partition"] < 0.05]
+        far = [e for e in approx if d.loc[e, "tv_partition"] >= 0.05]
+        rows.append({"Synthetic fold": f"{f} · {SFOLD_LABEL[f]}", "exact MAP partition": _part(ex.map_partition),
+                     "P(MAP)": ex.p_map, "E[#states]": ex.n_states_mean,
+                     "P(bins 6, 7 tied)": ex.p_tie67, "within TV 0.05": len(ok),
+                     "their max \\|ΔPSNR\\| (dB)": float(np.max(np.abs(D.loc[ok, names].values))),
+                     "further from their target (TV)": ", ".join(f"{INF_LABEL[e]} ({d.loc[e, 'tv_partition']:.2f})"
+                                                                for e in far) or "—"})
+    T = {"inf_synthfolds": md(pd.DataFrame(rows).set_index("Synthetic fold"),
+                              {"P(MAP)": "{:.3f}", "E[#states]": "{:.2f}", "P(bins 6, 7 tied)": "{:.3f}",
+                               "their max \\|ΔPSNR\\| (dB)": "{:.4f}"})}
+    rows = []
+    for _, r in sp.iterrows():
+        n = r.image
+        rows.append({"Image (fold)": f"{n} ({r.fold})", "natural gallery (fold S)": P.loc["natural-S", n],
+                     "own synthetic gallery": P.loc["exact", n],
+                     "difference": P.loc["exact", n] - P.loc["natural-S", n],
+                     "Daub-8 start": P.loc["daub8-start", n], "posterior 5–95 % PSNR": f"{r.q05:.3f} – {r.q95:.3f}",
+                     "max \\|Δ\\|, collapsed & exact": float(np.max(np.abs(D.loc[CONVERGED_REF, n].values))),
+                     "max \\|Δ\\|, point & variational": float(np.max(np.abs(D.loc[POINT_VAR, n].values))),
+                     "Δ beam": D.loc["beam", n] if abs(D.loc["beam", n]) >= 5e-4 else 0.0})
+    T["inf_synthfold_images"] = md(pd.DataFrame(rows).set_index("Image (fold)"),
+                                   {"natural gallery (fold S)": "{:.3f}", "own synthetic gallery": "{:.3f}",
+                                    "difference": "{:+.3f}", "Daub-8 start": "{:.3f}",
+                                    "max \\|Δ\\|, collapsed & exact": "{:.4f}",
+                                    "max \\|Δ\\|, point & variational": "{:.4f}",
+                                    "Δ beam": "{:+.3f}"}).replace("+0.000", "0.000")
+    return T
+
+
+def synthetic_image_table() -> str:
+    im = pd.read_csv(INF / "synthetic_images.csv")
+    cap = 80.0
+    im["pto"] = np.minimum(im.psnr_to_true_output.replace(np.inf, cap), cap)
+    per = im.groupby(["scenario", "J", "rep", "engine"]).agg(pto=("pto", "median"), dps=("dpsnr", "mean")).reset_index()
+    rows = []
+    for e in INF_ORDER:
+        d = per[per.engine == e]
+        r = {"Engine": INF_LABEL[e]}
+        for sc in ("S1", "S2", "S3", "S4"):
+            ds = d[d.scenario == sc]
+            r[f"{sc}: PSNR to the true-filter output"] = ds.pto.median()
+        for sc in ("S1", "S2", "S3", "S4"):
+            ds = d[d.scenario == sc]
+            r[f"{sc}: ΔPSNR"] = ds.dps.median()
+        rows.append(r)
+    fmt = {f"{sc}: PSNR to the true-filter output": "{:.1f}" for sc in ("S1", "S2", "S3", "S4")}
+    fmt.update({f"{sc}: ΔPSNR": "{:+.3f}" for sc in ("S1", "S2", "S3", "S4")})
+    return md(pd.DataFrame(rows).set_index("Engine"), fmt).replace("+0.000", "0.000").replace("-0.000", "0.000")
 
 
 def fill(path: Path, T: dict) -> bool:

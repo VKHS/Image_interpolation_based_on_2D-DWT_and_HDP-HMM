@@ -24,10 +24,11 @@
 │   │   ├── inference/         fifteen inference engines for the filter learner (chapters 14-15):
 │   │   │                      core (problem, partitions, franchise prior, Posterior), exact enumeration,
 │   │   │                      samplers, EM / hard EM / SVA, VB / SVI / memoized VB, HMM tools,
-│   │   │                      synthetic scenarios, pilot data and per-image diagnostics
+│   │   │                      synthetic scenarios, synthetic image galleries, pilot data and
+│   │   │                      per-image diagnostics
 │   │   ├── examples/          side examples of chapters 10-13: gibbs, dp, wavelets, targets, effects
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 98 pytest tests (unit, property, sampler, inference engines, side examples, smoke)
+│   ├── tests/                 105 pytest tests (unit, property, sampler, inference engines, synthetic data, side examples, smoke)
 │   └── scripts/               experiments, Gibbs test runs, figures (incl. chapters 10-13), block diagrams, tables, golden vectors
 ├── matlab/
 │   ├── core/                  the same algorithm, function by function (dh_*.m, DhRng, DhHdpHmm),
@@ -40,8 +41,10 @@
 │   └── tests/                 parity tests against golden vectors, property tests, smoke test
 ├── models/                    pre-trained models (.npz for Python, .mat for MATLAB)
 ├── data/test_images/          16 test images (+ colour versions) and 10 extended test images
+├── data/synthetic/            32 generated images of the synthetic galleries of chapter 15 + manifest.csv
 ├── results/                   measured results (CSV) of every experiment; results/inference/ holds the
-│                              engine comparison (CSV, NPZ) and the checkpoints of the pilot runs
+│                              engine comparison (CSV, NPZ) and the checkpoints of the pilot folds,
+│                              the synthetic image galleries and the simulated problems
 ├── paper_results/             Tables 1–6 of the article transcribed to CSV
 └── docs/                      this documentation, figures/ and diagrams/
 ```

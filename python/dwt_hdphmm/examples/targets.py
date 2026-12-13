@@ -30,6 +30,25 @@ def _to8(F: np.ndarray) -> np.ndarray:
     return np.clip(np.floor(F + 0.5), 0, 255)
 
 
+def zone_plate(n: int = 256, fmax: float = 0.45) -> np.ndarray:
+    """Circular zone plate whose local frequency reaches fmax cycles/pixel at the border."""
+    y, x = np.mgrid[0:n, 0:n] + 0.5 - n / 2.0
+    r2 = x * x + y * y
+    k = np.pi * fmax / (n / 2.0)
+    return _to8(127.5 + 127.0 * np.cos(k * r2))
+
+
+def siemens_star(n: int = 256, spokes: int = 36, ss: int = 8) -> np.ndarray:
+    """Anti-aliased Siemens star (supersampled ss x ss)."""
+    m = n * ss
+    y, x = (np.mgrid[0:m, 0:m] + 0.5) / ss - n / 2.0
+    ang = np.arctan2(y, x)
+    r = np.hypot(x, y)
+    val = np.where(np.cos(spokes * ang) >= 0, 235.0, 20.0)
+    val = np.where(r > 0.47 * n, 128.0, val)
+    return _to8(val.reshape(n, ss, n, ss).mean(axis=(1, 3)))
+
+
 def slanted_edge(size: int = 256, angle_deg: float = 5.0, low: float = 50.0, high: float = 200.0,
                  ss: int = 8) -> np.ndarray:
     """Dark/bright half planes separated by a line through the centre, tilted by angle_deg from

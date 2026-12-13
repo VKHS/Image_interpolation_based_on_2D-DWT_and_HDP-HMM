@@ -344,7 +344,10 @@ counter, the elapsed time and the complete state of the portable generator (`rng
 `rng_pos`, `rng_n`). `fit(..., checkpoint=path, resume=True)` continues an interrupted run, and the
 continuation is bit-identical to an uninterrupted run (tested for `gibbs-ffbs`, `split-merge` and
 `svi`). Deterministic engines (exact enumeration, EM, hard EM, SVA) write their final state. The
-checkpoints of the pilot runs are kept in `results/inference/checkpoints/fold_*/<engine>.npz`.
+checkpoints of the comparison are kept in `results/inference/checkpoints/`: `fold_*/<engine>.npz` for
+the pilot folds, `synthetic_folds/fold_*/` for the synthetic image galleries and
+`synthetic/<scenario>_J<J>_r<rep>/` for the first replicate of every simulated scenario and size
+(chapter 15).
 
 ## 14.8 Using the engines
 

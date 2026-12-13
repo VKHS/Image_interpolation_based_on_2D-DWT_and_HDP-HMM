@@ -1,18 +1,26 @@
 """Comparison of the inference engines of the filter learner (docs/15_inference_comparison.md).
 
-    python python/scripts/run_inference.py all      # or one of: problems pilot bank synthetic mixing sva pairs vbinit
+    python python/scripts/run_inference.py all      # or one of: problems pilot bank synthfolds synthetic mixing
+                                                    #   sva pairs vbinit
 
 problems   (Y, W) of the pilot galleries (folds A-D and S, J = 30) and of the bank-size study
 pilot      every engine on every fold: posterior summaries against the exact posteriors, per-image
            quality of the learned filter, posterior-predictive PSNR intervals, checkpoints
 bank       fold A with J = 1, 2, 4, 8, 16, 30 LR-HR pairs
-synthetic  S1-S3 with J = 2, 10, 30 (6 replicates each) and S4 (40 prior draws, J = 10)
+synthfolds every engine on the five synthetic-image folds (dead leaves, fractal noise, blobs, charts,
+           mixed; data/synthetic/): posterior summaries, per-image quality, posterior-predictive PSNR,
+           checkpoints, and the filter learned on the natural gallery of fold S for comparison
+synthetic  S1-S3 with J = 2, 10, 30 (6 replicates each) and S4 (40 prior draws, J = 10): posterior
+           summaries against the truth, the image-level error of every engine's filter against the
+           true filter on the 16 synthetic test images, every problem (Y, W, truth), and checkpoints
+           of the first replicate of every scenario and size (S4: the first two draws)
 mixing     four chains per sampler from four starts (fold A, and S3 with J = 10)
 sva        lambda_2 path of small-variance asymptotics; EM information-criterion curves
 pairs      per-pair residuals and leave-one-pair-out influence on the exact posterior
 vbinit     mean-field VB started from seven states and from one state
 
-Outputs: results/inference/*.csv, *.npz and results/inference/checkpoints/fold_*/<engine>.npz.
+Outputs: results/inference/*.csv, *.npz and results/inference/checkpoints/{fold_*, synthetic_folds/fold_*,
+synthetic/<scenario>_J<J>_r<rep>}/<engine>.npz.
 """
 
 from __future__ import annotations
@@ -40,6 +48,7 @@ from dwt_hdphmm.inference.core import (Problem, canonical, collect_partitions, p
 from dwt_hdphmm.inference.optim import SVA, sva_default_lambdas  # noqa: E402
 from dwt_hdphmm.inference.pilot import (PILOT_FOLDS, amplitude_to_filter, fold_problem,  # noqa: E402
                                         image_diagnostics, test_images)
+from dwt_hdphmm.inference import synthetic_images as SI  # noqa: E402
 from dwt_hdphmm.inference.synthetic import FILTER_PRIOR, simulate  # noqa: E402
 from dwt_hdphmm.metrics import psnr  # noqa: E402
 from dwt_hdphmm.rng import PortableRNG  # noqa: E402
@@ -194,6 +203,46 @@ def run_pilot():
     np.savez_compressed(RES / "pilot_posteriors.npz", **store)
 
 
+# ----------------------------------------------------------------- synthetic folds
+def run_synthfolds():
+    """Every engine on the five synthetic-image folds, exactly as run_pilot (data/synthetic/)."""
+    nat = np.load(RES / "pilot_posteriors.npz")["S|exact|amp_mean"]   # learned on the natural gallery of fold S
+    rows, img_rows, pred_rows, store, arrays, patches = [], [], [], {}, {}, []
+    for f_i, fold in enumerate(SI.SYNTH_FOLDS):
+        t0 = time.perf_counter()
+        pb, info = SI.synthetic_fold_problem(fold, 30)
+        arrays[f"Y_{fold}"], arrays[f"W_{fold}"] = pb.Y, pb.W
+        patches += [{"fold": fold, "pair": j + 1, "image": n, "row": r0, "col": c0} for j, (n, r0, c0) in enumerate(info)]
+        posts = run_suite(pb, "pilot", 5022 + 1000 * f_i, CK / "synthetic_folds" / f"fold_{fold}")
+        for name, post in posts.items():
+            rows.append({"fold": fold, "J": pb.J, **summary_row(pb, name, post, posts)})
+        names = SI.test_names(fold)
+        amps = {name: post.amp_mean for name, post in posts.items()}
+        amps["daub8-start"] = A_DAUB8
+        amps["natural-S"] = nat
+        for name, a in amps.items():
+            for r in SI.image_diagnostics(a, names):
+                img_rows.append({"fold": fold, "engine": name, **r})
+        draws = predictive_draws(pb, posts["exact"], 200, 61 + f_i)
+        for n in names:
+            hr = SI.load_image(n)
+            lr = degrade(hr)
+            vals = np.array([psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(d)))) for d in draws])
+            store[f"pred|{fold}|{n}"] = vals
+            pred_rows.append({"fold": fold, "image": n, "mean": vals.mean(), "sd": vals.std(), "q05": np.percentile(vals, 5),
+                              "q50": np.percentile(vals, 50), "q95": np.percentile(vals, 95),
+                              "psnr_posterior_mean_filter": psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(amps["exact"]))))})
+        store.update({f"{fold}|{k}": v for k, v in posterior_store(posts).items()})
+        store[f"{fold}|Y"], store[f"{fold}|W"] = pb.Y, pb.W
+        print(f"synthetic fold {fold}: {time.perf_counter() - t0:.0f} s")
+    np.savez_compressed(RES / "synthfold_problems.npz", **arrays)
+    pd.DataFrame(patches).to_csv(RES / "synthfold_patches.csv", index=False)
+    pd.DataFrame(rows).to_csv(RES / "synthfold_runs.csv", index=False, float_format="%.6g")
+    pd.DataFrame(img_rows).to_csv(RES / "synthfold_images.csv", index=False, float_format="%.6f")
+    pd.DataFrame(pred_rows).to_csv(RES / "synthfold_predictive.csv", index=False, float_format="%.6f")
+    np.savez_compressed(RES / "synthfold_posteriors.npz", **store)
+
+
 # ---------------------------------------------------------------------------- bank
 def run_bank():
     probs = load_problems()
@@ -215,11 +264,41 @@ def run_bank():
 SCEN_IDX = {"S1": 1, "S2": 2, "S3": 3, "S4": 4}
 
 
+CK_REPS = {"S1": 1, "S2": 1, "S3": 1, "S4": 2}      # replicates whose runs keep their checkpoints
+_TEST_IMAGES: dict = {}
+
+
+def _synthetic_test_images() -> dict:
+    """The 16 synthetic test images (HR, LR), loaded once per worker."""
+    if not _TEST_IMAGES:
+        for n in SI.ALL_TEST:
+            hr = SI.load_image(n)
+            _TEST_IMAGES[n] = (hr, degrade(hr))
+    return _TEST_IMAGES
+
+
+def image_error_rows(sc: str, J: int, rep: int, truth: dict, posts: dict) -> list[dict]:
+    """Image-level error of every engine's posterior-mean filter against the true filter of a simulated
+    problem: PSNR on each synthetic test image, its difference to the PSNR of the true filter, and the
+    PSNR of the engine's output against the output of the true filter."""
+    rows = []
+    for n, (hr, lr) in _synthetic_test_images().items():
+        ref = to_uint8_range(wzp(lr, amplitude_to_filter(truth["amplitude"])))
+        p_true = psnr(hr, ref)
+        for name, post in posts.items():
+            out = to_uint8_range(wzp(lr, amplitude_to_filter(post.amp_mean)))
+            p = psnr(hr, out)
+            rows.append({"scenario": sc, "J": J, "rep": rep, "engine": name, "image": n, "psnr": p,
+                         "psnr_true_filter": p_true, "dpsnr": p - p_true, "psnr_to_true_output": psnr(ref, out)})
+    return rows
+
+
 def _synthetic_task(args):
     sc, J, rep, W = args
     seed = 7000 + 1000 * SCEN_IDX[sc] + 10 * J + rep
     pb, truth = simulate(sc, J, PortableRNG(seed), W)
-    posts = run_suite(pb, "synthetic", seed)
+    ck = CK / "synthetic" / f"{sc}_J{J}_r{rep}" if rep < CK_REPS[sc] else None
+    posts = run_suite(pb, "synthetic", seed, ck)
     rows = [{"scenario": sc, "J": J, "rep": rep, **summary_row(pb, name, post, posts, truth)}
             for name, post in posts.items()]
     tr = {"scenario": sc, "J": J, "rep": rep, "partition": partition_label(truth["partition"]),
@@ -230,19 +309,25 @@ def _synthetic_task(args):
         for name, post in posts.items():
             ex.update({f"{name}:coassign": post.coassign, f"{name}:mean": post.amp_mean, f"{name}:sd": post.amp_sd,
                        f"{name}:n_states": post.n_states_pmf})
-    return rows, tr, (sc, J, ex)
+    key = f"{sc}|J{J}|r{rep}"
+    prob = {f"{key}|Y": pb.Y, f"{key}|W": pb.W, f"{key}|partition": truth["partition"],
+            f"{key}|amplitude": truth["amplitude"], f"{key}|mu": truth["mu"], f"{key}|sd": truth["sd"],
+            f"{key}|alpha": truth["alpha"], f"{key}|gamma": truth["gamma"]}
+    return rows, tr, (sc, J, ex), image_error_rows(sc, J, rep, truth, posts), prob
 
 
 def run_synthetic(workers: int = 2, reps: int = 6, prior_draws: int = 40):
     W = load_problems()[("A", 30)].W
     tasks = [(sc, J, r, W) for sc in ("S1", "S2", "S3") for J in (2, 10, 30) for r in range(reps)]
     tasks += [("S4", 10, r, W) for r in range(prior_draws)]
-    rows, truths, examples = [], [], {}
+    rows, truths, examples, img_rows, problems = [], [], {}, [], {}
     t0 = time.perf_counter()
     with Pool(workers) as pool:
-        for i, (rr, tr, (sc, J, ex)) in enumerate(pool.imap_unordered(_synthetic_task, tasks)):
+        for i, (rr, tr, (sc, J, ex), ir, prob) in enumerate(pool.imap_unordered(_synthetic_task, tasks)):
             rows += rr
             truths.append(tr)
+            img_rows += ir
+            problems.update(prob)
             if ex is not None:
                 examples.update({f"{sc}|J{J}|{k}": v for k, v in ex.items()})
             if (i + 1) % 10 == 0:
@@ -252,6 +337,9 @@ def run_synthetic(workers: int = 2, reps: int = 6, prior_draws: int = 40):
     pd.DataFrame(truths).sort_values(["scenario", "J", "rep"]).to_csv(RES / "synthetic_truth.csv", index=False,
                                                                       float_format="%.6g")
     np.savez_compressed(RES / "synthetic_examples.npz", **examples)
+    np.savez_compressed(RES / "synthetic_problems.npz", **problems)
+    pd.DataFrame(img_rows).sort_values(["scenario", "J", "rep", "engine", "image"]).to_csv(
+        RES / "synthetic_images.csv", index=False, float_format="%.4f")
 
 
 # --------------------------------------------------------------------------- mixing
@@ -379,17 +467,17 @@ def run_pairs():
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["problems", "pilot", "bank", "synthetic", "mixing", "sva", "pairs", "vbinit",
-                                     "all"])
+    ap.add_argument("what", choices=["problems", "pilot", "bank", "synthfolds", "synthetic", "mixing", "sva", "pairs",
+                                     "vbinit", "all"])
     ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
-    todo = ["problems", "pilot", "bank", "synthetic", "mixing", "sva", "pairs", "vbinit"] if a.what == "all" \
-        else [a.what]
+    todo = ["problems", "pilot", "bank", "synthfolds", "synthetic", "mixing", "sva", "pairs", "vbinit"] \
+        if a.what == "all" else [a.what]
     for w in todo:
         t0 = time.perf_counter()
         if w == "synthetic":
             run_synthetic(a.workers)
         else:
-            {"problems": run_problems, "pilot": run_pilot, "bank": run_bank, "mixing": run_mixing,
-             "sva": run_sva, "pairs": run_pairs, "vbinit": run_vbinit}[w]()
+            {"problems": run_problems, "pilot": run_pilot, "bank": run_bank, "synthfolds": run_synthfolds,
+             "mixing": run_mixing, "sva": run_sva, "pairs": run_pairs, "vbinit": run_vbinit}[w]()
         print(f"== {w} done in {time.perf_counter() - t0:.0f} s")

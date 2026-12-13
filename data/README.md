@@ -49,6 +49,27 @@ portable random numbers); `prepare_test_images.py --extended-only` re-exports al
 | `blobs` | 256 × 256 | smooth binary blobs (thresholded filtered noise) | generated | this repository (MIT) |
 | `document` | 512 × 208 | rendered text in five sizes (DejaVu Sans) | generated | this repository (MIT) |
 
+## Synthetic image galleries
+
+Thirty-two generated images in [`synthetic/`](synthetic), used by the comparison of the inference
+engines ([docs/15_inference_comparison.md](../docs/15_inference_comparison.md), Sect. 15.13): five
+*synthetic folds* whose galleries and test images come from procedural image families. Every image
+is drawn by [`python/dwt_hdphmm/inference/synthetic_images.py`](../python/dwt_hdphmm/inference/synthetic_images.py)
+with the generators of [`examples/targets.py`](../python/dwt_hdphmm/examples/targets.py) and the
+portable random number generator; [`synthetic/manifest.csv`](synthetic/manifest.csv) lists for each
+image its fold, role (gallery or test), generator, parameters and seed, so that it can be
+re-drawn exactly (`prepare_test_images.py --synthetic-only`).
+
+| Fold | Family | Gallery images (256 × 256) | Test images |
+|---|---|---|---|
+| DL | dead leaves (disc radii 1.5–48 px, power law r⁻³) | `dl_01` … `dl_06` | `dl_test_1`, `dl_test_2` |
+| FN | fractal noise (Gaussian field, spectrum 1/f²) | `fn_01` … `fn_06` | `fn_test_1`, `fn_test_2` |
+| BL | blobs (thresholded smooth noise, s.d. 10 px) | `bl_01` … `bl_06` | `bl_test_1`, `bl_test_2` |
+| CH | charts | `ch_checker_10`, `ch_checker_18` (rotated checkerboards), `ch_gratings_a`, `ch_gratings_b` (sine gratings 0.02–0.30 cycles/pixel), `ch_edge_3`, `ch_edge_12` (slanted edges), `ch_zone_30` (zone plate to 0.30 cycles/pixel), `ch_star_24` (24-spoke star) | `zoneplate`, `siemens` (above) |
+| MX | mixed | all 26 gallery images above | the eight synthetic images of the extended test set |
+
+Terms: generated, this repository (MIT).
+
 ## How the images are used
 
 * **Test protocol (4 + 1 folds).** The fourteen photographs are split into the folds A–D above.

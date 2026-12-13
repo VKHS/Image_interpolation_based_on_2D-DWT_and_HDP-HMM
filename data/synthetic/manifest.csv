@@ -1,0 +1,43 @@
+name,fold,family,role,generator,seed,parameters,rows,cols,path
+dl_01,DL,dead leaves,gallery,dead_leaves,1101,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_01.png
+dl_02,DL,dead leaves,gallery,dead_leaves,1102,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_02.png
+dl_03,DL,dead leaves,gallery,dead_leaves,1103,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_03.png
+dl_04,DL,dead leaves,gallery,dead_leaves,1104,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_04.png
+dl_05,DL,dead leaves,gallery,dead_leaves,1105,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_05.png
+dl_06,DL,dead leaves,gallery,dead_leaves,1106,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_06.png
+dl_test_1,DL,dead leaves,test,dead_leaves,1201,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_test_1.png
+dl_test_2,DL,dead leaves,test,dead_leaves,1202,"{""size"": 256, ""rmax"": 48.0}",256,256,data/synthetic/dl_test_2.png
+fn_01,FN,fractal noise,gallery,fractal_noise,2101,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_01.png
+fn_02,FN,fractal noise,gallery,fractal_noise,2102,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_02.png
+fn_03,FN,fractal noise,gallery,fractal_noise,2103,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_03.png
+fn_04,FN,fractal noise,gallery,fractal_noise,2104,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_04.png
+fn_05,FN,fractal noise,gallery,fractal_noise,2105,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_05.png
+fn_06,FN,fractal noise,gallery,fractal_noise,2106,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_06.png
+fn_test_1,FN,fractal noise,test,fractal_noise,2201,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_test_1.png
+fn_test_2,FN,fractal noise,test,fractal_noise,2202,"{""size"": 256, ""beta"": 2.0}",256,256,data/synthetic/fn_test_2.png
+bl_01,BL,blobs,gallery,blobs,3101,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_01.png
+bl_02,BL,blobs,gallery,blobs,3102,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_02.png
+bl_03,BL,blobs,gallery,blobs,3103,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_03.png
+bl_04,BL,blobs,gallery,blobs,3104,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_04.png
+bl_05,BL,blobs,gallery,blobs,3105,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_05.png
+bl_06,BL,blobs,gallery,blobs,3106,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_06.png
+bl_test_1,BL,blobs,test,blobs,3201,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_test_1.png
+bl_test_2,BL,blobs,test,blobs,3202,"{""size"": 256, ""scale"": 10.0}",256,256,data/synthetic/bl_test_2.png
+ch_checker_10,CH,charts,gallery,rotated_checkerboard,,"{""size"": 256, ""period"": 10.0, ""angle_deg"": 7.0}",256,256,data/synthetic/ch_checker_10.png
+ch_checker_18,CH,charts,gallery,rotated_checkerboard,,"{""size"": 256, ""period"": 18.0, ""angle_deg"": 25.0}",256,256,data/synthetic/ch_checker_18.png
+ch_gratings_a,CH,charts,gallery,sine_gratings,,"{""H"": 256, ""W"": 256, ""freqs"": [0.02, 0.06, 0.1, 0.14, 0.18, 0.22, 0.26, 0.3]}",256,256,data/synthetic/ch_gratings_a.png
+ch_gratings_b,CH,charts,gallery,sine_gratings,,"{""H"": 256, ""W"": 256, ""freqs"": [0.035, 0.07, 0.105, 0.14, 0.175, 0.21, 0.245, 0.28]}",256,256,data/synthetic/ch_gratings_b.png
+ch_edge_3,CH,charts,gallery,slanted_edge,,"{""size"": 256, ""angle_deg"": 3.0}",256,256,data/synthetic/ch_edge_3.png
+ch_edge_12,CH,charts,gallery,slanted_edge,,"{""size"": 256, ""angle_deg"": 12.0, ""low"": 80.0, ""high"": 170.0}",256,256,data/synthetic/ch_edge_12.png
+ch_zone_30,CH,charts,gallery,zone_plate,,"{""n"": 256, ""fmax"": 0.3}",256,256,data/synthetic/ch_zone_30.png
+ch_star_24,CH,charts,gallery,siemens_star,,"{""n"": 256, ""spokes"": 24}",256,256,data/synthetic/ch_star_24.png
+zoneplate,CH,charts,test,bundled,,{},256,256,data/test_images/zoneplate.png
+siemens,CH,charts,test,bundled,,{},256,256,data/test_images/siemens.png
+slanted_edge,MX,mixed,test,bundled,,{},256,256,data/test_images/extended/slanted_edge.png
+gratings,MX,mixed,test,bundled,,{},256,512,data/test_images/extended/gratings.png
+dead_leaves,MX,mixed,test,bundled,,{},512,512,data/test_images/extended/dead_leaves.png
+fractal_noise,MX,mixed,test,bundled,,{},512,512,data/test_images/extended/fractal_noise.png
+checkerboard,MX,mixed,test,bundled,,{},256,256,data/test_images/extended/checkerboard.png
+phantom,MX,mixed,test,bundled,,{},256,256,data/test_images/extended/phantom.png
+blobs,MX,mixed,test,bundled,,{},256,256,data/test_images/extended/blobs.png
+document,MX,mixed,test,bundled,,{},208,512,data/test_images/extended/document.png

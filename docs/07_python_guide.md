@@ -7,7 +7,7 @@ experiments, figures and tests. From the repository root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 98 tests, about 80 s
+python -m pytest python/tests -q            # 105 tests, about 80 s
 ```
 
 The editable install keeps the package next to the bundled images and models, which the
@@ -106,6 +106,11 @@ post = run("memo-vb", problem)            # Posterior: law over partitions, ampl
 print(post.top(3), post.amp_mean, post.amp_sd, post.log_evidence)
 print(compare(post, run(REFERENCE["memo-vb"], problem)))
 print(image_diagnostics(post.amp_mean, test_images("A")))   # PSNR, SSIM, EPSNR per test image
+
+from dwt_hdphmm.inference import synthetic_images as SI     # the synthetic image galleries
+problem, patches = SI.synthetic_fold_problem("DL")          # 30 pairs from the dead-leaves gallery
+post = run("split-merge", problem)
+print(SI.image_diagnostics(post.amp_mean, SI.test_names("DL")))
 ```
 
 **Building blocks.**
@@ -158,7 +163,9 @@ The figure scripts of chapters 10–13 take one or more figure names (`figures_w
 | `run_experiments.py extended` | `results/extended_results.csv` (10 extended images × 7 methods), `extended_mtf.csv` (slanted-edge MTF), `extended_gratings.csv` (grating modulation) |
 | `run_experiments.py stages` | `results/extended_stages.csv` — the stages of the method (start filter, learned filter, details, oracle details), LR rounded and not rounded |
 | `run_inference.py problems \| pilot \| bank` | `results/inference/pilot_problems.npz`, `pilot_runs.csv` (17 posteriors × 5 folds), `pilot_images.csv` (16 images × 18 filters), `pilot_predictive.csv`, `pilot_posteriors.npz`, `checkpoints/`; `bank_runs.csv`, `bank_images.csv` (J = 1 … 30) |
-| `run_inference.py synthetic \| mixing \| sva \| pairs \| vbinit` | `synthetic_runs.csv`, `synthetic_truth.csv`, `synthetic_examples.npz`; `mixing.csv`, `mixing.npz`; `sva_path.csv`, `em_criterion.csv`; `pairs.csv`; `vb_init.csv` |
+| `run_inference.py synthfolds` | the five synthetic image galleries (`data/synthetic/`): `synthfold_problems.npz`, `synthfold_patches.csv`, `synthfold_runs.csv` (17 posteriors × 5 folds), `synthfold_images.csv` (16 synthetic test images × 19 filters), `synthfold_predictive.csv`, `synthfold_posteriors.npz`, `checkpoints/synthetic_folds/` |
+| `run_inference.py synthetic \| mixing \| sva \| pairs \| vbinit` | `synthetic_runs.csv`, `synthetic_truth.csv`, `synthetic_examples.npz`, `synthetic_problems.npz` (every simulated problem), `synthetic_images.csv` (image-level error against the true filter), `checkpoints/synthetic/`; `mixing.csv`, `mixing.npz`; `sva_path.csv`, `em_criterion.csv`; `pairs.csv`; `vb_init.csv` |
+| `prepare_test_images.py --synthetic-only` | `data/synthetic/*.png` and `manifest.csv` — the 32 generated images of the synthetic galleries (generator, parameters and seed of each) |
 | `run_gibbs_runs.py filter` | `results/gibbs_filter_diagnostics.csv`, `gibbs_filter_coassignment.csv` — four chains of the filter learner: R̂, ESS, posterior summaries |
 | `run_gibbs_runs.py truncation` / `prior` | `results/gibbs_truncation.csv`, `gibbs_prior_sensitivity.csv` |
 | `run_gibbs_runs.py hmm` | `results/gibbs_hmm_samplers.csv` — FFBS against single-site updates on a synthetic HMM |

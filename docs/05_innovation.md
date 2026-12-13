@@ -114,3 +114,6 @@ every engine that reaches its target gives the same PSNR within 0.002 dB on ever
 uncollapsed samplers need tens to thousands of sweeps to open the states the data need; EM, hard EM,
 small-variance asymptotics and the variational engines commit to one partition, and with 1–4 pairs
 EM + BIC and memoized VB fall back to two or three states and lose up to 1.07 dB (Chapters 14–15).
+On five galleries of synthetic images the same holds, and a gallery of the same kind of image is no
+better than a gallery of photographs (−0.07 to +0.03 dB per image): the learned filter undoes the
+degradation, not the image content.

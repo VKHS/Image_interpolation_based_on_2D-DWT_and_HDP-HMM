@@ -2,7 +2,9 @@
 
 Run once from the repository root:  python python/scripts/prepare_test_images.py
 Writes 8-bit grayscale PNGs (ITU-R BT.601 luma) to data/test_images/ and colour
-versions of the colour photographs to data/test_images/color/.  All sizes are
+versions of the colour photographs to data/test_images/color/, and the synthetic
+image families of the inference study to data/synthetic/ (``--synthetic-only``
+writes only those).  All sizes are
 multiples of 16 so that the LR image (half size) has three exact DWT levels.
 """
 
@@ -17,6 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 
+from dwt_hdphmm.examples.targets import siemens_star, zone_plate  # noqa: E402
 from dwt_hdphmm.imageio_utils import crop_to_multiple, rgb_to_y, round_half_up  # noqa: E402
 
 OUT = ROOT / "data" / "test_images"
@@ -33,26 +36,6 @@ def save(name: str, im: np.ndarray) -> None:
         g = im
     Image.fromarray(g.astype(np.uint8)).save(OUT / f"{name}.png")
     print(f"{name:12s} {g.shape}")
-
-
-def zone_plate(n: int = 256, fmax: float = 0.45) -> np.ndarray:
-    """Circular zone plate whose local frequency reaches fmax cycles/pixel at the border."""
-    y, x = np.mgrid[0:n, 0:n] + 0.5 - n / 2.0
-    r2 = x * x + y * y
-    k = np.pi * fmax / (n / 2.0)
-    return round_half_up(127.5 + 127.0 * np.cos(k * r2))
-
-
-def siemens_star(n: int = 256, spokes: int = 36, ss: int = 8) -> np.ndarray:
-    """Anti-aliased Siemens star (supersampled ss x ss)."""
-    m = n * ss
-    y, x = (np.mgrid[0:m, 0:m] + 0.5) / ss - n / 2.0
-    ang = np.arctan2(y, x)
-    r = np.hypot(x, y)
-    val = np.where(np.cos(spokes * ang) >= 0, 235.0, 20.0)
-    val = np.where(r > 0.47 * n, 128.0, val)
-    val = val.reshape(n, ss, n, ss).mean(axis=(1, 3))
-    return round_half_up(val)
 
 
 def main() -> None:
@@ -103,8 +86,19 @@ def extended() -> None:
     put("document", T.document())
 
 
+def synthetic() -> None:
+    """Synthetic image families of the inference study (docs/15, Sect. 15.13) -> data/synthetic/."""
+    from dwt_hdphmm.inference.synthetic_images import write_images
+    rows = write_images()
+    print(f"data/synthetic: {sum(r['path'].startswith('data/synthetic') for r in rows)} images + manifest.csv")
+
+
 if __name__ == "__main__":
     import sys as _sys
-    if "--extended-only" not in _sys.argv:
-        main()
-    extended()
+    if "--synthetic-only" in _sys.argv:
+        synthetic()
+    else:
+        if "--extended-only" not in _sys.argv:
+            main()
+        extended()
+        synthetic()

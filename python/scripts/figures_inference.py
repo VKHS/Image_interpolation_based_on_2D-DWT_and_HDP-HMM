@@ -26,6 +26,7 @@ from matplotlib.patches import Patch, Rectangle  # noqa: E402
 
 from dwt_hdphmm.filters import SQRT2, daub8_start, frequency_response, half_to_amplitude  # noqa: E402
 from dwt_hdphmm.inference.core import canonical, partition_label  # noqa: E402
+from dwt_hdphmm.inference import synthetic_images as SI  # noqa: E402
 from dwt_hdphmm.inference.pilot import amplitude_to_filter  # noqa: E402
 
 OUT = mf.FIG / "inference"
@@ -736,7 +737,8 @@ def i11_bank_size():
     axes[1, 0].set_yticklabels(["0.2", "0.5", "1", "2", "5"])
     axes[1, 0].minorticks_off()
     h = engine_handles(show) + [Line2D([], [], color=INK, ls="--", lw=2.0, label="exact (weak limit)")]
-    fig.legend(handles=h, loc="upper center", ncol=9, fontsize=8.2, bbox_to_anchor=(0.5, 1.03))
+    fig.subplots_adjust(top=0.93)
+    fig.legend(handles=h, loc="upper center", ncol=9, fontsize=8.2, bbox_to_anchor=(0.5, 0.995))
     save(fig, "i11_bank_size")
 
 
@@ -876,10 +878,219 @@ def i14_sva_path():
     save(fig, "i14_sva_path")
 
 
+# =========================================================================== i16
+SFOLDS = SI.SYNTH_FOLDS
+SFOLD_COL = dict(zip(SFOLDS, [BLUE, AQUA, YELLOW, ORANGE, VIOLET]))
+
+
+def i16_synthetic_data():
+    fig = plt.figure(figsize=(15.5, 12.6))
+    outer = fig.add_gridspec(2, 1, height_ratios=[1.55, 1.0], hspace=0.16)
+    grid = outer[0].subgridspec(5, 11, wspace=0.06, hspace=0.30, width_ratios=[1] * 8 + [0.25, 1, 1])
+    for r, f in enumerate(SFOLDS):
+        tr, te = SI.train_names(f), SI.test_names(f)
+        if f == "MX":
+            slots = [(c, n, "test") for c, n in enumerate(te[:8])]
+        else:
+            slots = [(c, n, "gallery") for c, n in enumerate(tr[:8])] + [(9 + c, n, "test") for c, n in enumerate(te)]
+        for c, n, role in slots:
+            ax = fig.add_subplot(grid[r, c])
+            im = SI.load_image(n)
+            ax.imshow(im, cmap="gray", vmin=0, vmax=255)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.grid(False)
+            for sp in ax.spines.values():
+                sp.set_visible(True)
+                sp.set_color(SFOLD_COL[f] if role == "test" else AXIS)
+                sp.set_linewidth(2.0 if role == "test" else 0.8)
+            ax.set_title(n.replace("_", " "), fontsize=7.2, color=INK2, pad=2)
+            if r == 0 and c in (0, 9):
+                ax.text(0.0, 1.32, "gallery images (the 128 × 128 HR patches of the LR–HR pairs are drawn from these)"
+                        if c == 0 else "test images (never in a gallery)", transform=ax.transAxes, fontsize=9.5,
+                        color=INK, ha="left", va="bottom")
+            if c == 0:
+                lab = (f"{f} · {SI.FOLD_LABEL[f]}\n" + (f"gallery: {len(tr)} images" if f != "MX" else
+                                                         "test images (gallery:\nall 26 images above)"))
+                ax.set_ylabel(lab, fontsize=8.6, color=INK, rotation=0, ha="right", va="center", labelpad=8)
+    bot = outer[1].subgridspec(1, 2, wspace=0.22)
+    probs = np.load(RES / "synthfold_problems.npz")
+    pil = np.load(RES / "pilot_problems.npz")
+    ax = fig.add_subplot(bot[0])
+    x = np.arange(1, 8)
+    for f in ("A", "B", "C", "D", "S"):
+        Y = pil[f"Y_{f}_J30"]
+        ax.plot(x, Y.mean(0), color=GRAY_SERIES, lw=1.0, alpha=0.8)
+    for k, f in enumerate(SFOLDS):
+        Y = probs[f"Y_{f}"]
+        ax.errorbar(x + (k - 2) * 0.07, Y.mean(0), yerr=Y.std(0), color=SFOLD_COL[f], marker="o", ms=4.5, lw=1.4,
+                    capsize=2.5, label=f"{f} · {SI.FOLD_LABEL[f]}")
+    ax.plot([], [], color=GRAY_SERIES, lw=1.0, label="pilot folds A–D, S (natural galleries)")
+    ax.set_xticks(x)
+    ax.set_xlabel("bin t (frequency tπ/8)")
+    ax.set_ylabel("observed amplitude y_jt (mean ± s.d. over 30 pairs)")
+    ax.legend(fontsize=7.8, loc="lower left")
+    ax.set_title("(b) what the filter learner sees: the LM fits of 30 pairs per fold", loc="left")
+    ax = fig.add_subplot(bot[1])
+    for k, f in enumerate(SFOLDS):
+        W = probs[f"W_{f}"]
+        med = np.median(np.log10(W), axis=0)
+        lo, hi = np.percentile(np.log10(W), [10, 90], axis=0)
+        ax.fill_between(x, lo, hi, color=SFOLD_COL[f], alpha=0.12, lw=0)
+        ax.plot(x, med, color=SFOLD_COL[f], marker="o", ms=4.5, lw=1.4, label=f"{f}")
+    Wn = pil["W_A_J30"]
+    ax.plot(x, np.median(np.log10(Wn), axis=0), color=GRAY_SERIES, lw=1.2, ls="--", label="pilot fold A")
+    ax.set_xticks(x)
+    ax.set_xlabel("bin t")
+    ax.set_ylabel("log₁₀ precision weight w_jt (median, 10–90 % band)")
+    ax.legend(fontsize=7.8, ncol=3, loc="upper left")
+    ax.set_title("(c) how precise each fit is: Laplace precisions (relative to the fold median)", loc="left")
+    save(fig, "i16_synthetic_data")
+
+
+# =========================================================================== i17
+def _short(n):
+    """Display name of a test image that fits a narrow column."""
+    return {"slanted_edge": "slanted\nedge", "dead_leaves": "dead\nleaves", "fractal_noise": "fractal\nnoise",
+            "checkerboard": "checker-\nboard"}.get(n, n)
+
+
+def i17_synthetic_folds():
+    sr = pd.read_csv(RES / "synthfold_runs.csv")
+    si = pd.read_csv(RES / "synthfold_images.csv")
+    z = np.load(RES / "synthfold_posteriors.npz")
+    zp = pilot()
+    fig = plt.figure(figsize=(15.5, 15.0))
+    outer = fig.add_gridspec(3, 1, height_ratios=[1.0, 0.9, 1.25], hspace=0.36)
+    top = outer[0].subgridspec(1, 2, width_ratios=[1.25, 1.0], wspace=0.30)
+    ax = fig.add_subplot(top[0])
+    piv = sr.pivot_table(index="engine", columns="fold", values="tv_partition").reindex(APPROX)[SFOLDS]
+    tie = sr[sr.engine == "exact"].set_index("fold").reindex(SFOLDS)
+    heat(ax, np.clip(piv.values, 0, 1), SEQ_BLUE, 0, 1, "{:.3f}", fs=7.4, thresh=0.5)
+    ax.set_yticks(range(len(APPROX)))
+    ax.set_yticklabels([LABEL[e] for e in APPROX], fontsize=8.4)
+    for tl, e in zip(ax.get_yticklabels(), APPROX):
+        tl.set_color(color(e))
+    ax.set_xticks(range(len(SFOLDS)))
+    ax.set_xticklabels([f"{f} · {SI.FOLD_LABEL[f]}\nexact MAP\n{tie.loc[f, 'map_partition']}\n"
+                        f"P(MAP) {tie.loc[f, 'p_map']:.2f}\nE[#states] {tie.loc[f, 'n_states_mean']:.2f}"
+                        for f in SFOLDS], fontsize=7.4)
+    ax.set_title("(a) TV distance to each engine's exact target on the synthetic galleries (J = 30)", loc="left")
+    ax = fig.add_subplot(top[1])
+    w0, H0 = frequency_response(amplitude_to_filter(half_to_amplitude(daub8_start())[1:] / SQRT2))
+    ax.plot(w0 / np.pi, np.abs(H0) / SQRT2, "--", color=INK2, lw=1.3, label="Daub-8 start")
+    w, H = frequency_response(amplitude_to_filter(zp["S|exact|amp_mean"]))
+    ax.plot(w / np.pi, np.abs(H) / SQRT2, color=GRAY_SERIES, lw=2.6, alpha=0.8, label="natural gallery (pilot fold S)")
+    for f in SFOLDS:
+        w, H = frequency_response(amplitude_to_filter(z[f"{f}|exact|amp_mean"]))
+        ax.plot(w / np.pi, np.abs(H) / SQRT2, color=SFOLD_COL[f], lw=1.4, label=f"{f} · {SI.FOLD_LABEL[f]}")
+    ax.set_xlabel("ω / π")
+    ax.set_ylabel("|H(ω)| / √2")
+    ax.legend(fontsize=7.6, loc="lower left")
+    ax.set_title("(b) the filters learned from each gallery (exact posterior mean)", loc="left")
+    # (c) natural vs synthetic gallery, per test image
+    ax = fig.add_subplot(outer[1])
+    order = [n for f in SFOLDS for n in SI.test_names(f)]
+    P = si.pivot_table(index="engine", columns="image", values="PSNR")[order]
+    fold_of = si.drop_duplicates("image").set_index("image").fold
+    gain_syn = P.loc["exact"] - P.loc["natural-S"]
+    gain_d8 = P.loc["daub8-start"] - P.loc["natural-S"]
+    xx = np.arange(len(order))
+    ax.bar(xx - 0.2, gain_syn.values, width=0.38, color=[SFOLD_COL[fold_of[n]] for n in order],
+           label="filter learned on the image's own synthetic gallery (exact posterior)")
+    ax.bar(xx + 0.2, gain_d8.values, width=0.38, color="white", edgecolor=INK2, hatch="///", lw=0.8,
+           label="Daub-8 start (no learning)")
+    for j, n in enumerate(order):
+        v = gain_syn[n]
+        ax.text(j - 0.2, max(v, 0) + 0.03, f"{v:+.3f}", ha="center", va="bottom", fontsize=6.8, rotation=90,
+                color=SFOLD_COL[fold_of[n]])
+    ax.axhline(0, color=INK, lw=0.9)
+    ax.set_xticks(xx)
+    ax.set_xticklabels([f"{_short(n)}\n({fold_of[n]})\n{P.loc['natural-S', n]:.2f} dB" for n in order], fontsize=7.4)
+    ax.set_ylabel("PSNR − PSNR of the natural-gallery filter (dB)")
+    lo = min(gain_syn.min(), gain_d8.min())
+    hi = max(gain_syn.max(), gain_d8.max())
+    ax.set_ylim(lo - 0.15, hi + 0.75)
+    ax.legend(fontsize=7.8, loc="lower left")
+    ax.set_title("(c) does a gallery of the same kind of image help? PSNR against the filter learned on natural images "
+                 "(its PSNR below each image name)", loc="left")
+    # (d) engine differences per image
+    ax = fig.add_subplot(outer[2])
+    rows = ENGINES[1:]
+    D = (P.reindex(rows) - P.loc["exact"]).values
+    lim = 0.05
+    imh = ax.imshow(np.clip(D, -lim, lim), cmap=DIVERGING, vmin=-lim, vmax=lim, aspect="auto")
+    ax.grid(False)
+    for i in range(D.shape[0]):
+        for j in range(D.shape[1]):
+            v = D[i, j]
+            ax.text(j, i, f"{v:+.3f}" if abs(v) >= 0.0005 else "0", ha="center", va="center", fontsize=6.4,
+                    color="white" if abs(v) > 0.7 * lim else INK)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([LABEL[e] for e in rows], fontsize=8.4)
+    for tl, e in zip(ax.get_yticklabels(), rows):
+        tl.set_color(color(e))
+    ax.set_xticks(range(len(order)))
+    ax.set_xticklabels([f"{_short(n)}\n({fold_of[n]})" for n in order], fontsize=7.4)
+    fig.colorbar(imh, ax=ax, fraction=0.025, pad=0.01, label="ΔPSNR vs exact (dB), clipped at ±0.05")
+    ax.set_title("(d) per-image PSNR with each engine's filter minus the exact posterior's (synthetic test images)",
+                 loc="left")
+    save(fig, "i17_synthetic_folds")
+
+
+# =========================================================================== i18
+def i18_image_error_simulated():
+    im = pd.read_csv(RES / "synthetic_images.csv")
+    sy = pd.read_csv(RES / "synthetic_runs.csv")
+    cap = 80.0
+    im["pto"] = np.minimum(im.psnr_to_true_output.replace(np.inf, cap), cap)
+    per = im.groupby(["scenario", "J", "rep", "engine"]).agg(pto=("pto", "median"), dpsnr=("dpsnr", "mean"),
+                                                              dmin=("dpsnr", "min")).reset_index()
+    per = per.merge(sy[["scenario", "J", "rep", "engine", "tv_main", "amp_rmse_truth"]],
+                    on=["scenario", "J", "rep", "engine"])
+    cols = [(sc, J) for sc in ("S1", "S2", "S3") for J in (2, 10, 30)] + [("S4", 10)]
+    fig = plt.figure(figsize=(15.5, 12.0))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1.0], hspace=0.34, wspace=0.22)
+    ax = fig.add_subplot(gs[0, :])
+    M = np.array([[per[(per.engine == e) & (per.scenario == sc) & (per.J == J)].pto.median() for sc, J in cols]
+                  for e in ENGINES])
+    heat(ax, M, SEQ_BLUE, 20, 60, "{:.1f}", fs=7.2, thresh=45)
+    ax.set_xticks(range(len(cols)))
+    ax.set_xticklabels([f"{sc}\nJ={J}" for sc, J in cols], fontsize=8)
+    for x in (2.5, 5.5, 8.5):
+        ax.axvline(x, color="white", lw=2.0)
+    ax.set_yticks(range(len(ENGINES)))
+    ax.set_yticklabels([LABEL[e] for e in ENGINES], fontsize=8.4)
+    for tl, e in zip(ax.get_yticklabels(), ENGINES):
+        tl.set_color(color(e))
+    ax.set_title(f"(a) how close each engine's images are to the images of the true filter: PSNR between the two outputs "
+                 f"(median over the 16 synthetic test images and over the problems; capped at {cap:.0f} dB)", loc="left")
+    for k, (xcol, xlab, title) in enumerate((("tv_main", "TV distance of the partition law to the exact posterior",
+                                              "(b) the partition hardly matters for the image ..."),
+                                             ("amp_rmse_truth", "RMSE of the posterior-mean amplitudes against the truth",
+                                              "(c) ... the amplitudes do"))):
+        ax = fig.add_subplot(gs[1, k])
+        d = per[(per.scenario != "S4") & per.engine.isin(APPROX)].reset_index(drop=True)
+        for e in APPROX:
+            de = d[d.engine == e]
+            ax.scatter(np.maximum(de[xcol], 1e-4), de.pto, s=12, color=color(e), marker=MARKER[e], alpha=0.55, lw=0)
+        ax.set_xscale("log")
+        ax.set_xlabel(xlab)
+        ax.set_ylabel("PSNR between engine and true-filter output (dB)" if k == 0 else "")
+        ax.set_title(title, loc="left")
+        rho = pd.Series(np.log10(np.maximum(d[xcol], 1e-4))).corr(d.pto, method="spearman")
+        ax.text(0.98, 0.96, f"Spearman ρ = {rho:.2f}\n(S1–S3, every approximate engine and problem)", ha="right", va="top",
+                transform=ax.transAxes, fontsize=8.4, color=INK2,
+                bbox=dict(facecolor="white", edgecolor="none", alpha=0.85, pad=2.0))
+    family_legend(fig.axes[-1], loc="lower left", fams=("MCMC", "point", "variational"), fontsize=7.8)
+    save(fig, "i18_image_error_simulated")
+
+
 FIGS = {"i01": i01_engine_map, "i02": i02_exact_posterior, "i03": i03_synthetic_scenarios,
         "i04": i04_accuracy_cost, "i05": i05_coassignment_grid, "i06": i06_convergence, "i07": i07_calibration,
         "i08": i08_recovery, "i09": i09_pilot_filters, "i10": i10_per_image, "i11": i11_bank_size,
-        "i12": i12_mixing, "i13": i13_variational_gap, "i14": i14_sva_path, "i15": i15_pairs}
+        "i12": i12_mixing, "i13": i13_variational_gap, "i14": i14_sva_path, "i15": i15_pairs,
+        "i16": i16_synthetic_data, "i17": i17_synthetic_folds, "i18": i18_image_error_simulated}
 
 if __name__ == "__main__":
     todo = sys.argv[1:] or list(FIGS)
