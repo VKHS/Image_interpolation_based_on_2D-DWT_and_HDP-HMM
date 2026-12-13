@@ -4,7 +4,8 @@ Every MATLAB function is checked against the Python reference on fixed inputs.
 Because both implementations use the same portable random number generator and
 consume it in the same order, even the Gibbs sampler is compared sweep by sweep.
 
-Run from the repository root:  python python/scripts/make_golden.py
+Run from the repository root:  python python/scripts/make_golden.py   (inference engines only:
+python python/scripts/make_golden.py inference)
 """
 
 from __future__ import annotations
@@ -35,16 +36,21 @@ from dwt_hdphmm.transband import cpcf_expand, spline_matrix, transband  # noqa: 
 OUT = ROOT / "matlab" / "tests" / "golden"
 
 
+ONLY: set = set()   # file names to write (empty: all), from the command line
+
+
 def save(name: str, **d) -> None:
+    if ONLY and name not in ONLY:
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     sio.savemat(OUT / f"{name}.mat", d, do_compression=True)
     print(f"wrote {name}.mat")
 
 
 def state_dict(st, prefix=""):
-    return {prefix + "beta": st.beta, prefix + "pi0": st.pi0, prefix + "Pi": st.Pi, prefix + "mu": st.mu,
-            prefix + "sig2": st.sig2, prefix + "ra": st.ra, prefix + "rs2": st.rs2,
-            prefix + "alpha": st.alpha, prefix + "gamma": st.gamma}
+    """A snapshot of the sampler state: copies, because the sweeps update Pi, mu, ... in place."""
+    return {prefix + k: np.array(getattr(st, k), dtype=np.float64, copy=True)
+            for k in ("beta", "pi0", "Pi", "mu", "sig2", "ra", "rs2", "alpha", "gamma")}
 
 
 def cfg_dict(c: HDPHMMConfig):
@@ -215,5 +221,41 @@ def main() -> None:
          lr=lr, hr0=gal[0][1])
 
 
+def inference_golden() -> None:
+    """Golden vectors of the inference engines ported to MATLAB (exact enumeration, EM, SVA)."""
+    from dwt_hdphmm.inference.core import franchise_terms, log_prior_partition, set_partitions
+    from dwt_hdphmm.inference.exact import ExactEnumeration
+    from dwt_hdphmm.inference.optim import em_fit, sva_cost, sva_default_lambdas
+    from dwt_hdphmm.inference.synthetic import FILTER_PRIOR, simulate
+    W0 = np.exp(np.random.default_rng(3).normal(0.0, 0.8, size=(30, 7)))
+    pb, _ = simulate("S3", 5, PortableRNG(11), W0, prior=FILTER_PRIOR)
+    parts = set_partitions(7)
+    lp_wl = np.array([float(log_prior_partition(franchise_terms(p), 0.7, 2.3, 12)) for p in parts])
+    lp_hdp = np.array([float(log_prior_partition(franchise_terms(p), 0.7, 2.3, None)) for p in parts])
+    ex = ExactEnumeration("weak-limit", "integrate", grid=41).fit(pb)
+    exh = ExactEnumeration("hdp", "fixed", alpha=1.0, gamma=1.0).fit(pb)
+    order = {tuple(p): i for i, p in enumerate(parts)}
+    w_full = np.zeros(len(parts))
+    w_full[[order[tuple(p)] for p in ex.partitions]] = ex.weights
+    wh_full = np.zeros(len(parts))
+    wh_full[[order[tuple(p)] for p in exh.partitions]] = exh.weights
+    em = em_fit(pb, 3, PortableRNG(5))
+    lam = sva_default_lambdas(pb)
+    costs = np.array([sva_cost(pb, p, *lam) for p in parts])
+    save("golden_inference", Y=pb.Y, W=pb.W, cfg=cfg_dict(FILTER_PRIOR), partitions=parts.astype(float),
+         lp_wl=lp_wl, lp_hdp=lp_hdp, ex_weights=w_full, ex_logZ=ex.log_evidence, ex_mean=ex.amp_mean,
+         ex_sd=ex.amp_sd, ex_coassign=ex.coassign, ex_alpha=np.array(ex.alpha), ex_gamma=np.array(ex.gamma),
+         exh_weights=wh_full, exh_logZ=exh.log_evidence, em_trace=em["trace"], em_mu=em["mu"], em_s2=em["s2"],
+         em_pi0=em["pi0"], em_A=em["A"], sva_lambda=np.array(lam), sva_costs=costs,
+         sva_argmin=parts[int(np.argmin(costs))].astype(float))
+
+
 if __name__ == "__main__":
-    main()
+    # python make_golden.py                 every golden file
+    # python make_golden.py hdphmm ...      only golden_hdphmm.mat, ... (names without the golden_ prefix)
+    names = sys.argv[1:]
+    ONLY.update(f"golden_{n}" for n in names)
+    if names != ["inference"]:
+        main()
+    if not names or "inference" in names:
+        inference_golden()

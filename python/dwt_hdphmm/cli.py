@@ -3,6 +3,7 @@
     python -m dwt_hdphmm interpolate input.png output.png [--model models/dwt_hdphmm_bicubic_x2.npz]
     python -m dwt_hdphmm evaluate  reference_hr.png       [--model ...] [--save-dir out/]
     python -m dwt_hdphmm train     --images a.png b.png ... --pairs 30 --out my_model.npz [--paper]
+                                   [--engine exact|vb|em|beam|...]   (filter-learning inference engine)
 
 Colour images are interpolated in YCbCr: the luminance with the model, the
 chrominance with bicubic interpolation (the usual practice, the metrics of the
@@ -78,6 +79,7 @@ def cmd_train(a) -> None:
     names = [str(Path(p).resolve()) for p in a.images]
     cfg = Config.paper() if a.paper else Config()
     cfg.seed = a.seed
+    cfg.filter.engine = a.engine
     pairs = _gallery_from_files(names, a.pairs, a.patch, a.seed)
     t0 = time.perf_counter()
     model = train(pairs, cfg, verbose=True)
@@ -112,6 +114,9 @@ def main(argv=None) -> None:
     p.add_argument("--patch", type=int, default=128)
     p.add_argument("--seed", type=int, default=2022)
     p.add_argument("--paper", action="store_true", help="10,000 posterior samples per cycle")
+    p.add_argument("--engine", default="gibbs",
+                   help="filter-learning inference: gibbs (default, sequential sampler) or an engine of "
+                        "dwt_hdphmm.inference.ENGINES, e.g. exact, vb, em (docs/14)")
     p.add_argument("--out", required=True)
     p.set_defaults(fn=cmd_train)
     a = ap.parse_args(argv)

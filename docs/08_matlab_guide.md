@@ -35,6 +35,7 @@ the top of the demo to train the model in MATLAB instead.
 | trans-band | `dh_transband(B, 'LH')`, `dh_spline_matrix`, `dh_cpcf_expand`, `dh_minmod` |
 | HDP-HMM | `DhHdpHmm` (handle class: `sweep`, `sweep_shared_collapsed`, `ffbs`, `sample_tables`, `sample_emissions`, `sample_hyper`, `crp_seat`, `init_params_from_assignment`), `dh_nig_log_evidence`, `dh_nig_log_evidence_w` |
 | random numbers | `DhRng(seed)` (`uniform`, `normal`, `log_gamma`, `gamma`, `beta`, `dirichlet`), `dh_categorical` |
+| inference engines (chapter 14) | `P = dh_inf_problem(Y, W, prior)`; `post = dh_exact_posterior(P, 'model', 'weak-limit' \| 'hdp', 'hyper', 'integrate' \| 'fixed')` (all Bell(7) partitions, α and γ integrated on a grid); `dh_em_fit(P, K, DhRng(seed))` (Baum–Welch, MAP emissions); `dh_sva_cost`, `dh_sva_exact` (small-variance asymptotics); `dh_set_partitions`, `dh_franchise_terms`, `dh_log_prior_partition`, `dh_forward_backward` |
 | metrics | `dh_psnr`, `dh_ssim`, `dh_fsim`, `dh_phase_congruency`, `dh_edge_metrics('epsnr' \| 'mask' \| 'pool' \| 'subband', ...)` |
 | baselines | `dh_baseline('nearest' \| 'bilinear' \| 'bicubic' \| 'lanczos3' \| 'wzp_db8' \| 'wzp_db8sym', lr)`, `dh_imresize` |
 
@@ -53,19 +54,24 @@ Python.
 | `demo_dirichlet_processes` | chapter 11: stick breaking, Chinese restaurant process, CRT distribution, weak-limit prior, HDP-HMM prior draws |
 | `demo_wavelet_design` | chapter 12: cascade algorithm, vanishing moments, five coefficient designs on the fold-A test images, ramp error and noise gain, filter-bank distortion |
 | `demo_effect_gallery` | chapter 13: the stages of the method on the ten extended images with the bundled model, and the `cell` control |
+| `demo_inference_engines` | chapter 14: the fold-A gallery (30 pairs), its exact posterior over the 877 partitions of the bins (weak limit and HDP), EM with K chosen by BIC, and the global minimum of the small-variance-asymptotics objective — the same numbers as Python (log p(Y) = 408.863, P(bins 6, 7 tied) = 0.963) |
 
 The four demos of chapters 10–13 print the Python values of the chapters next to their own; they
 use the side-example functions `dh_mcmc_diagnostics`, `dh_dp` and `dh_wavelet_tools` (base MATLAB).
 
 ## 8.4 Tests
 
-`run_all_tests` runs twelve test groups and prints `PASS`/`FAIL` per group:
+`run_all_tests` runs thirteen test groups and prints `PASS`/`FAIL` per group:
 
 * **Golden-vector parity** (`test_*_golden`): the MATLAB result of every module is compared with
   vectors written by the Python implementation ([`python/scripts/make_golden.py`](../python/scripts/make_golden.py),
   stored in `matlab/tests/golden/`). Because both languages draw from the same portable generator
   in the same order, the samplers are compared sweep by sweep and state paths must match exactly.
   The tolerances are listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity).
+* **Inference engines** (`test_inference_golden`): the 877 partitions, the weak-limit and HDP partition
+  priors, the exact posterior (partition law, log evidence, amplitude moments, co-assignment, α and γ),
+  one EM run with the portable generator and the small-variance-asymptotics objective of every partition
+  against Python (tolerance 10⁻⁸–10⁻¹¹; the partitions and the SVA minimiser exactly).
 * **Properties** (`test_properties`): perfect reconstruction (Haar in symmetric mode, Daub-8 in
   periodic mode), near-perfect reconstruction with the symmetrised Daub-8, orientation of LH/HL,
   WZP of a constant, antisymmetric QMF, CPCF exact on quadratics, the quarter-offset grid.
@@ -73,4 +79,5 @@ use the side-example functions `dh_mcmc_diagnostics`, `dh_dp` and `dh_wavelet_to
   interpolation, output range, save/load round trip.
 
 After a change in the Python implementation, `python python/scripts/make_golden.py` regenerates
-the golden vectors.
+the golden vectors; `make_golden.py hdphmm inference` (names without the `golden_` prefix) writes
+only the files named.

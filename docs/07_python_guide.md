@@ -7,7 +7,7 @@ experiments, figures and tests. From the repository root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 74 tests, about 20 s
+python -m pytest python/tests -q            # 98 tests, about 80 s
 ```
 
 The editable install keeps the package next to the bundled images and models, which the
@@ -90,6 +90,24 @@ cfg.degradation = "average"               # 2x2 box down-sampling
 pairs = make_pairs(hr_patches, degradation="average")
 ```
 
+**Inference engines** ([chapter 14](14_inference_engines.md)). The filter learner can run any of
+fifteen inference engines instead of its sequential Gibbs sampler, and every engine can be used on
+its own:
+
+```python
+cfg = Config()
+cfg.filter.engine = "exact"               # gibbs (default) | exact | gibbs-ffbs | split-merge | vb | em | ...
+model = train(pairs, cfg)
+
+from dwt_hdphmm.inference import ENGINES, REFERENCE, compare, run
+from dwt_hdphmm.inference.pilot import fold_problem, image_diagnostics, test_images
+problem = fold_problem("A")               # (Y, W) of the 30 fold-A pairs, bins 1..7
+post = run("memo-vb", problem)            # Posterior: law over partitions, amplitudes, co-assignment
+print(post.top(3), post.amp_mean, post.amp_sd, post.log_evidence)
+print(compare(post, run(REFERENCE["memo-vb"], problem)))
+print(image_diagnostics(post.amp_mean, test_images("A")))   # PSNR, SSIM, EPSNR per test image
+```
+
 **Building blocks.**
 
 ```python
@@ -120,6 +138,8 @@ python python/scripts/figures_gibbs.py            # docs/figures/gibbs/*.png   (
 python python/scripts/figures_dp.py               # docs/figures/dp/*.png      (chapter 11)
 python python/scripts/figures_wavelets.py         # docs/figures/wavelets/*.png (chapter 12)
 python python/scripts/figures_effects.py          # docs/figures/effects/*.png (chapter 13)
+python python/scripts/run_inference.py all        # inference-engine comparison -> results/inference/ (about 40 min, 2 cores)
+python python/scripts/figures_inference.py        # docs/figures/inference/*.png (chapters 14-15)
 ```
 
 `run_experiments.py` caches the trained models of the five folds in `results/cache/` (not
@@ -137,6 +157,8 @@ The figure scripts of chapters 10–13 take one or more figure names (`figures_w
 | `run_experiments.py degradation` | `results/degradation.csv` — bicubic / average training × test degradation |
 | `run_experiments.py extended` | `results/extended_results.csv` (10 extended images × 7 methods), `extended_mtf.csv` (slanted-edge MTF), `extended_gratings.csv` (grating modulation) |
 | `run_experiments.py stages` | `results/extended_stages.csv` — the stages of the method (start filter, learned filter, details, oracle details), LR rounded and not rounded |
+| `run_inference.py problems \| pilot \| bank` | `results/inference/pilot_problems.npz`, `pilot_runs.csv` (17 posteriors × 5 folds), `pilot_images.csv` (16 images × 18 filters), `pilot_predictive.csv`, `pilot_posteriors.npz`, `checkpoints/`; `bank_runs.csv`, `bank_images.csv` (J = 1 … 30) |
+| `run_inference.py synthetic \| mixing \| sva \| pairs \| vbinit` | `synthetic_runs.csv`, `synthetic_truth.csv`, `synthetic_examples.npz`; `mixing.csv`, `mixing.npz`; `sva_path.csv`, `em_criterion.csv`; `pairs.csv`; `vb_init.csv` |
 | `run_gibbs_runs.py filter` | `results/gibbs_filter_diagnostics.csv`, `gibbs_filter_coassignment.csv` — four chains of the filter learner: R̂, ESS, posterior summaries |
 | `run_gibbs_runs.py truncation` / `prior` | `results/gibbs_truncation.csv`, `gibbs_prior_sensitivity.csv` |
 | `run_gibbs_runs.py hmm` | `results/gibbs_hmm_samplers.csv` — FFBS against single-site updates on a synthetic HMM |

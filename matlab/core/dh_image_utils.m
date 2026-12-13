@@ -19,6 +19,9 @@ switch op
         out = 0.299 * rgb(:, :, 1) + 0.587 * rgb(:, :, 2) + 0.114 * rgb(:, :, 3);
     case 'load'
         im = imread(varargin{1});
+        if islogical(im)            % a two-level 8-bit PNG (horse) is read as logical by Octave
+            im = 255 * double(im);
+        end
         if ndims(im) == 3
             im = floor(dh_image_utils('luma', im(:, :, 1:3)) + 0.5);
         end

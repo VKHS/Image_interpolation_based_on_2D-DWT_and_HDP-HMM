@@ -133,6 +133,10 @@ class FilterLearningConfig:
     precision_weights: bool = True       # fuse pairs with their Laplace precisions (False: equal weights)
     two_state_threshold: float = 0.5     # blue if normalised amplitude >= 0.5
     mode: str = "symmetric"
+    engine: str = "gibbs"                # "gibbs": the sequential sampler below; any other name of
+                                         # dwt_hdphmm.inference.ENGINES (exact, vb, em, beam, ...) is run
+                                         # once on all pairs (docs/14_inference_engines.md)
+    engine_options: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -176,6 +180,9 @@ def learn_filter(pairs, cfg: FilterLearningConfig, rng: PortableRNG, verbose: bo
         return FilterLearningResult(c, c_start, est, amps, post_amp, np.zeros(M),
                                     np.zeros((J, M - 1), dtype=int), [], [], [], [], None,
                                     time.perf_counter() - t0)
+
+    if cfg.engine != "gibbs":
+        return _learn_filter_engine(pairs, cfg, rng, verbose, t0)
 
     model = HDPHMM(cfg.hdp, rng)
     # two-state (blue / red) seed from the Daub-8 frequency-domain coefficients (bins 1..M-1;
@@ -231,6 +238,44 @@ def learn_filter(pairs, cfg: FilterLearningConfig, rng: PortableRNG, verbose: bo
         n_states_trace=list(model.log.n_states), loglik_trace=list(model.log.loglik),
         alpha_trace=list(model.log.alpha), gamma_trace=list(model.log.gamma),
         final_state=model.snapshot(), seconds=time.perf_counter() - t0)
+
+
+def _learn_filter_engine(pairs, cfg: FilterLearningConfig, rng: PortableRNG, verbose: bool, t0: float
+                         ) -> FilterLearningResult:
+    """Filter learning with an alternative inference engine (docs/14_inference_engines.md).
+
+    Every pair gets its highest-PSNR filter from the Daub-8 start; the engine then infers the
+    shared frequency chain from all pairs at once, and the posterior mean amplitude defines the
+    filter.  ``posterior_amplitude`` repeats the final posterior in every row.
+    """
+    from .inference import run
+    from .inference.core import Problem
+    M = cfg.half_length
+    c_start = daub8_start(M)
+    J = len(pairs)
+    est = np.empty((J, M))
+    amps = np.empty((J, M))
+    var = np.empty((J, M - 1))
+    for j, (X, Y) in enumerate(pairs):
+        cj, _, cov = lm_fit(X, Y, c_start, cfg.lm_iters, cfg.mode)
+        est[j] = cj
+        amps[j] = half_to_amplitude(cj) / SQRT2
+        var[j] = np.maximum(np.diag(cov) / 2.0, 1e-300)
+    Wt = np.median(var) / var if cfg.precision_weights else np.ones_like(var)
+    post = run(cfg.engine, Problem(amps[:, 1:], Wt, cfg.hdp, "training pairs"), rng=rng, **cfg.engine_options)
+    a_post = np.concatenate([[1.0], post.amp_mean])
+    if verbose:
+        print(f"  engine {cfg.engine}: MAP partition {post.map_partition()} "
+              f"(p = {post.weights.max():.3f}), {post.seconds:.2f} s")
+    tr = post.trace or {}
+    return FilterLearningResult(
+        c=amplitude_to_half(a_post * SQRT2), c_start=c_start, pair_estimates=est, pair_amplitudes=amps,
+        posterior_amplitude=np.repeat(a_post[None, :], J, axis=0),
+        posterior_sd=np.concatenate([[0.0], post.amp_sd]),
+        state_paths=np.repeat(np.array(post.map_partition())[None, :], J, axis=0),
+        n_states_trace=list(tr.get("n_states", tr.get("K", []))), loglik_trace=list(tr.get("logp", tr.get("elbo", []))),
+        alpha_trace=list(tr.get("alpha", [])), gamma_trace=list(tr.get("gamma", [])), final_state=post,
+        seconds=time.perf_counter() - t0)
 
 
 def _pooled_lm(pairs, c0, cfg: FilterLearningConfig, n_iter: int = 10):

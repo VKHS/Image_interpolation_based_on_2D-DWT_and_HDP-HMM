@@ -46,12 +46,21 @@ inverse 2D-DWT produces the HR image.
 * **The samplers under test** ([chapter 10](docs/10_gibbs_sampling.md)): four chains of the filter
   learner from four initial states reach the same posterior in one sweep (R̂ ≤ 1.003 for every
   quantity); truncation, prior and budget studies; FFBS against single-site updates.
+* **Fifteen inference engines for the filter learner** ([chapter 14](docs/14_inference_engines.md),
+  [chapter 15](docs/15_inference_comparison.md)): the exact posterior over all 877 partitions of the
+  seven frequency bins, six MCMC samplers (the repository's, blocked FFBS, particle Gibbs, direct
+  assignment, beam, split–merge), EM with BIC, hard EM, small-variance asymptotics, and mean-field,
+  stochastic and memoized variational Bayes — compared on synthetic and pilot data with per-image
+  diagnostics, checkpoints and 15 figures. The repository's sampler is within total variation
+  0.002–0.032 of the exact posterior on every fold; every engine that reaches its target gives the
+  same PSNR within 0.002 dB on every test image; EM and the variational engines commit to one
+  partition, and with 1–4 training pairs EM + BIC and memoized VB lose up to 1.07 dB.
 * **Dirichlet processes and wavelets explained from the ground up** with numerical side examples
   ([chapter 11](docs/11_dirichlet_processes.md), [chapter 12](docs/12_wavelets_and_filter_design.md)):
   stick breaking to HDP-HMM; cascade algorithm, vanishing moments, frequency tiling, coefficient
   design and PSNR landscapes.
 * **Fully documented:** methodology with every equation, a figure-by-figure walkthrough, the
-  mapping from the article to the code, 74 Python tests and a MATLAB parity suite.
+  mapping from the article to the code, 98 Python tests and a MATLAB parity suite.
 
 ## Results measured in this repository
 
@@ -204,6 +213,8 @@ print(psnr(hr, model(degrade(hr))))                            # 30.71 dB (bicub
 | [11 Dirichlet processes](docs/11_dirichlet_processes.md) | Dirichlet distribution, stick breaking, CRP, DP mixture, HDP, Chinese restaurant franchise, CRT distribution, weak limit, HDP-HMM prior — each with a numerical example |
 | [12 Wavelets and filter design](docs/12_wavelets_and_filter_design.md) | cascade algorithm, vanishing moments and symmetry, frequency tiling, sub-band statistics, sparse approximation; coefficient design, PSNR landscapes, ramps and noise gain, distortion and alias, degradation-specific designs |
 | [13 Effect gallery](docs/13_effect_gallery.md) | ten further test images: results stage by stage, MTF, grating modulation, radial spectra, where and why the method loses |
+| [14 Inference engines](docs/14_inference_engines.md) | the inference problem of the filter learner; exact posterior by enumeration; MCMC (repository sampler, FFBS, particle Gibbs, direct assignment, beam, split–merge); EM, hard EM, small-variance asymptotics; mean-field, stochastic and memoized VB; checkpoints, API, tests |
+| [15 Inference comparison](docs/15_inference_comparison.md) | all engines on pilot galleries, nested galleries and four synthetic scenarios: accuracy against cost, per-image PSNR, calibration, mixing, bank size, variational objectives, SVA penalty path, per-pair influence |
 
 Block diagrams: [workflow](docs/diagrams/pipeline_overview.png) ·
 [filter bank and trans-band](docs/diagrams/filter_bank.png) ·
@@ -245,13 +256,13 @@ image set.
 ## Repository structure
 
 ```text
-python/dwt_hdphmm/   Python package (filters, DWT, HDP-HMM, filter learning, trans-band, inter-scale, metrics, CLI)
-python/tests/        74 pytest tests
+python/dwt_hdphmm/   Python package (filters, DWT, HDP-HMM, filter learning, inference engines, trans-band, inter-scale, metrics, CLI)
+python/tests/        98 pytest tests
 python/scripts/      experiments, figures, diagrams, tables, golden vectors, test-image export
 matlab/              MATLAB implementation, demos and parity tests
 models/              pre-trained models (.npz / .mat)
 data/test_images/    16 test images + 10 extended test images (CC0 / public domain / generated)
-results/             measured results (CSV)
+results/             measured results (CSV; results/inference/: engine runs, per-image diagnostics, checkpoints)
 paper_results/       Tables 1–6 of the article (CSV)
 docs/                documentation, figures, block diagrams
 ```
@@ -269,6 +280,8 @@ python python/scripts/figures_gibbs.py         # chapter 10 figures
 python python/scripts/figures_dp.py            # chapter 11 figures
 python python/scripts/figures_wavelets.py      # chapter 12 figures
 python python/scripts/figures_effects.py       # chapter 13 figures
+python python/scripts/run_inference.py all     # inference engines compared (chapter 15, about 40 min on two cores)
+python python/scripts/figures_inference.py     # chapter 14-15 figures
 ```
 
 ## Citation

@@ -150,6 +150,121 @@ def tables() -> dict:
     return T
 
 
+INF = RES / "inference"
+INF_ORDER = ["exact", "exact-hdp", "exact-hdp-fixed", "gibbs-repo", "gibbs-ffbs", "pgibbs", "gibbs-da", "beam",
+             "split-merge", "em", "em-k12", "hard-em", "sva", "sva-exact", "vb", "svi", "memo-vb"]
+INF_LABEL = {"exact": "exact · weak limit", "exact-hdp": "exact · HDP", "exact-hdp-fixed": "exact · HDP, α = γ = 1",
+             "gibbs-repo": "`gibbs-repo`", "gibbs-ffbs": "`gibbs-ffbs`", "pgibbs": "`pgibbs`",
+             "gibbs-da": "`gibbs-da`", "beam": "`beam`", "split-merge": "`split-merge`", "em": "`em` (BIC)",
+             "em-k12": "`em-k12`", "hard-em": "`hard-em` (ICL)", "sva": "`sva`", "sva-exact": "`sva-exact`",
+             "vb": "`vb`", "svi": "`svi`", "memo-vb": "`memo-vb`"}
+INF_REF = {"gibbs-repo": "exact · weak limit", "gibbs-ffbs": "exact · weak limit", "pgibbs": "exact · weak limit",
+           "gibbs-da": "exact · HDP", "beam": "exact · HDP", "split-merge": "exact · HDP",
+           "vb": "exact · HDP, α=γ=1", "svi": "exact · HDP, α=γ=1", "memo-vb": "exact · HDP, α=γ=1"}
+
+
+def inference_tables() -> dict:
+    T = {}
+    if not (INF / "pilot_runs.csv").exists():
+        return T
+    pr = pd.read_csv(INF / "pilot_runs.csv")
+    im = pd.read_csv(INF / "pilot_images.csv")
+    piv = im.pivot_table(index="engine", columns="image", values="PSNR")
+    dps = piv.sub(piv.loc["exact"], axis=1)
+    approx = INF_ORDER[3:]
+    rows = []
+    for e in approx:
+        d = pr[pr.engine == e].set_index("fold")
+        r = {"Engine": INF_LABEL[e], "compared with": INF_REF.get(e, "exact · weak limit")}
+        for f in ("A", "B", "C", "D", "S"):
+            r[f"TV fold {f}"] = d.loc[f, "tv_partition"]
+        r["max \\|Δa\\| / s.d."] = float(np.max([np.max(np.abs(d.loc[f, [f"a{t}" for t in range(1, 8)]].values
+                                                          - pr[(pr.fold == f) & (pr.engine == "exact")][[f"a{t}" for t in range(1, 8)]].values[0])
+                                                   / pr[(pr.fold == f) & (pr.engine == "exact")][[f"sd{t}" for t in range(1, 8)]].values[0])
+                                            for f in d.index]))
+        r["mean \\|ΔPSNR\\| (dB)"] = float(np.mean(np.abs(dps.loc[e].values)))
+        r["max \\|ΔPSNR\\| (dB)"] = float(np.max(np.abs(dps.loc[e].values)))
+        r["median time (s)"] = float(d.seconds.median())
+        rows.append(r)
+    df = pd.DataFrame(rows).set_index("Engine")
+    fmt = {c: "{:.3f}" for c in df.columns if c.startswith("TV")}
+    fmt.update({"max \\|Δa\\| / s.d.": "{:.2f}", "mean \\|ΔPSNR\\| (dB)": "{:.4f}", "max \\|ΔPSNR\\| (dB)": "{:.4f}",
+                "median time (s)": "{:.2f}"})
+    T["inf_pilot"] = md(df, fmt)
+    ex = pr[pr.engine.isin(["exact", "exact-hdp", "exact-hdp-fixed"])]
+    tab = ex.pivot_table(index="engine", columns="fold", values="p_tie67").reindex(["exact", "exact-hdp", "exact-hdp-fixed"])
+    tab.index = [INF_LABEL[i] for i in tab.index]
+    tab.index.name = "P(bins 6, 7 tied \\| Y)"
+    tab.columns = [f"fold {c}" for c in tab.columns]
+    ev = ex.pivot_table(index="engine", columns="fold", values="log_evidence").reindex(["exact", "exact-hdp", "exact-hdp-fixed"])
+    for c, f in zip(tab.columns, ev.columns):
+        tab[c] = [f"{p:.3f} (log p(Y) = {v:.2f})" for p, v in zip(tab[c], ev[f])]
+    T["inf_exact_folds"] = md(tab)
+    # per image
+    pred = pd.read_csv(INF / "pilot_predictive.csv")
+    conv = ["gibbs-repo", "gibbs-da", "split-merge", "exact-hdp", "exact-hdp-fixed"]
+    out = []
+    for _, r in pred.iterrows():
+        n = r.image
+        out.append({"Image (fold)": f"{n} ({r.fold})", "PSNR, exact posterior-mean filter": piv.loc["exact", n],
+                    "posterior 5–95 % PSNR": f"{r.q05:.3f} – {r.q95:.3f}",
+                    "Daub-8 start": piv.loc["daub8-start", n],
+                    "max \\|Δ\\|, collapsed samplers & exact variants": float(np.max(np.abs(dps.loc[conv, n].values))),
+                    "max \\|Δ\\|, point & variational": float(np.max(np.abs(dps.loc[["em", "em-k12", "hard-em", "sva",
+                                                                                     "sva-exact", "vb", "svi",
+                                                                                     "memo-vb"], n].values))),
+                    "Δ beam": dps.loc["beam", n] if abs(dps.loc["beam", n]) >= 5e-4 else 0.0})
+    od = pd.DataFrame(out).set_index("Image (fold)")
+    T["inf_images"] = md(od, {"PSNR, exact posterior-mean filter": "{:.3f}", "Daub-8 start": "{:.3f}",
+                              "max \\|Δ\\|, collapsed samplers & exact variants": "{:.4f}",
+                              "max \\|Δ\\|, point & variational": "{:.4f}", "Δ beam": "{:+.3f}"}).replace("+0.000", "0.000")
+    if (INF / "synthetic_runs.csv").exists():
+        sy = pd.read_csv(INF / "synthetic_runs.csv")
+        rows = []
+        for e in INF_ORDER:
+            d = sy[sy.engine == e]
+            r = {"Engine": INF_LABEL[e]}
+            for sc in ("S1", "S2", "S3"):
+                ds = d[d.scenario == sc]
+                r[f"{sc}: TV"] = ds.tv_partition.median() if e in approx else np.nan
+                r[f"{sc}: ARI"] = ds.ari_map.mean()
+            s4 = d[d.scenario == "S4"]
+            r["S4: P(true)"] = s4.p_true.mean()
+            r["S4: cover 50 %"] = s4.cover50.mean()
+            r["S4: cover 90 %"] = s4.cover90.mean()
+            r["median time (s)"] = d.seconds.median()
+            rows.append(r)
+        df = pd.DataFrame(rows).set_index("Engine")
+        fmt = {c: "{:.3f}" for c in df.columns}
+        fmt["median time (s)"] = "{:.2f}"
+        T["inf_synthetic"] = md(df, fmt).replace("| nan |", "| — |").replace(" nan |", " — |")
+    if (INF / "mixing.csv").exists():
+        mc = pd.read_csv(INF / "mixing.csv")
+        rows = []
+        for (prob, e), d in mc.groupby(["problem", "engine"], sort=False):
+            d = d.set_index("quantity")
+            rows.append({"Problem": prob, "Sampler": INF_LABEL[e], "ms / sweep": d.ms_per_sweep.iloc[0],
+                         "ESS/s states": d.loc["n_states", "ess_per_s"], "ESS/s α": d.loc["alpha", "ess_per_s"],
+                         "ESS/s γ": d.loc["gamma", "ess_per_s"], "ESS/s log density": d.loc["logp", "ess_per_s"],
+                         "max split R̂": float(np.nanmax(d.rhat.values)), "TV after 3000 sweeps": d.tv_final.iloc[0]})
+        df = pd.DataFrame(rows).set_index("Problem")
+        T["inf_mixing"] = md(df, {"ms / sweep": "{:.2f}", "ESS/s states": "{:.0f}", "ESS/s α": "{:.0f}",
+                                  "ESS/s γ": "{:.0f}", "ESS/s log density": "{:.0f}", "max split R̂": "{:.3f}",
+                                  "TV after 3000 sweeps": "{:.3f}"}).replace("| nan |", "| — |")
+    if (INF / "bank_runs.csv").exists():
+        br = pd.read_csv(INF / "bank_runs.csv")
+        bi = pd.read_csv(INF / "bank_images.csv")
+        sel = ["exact", "gibbs-repo", "split-merge", "beam", "em", "em-k12", "sva-exact", "vb", "memo-vb"]
+        ps = bi.groupby(["J", "engine"]).PSNR.mean().unstack()[sel]
+        ns = br.pivot_table(index="J", columns="engine", values="n_states_mean")[sel]
+        tab = pd.DataFrame(index=ps.index)
+        for e in sel:
+            tab[INF_LABEL[e]] = [f"{p:.3f} ({k:.1f})" for p, k in zip(ps[e], ns[e])]
+        tab.index.name = "J"
+        T["inf_bank"] = md(tab)
+    return T
+
+
 def fill(path: Path, T: dict) -> bool:
     text = path.read_text(encoding="utf-8")
     new = text
@@ -164,6 +279,7 @@ def fill(path: Path, T: dict) -> bool:
 
 if __name__ == "__main__":
     T = tables()
+    T.update(inference_tables())
     for p in TARGETS:
         if p.exists() and fill(p, T):
             print("filled", p.relative_to(ROOT))

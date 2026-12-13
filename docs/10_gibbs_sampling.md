@@ -329,6 +329,11 @@ edge falls relative to the sampling grid — is analysed in Sect. 6.5.
 5. **Blocked state updates are essential for HMMs** (Sect. 10.5): with single-site updates no
    chain found the true segmentation of a persistent four-state HMM in 400 sweeps.
 
+The alternatives to this sampler — the exact posterior over the 877 partitions of the seven bins,
+five further MCMC samplers, EM, hard EM, small-variance asymptotics and three variational methods —
+are implemented in [chapter 14](14_inference_engines.md) and compared with it on synthetic and pilot
+data in [chapter 15](15_inference_comparison.md).
+
 ## 10.12 Reproduction
 
 ```bash

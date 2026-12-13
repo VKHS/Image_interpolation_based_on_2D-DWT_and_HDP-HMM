@@ -21,13 +21,18 @@
 │   │   ├── datasets.py        test images, folds, galleries
 │   │   ├── evaluation.py      evaluation protocol shared by scripts and tests
 │   │   ├── diagnostics.py     MCMC diagnostics: autocorrelation, IAT, ESS, split R-hat, co-assignment
+│   │   ├── inference/         fifteen inference engines for the filter learner (chapters 14-15):
+│   │   │                      core (problem, partitions, franchise prior, Posterior), exact enumeration,
+│   │   │                      samplers, EM / hard EM / SVA, VB / SVI / memoized VB, HMM tools,
+│   │   │                      synthetic scenarios, pilot data and per-image diagnostics
 │   │   ├── examples/          side examples of chapters 10-13: gibbs, dp, wavelets, targets, effects
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 74 pytest tests (unit, property, sampler, side examples, smoke)
+│   ├── tests/                 98 pytest tests (unit, property, sampler, inference engines, side examples, smoke)
 │   └── scripts/               experiments, Gibbs test runs, figures (incl. chapters 10-13), block diagrams, tables, golden vectors
 ├── matlab/
 │   ├── core/                  the same algorithm, function by function (dh_*.m, DhRng, DhHdpHmm),
 │   │                          and dh_mcmc_diagnostics, dh_dp, dh_wavelet_tools for the side examples
+│   ├── inference/             exact posterior by enumeration, Baum-Welch EM, small-variance asymptotics
 │   ├── metrics/               dh_psnr, dh_ssim, dh_fsim, dh_phase_congruency, dh_edge_metrics
 │   ├── baselines/             dh_baseline
 │   ├── demos/                 demo_quickstart, demo_walkthrough, demo_evaluate_all, and the demos of
@@ -35,7 +40,8 @@
 │   └── tests/                 parity tests against golden vectors, property tests, smoke test
 ├── models/                    pre-trained models (.npz for Python, .mat for MATLAB)
 ├── data/test_images/          16 test images (+ colour versions) and 10 extended test images
-├── results/                   measured results (CSV) of every experiment
+├── results/                   measured results (CSV) of every experiment; results/inference/ holds the
+│                              engine comparison (CSV, NPZ) and the checkpoints of the pilot runs
 ├── paper_results/             Tables 1–6 of the article transcribed to CSV
 └── docs/                      this documentation, figures/ and diagrams/
 ```
@@ -240,6 +246,7 @@ example image is unseen).
 | `test_hdphmm_golden` | two-state starts, CRP seating, CRT tables, state paths sweep by sweep (Gaussian, leaf and shared-path samplers) | exact |
 | `test_filter_learning_golden` | LM fit, per-pair estimates, learned filter, occupied-state and hyper-parameter traces, final path | 1e-7, paths exact |
 | `test_interscale_golden` | chain observations, standardisation, constant gains, final states, gain map, LH₀/HL₀/HH₀ | 1e-8 – 1e-12, states exact |
+| `test_inference_golden` | Bell(7) partitions, weak-limit and HDP partition priors, exact posterior (partition law, log evidence, amplitude moments, co-assignment, α, γ), one EM run, SVA objective of every partition and its minimiser | 1e-8 – 1e-11, partitions and minimiser exact |
 | `test_pipeline_golden` | gallery, end-to-end training on a small gallery, interpolated patch | 1e-6 – 1e-7, gallery exact |
 
 Discrete quantities (state paths, table counts, galleries) are compared exactly: one differing

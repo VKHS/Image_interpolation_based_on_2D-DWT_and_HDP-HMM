@@ -1,10 +1,10 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 74 tests, about 20 s
+python -m pytest python/tests -q          # 98 tests, about 80 s
 ```
 ```matlab
->> cd matlab; setup_paths; run_all_tests  % 12 test groups
+>> cd matlab; setup_paths; run_all_tests  % 13 test groups
 ```
 
 The tests check each block against an independent truth — a closed form, a property that must
@@ -146,7 +146,28 @@ checks.
 | `test_mtf_of_the_hr_edge_and_of_bicubic` | the slanted-edge MTF starts at 1 and bicubic interpolation lowers MTF50 |
 | `test_ramp_reproduction_and_noise_gain` | bicubic reproduces ramps exactly; the symmetric start leaves an alternating error; white-noise gains of bicubic (≈ 0.66) and of the start (≈ 1.0) |
 
-## 9.13 MATLAB
+## 9.13 Inference engines — `test_inference.py`
+
+| Test | Checks |
+|---|---|
+| `test_bell_numbers_and_stirling` | the partition enumeration gives Bell(1..7) = 1 … 877; unsigned Stirling numbers s(4, 2) = 11, s(5, 3) = 35 and Σₘ s(n, m) = n! |
+| `test_partition_prior_is_normalised` | the franchise prior of a partition sums to one over all partitions (T = 4 and 7), weak limit and exact HDP |
+| `test_weak_limit_prior_matches_monte_carlo` | K = 3, T = 3: the closed form equals the labelled-path probability with β integrated by 200,000 Monte Carlo draws |
+| `test_weak_limit_converges_to_hdp` | K = 200,000 reproduces the exact-HDP prior to 10⁻⁴ |
+| `test_exact_matches_direct_sum` | the enumerated posterior equals a direct sum over partitions (fixed α, γ) |
+| `test_exact_amplitude_moments` | positive standard deviations, unit diagonal of the co-assignment matrix, a normalised number-of-states law |
+| `test_partition_law_and_coassignment_match_sampling` | the exact partition law of a chain posterior matches 20,000 FFBS draws (TV < 0.03); the pairwise co-assignment equals the one of the law |
+| `test_samplers_reach_their_exact_target` | each of the six samplers, 4,000 sweeps from seven states, is within TV 0.15 of its exact target and within 0.01 in amplitude |
+| `test_checkpoint_resume_is_bit_identical` | an interrupted and resumed run of `gibbs-ffbs`, `split-merge` and `svi` equals the uninterrupted run |
+| `test_em_objective_is_monotone` | the EM objective never decreases (K = 2, 3, 5) |
+| `test_vb_elbo_is_monotone_and_memo_bound_holds` | the VB objective never decreases; the memoized bound stays below the exact log evidence |
+| `test_surrogate_dirichlet_bound` | c_D(β) ≥ Σ log β for α = 1 (the surrogate of the memoized bound) |
+| `test_sva_objective_decreases_to_a_local_minimum` | the SVA objective decreases, never undercuts the enumerated global minimum, and equals the objective of its partition |
+| `test_point_engines_return_a_law` | EM, hard EM, SVA and SVI return a normalised law and seven amplitudes |
+| `test_filter_learning_with_an_engine` | `learn_filter` with `engine="exact"` returns a finite filter and posterior amplitudes |
+| `test_problem_rows_and_stats` | block statistics and the sub-problem of selected pairs |
+
+## 9.14 MATLAB
 
 The MATLAB suite (`run_all_tests`, Sect. 8.4) repeats the property and smoke checks and adds the
 golden-vector parity tests listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity):
