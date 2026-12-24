@@ -24,11 +24,10 @@ python python/scripts/reproduce.py                         # recompute a sample 
 | `reproduce.py list` | says which command makes which file | |
 
 The sample of `check` is random but fixed by `--seed`, and the automatic check on GitHub uses the number of the
-run as the seed. So every push and every pull request verifies a different part of the results, and the
-[page of the run](https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/actions/workflows/tests.yml) shows
-the comparison file by file. Each of the 80 result files and the
-two bundled models has a check, traces and posteriors included; 27 of the files are made by runs of several minutes and come with
-`--slow` only.
+run as the seed. So every push and every pull request verifies a different part of the results, on an x86 and on an ARM
+processor, and the [page of the run](https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/actions/workflows/tests.yml)
+shows the outcome. Each of the 80 result files and the two bundled models has a check, traces and posteriors included; 27 of
+the files are made by runs of several minutes and come with `--slow` only.
 
 The same in a container with the compiler, Graphviz and Octave:
 
@@ -209,8 +208,8 @@ and neither changes a number.
 
 * **Run times** depend on the machine. The tables mark them, and the comparison leaves them out.
 * **Processors without AVX2** and ARM processors use other matrix kernels. Results that pass through a fit then agree to
-  about 10⁻⁸ instead of exactly. Chapters 16 and 17 are not affected, except for the exact chain on 877 partitions,
-  which uses the eigenvalue solver of SciPy.
+  about 10⁻⁸ instead of exactly. Chapters 16 and 17 and the synthetic trees of chapter 18 are not affected, except for the
+  exact chain on 877 partitions, which uses the eigenvalue solver of SciPy.
 * **Three reference values** use NumPy's own generator: the distance of independent draws in the validation tables and
   the posterior-predictive intervals of chapter 15. NumPy may change that stream in a new version; the lock file keeps it.
 * **Pictures** are equal to the last bit only with the same versions of Matplotlib and its fonts. The numbers in them

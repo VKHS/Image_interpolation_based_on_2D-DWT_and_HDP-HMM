@@ -22,7 +22,8 @@
 
 **Reproducibility** (chapter 19)
 
-* `reproduce.py` recomputes a random sample of every stored result and compares it; GitHub does so after every push.
+* `reproduce.py` recomputes a random sample of every stored result and compares it; GitHub does so after every push, on
+  an x86 and on an ARM processor.
 * Locked package versions, a Dockerfile, and a manifest: for every stored file the command, the seeds, the run time, the
   checksum, and the figures and tables that use it.
 * All scripts select the same matrix kernels of OpenBLAS and the same elementary functions of NumPy, so that every run repeats
