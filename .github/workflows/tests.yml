@@ -24,6 +24,7 @@ jobs:
           - {python: "3.9", os: ubuntu-24.04}    # the newest image that offers Python 3.9
           - {python: "3.11", os: ubuntu-26.04}
           - {python: "3.13", os: ubuntu-26.04}
+          - {python: "3.14", os: ubuntu-26.04}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -62,7 +63,8 @@ jobs:
       - run: python python/scripts/reproduce.py files
       - run: python python/scripts/reproduce.py check --seed ${{ github.run_number }} ${{ matrix.only }} | tee check.txt
         shell: bash    # stops when the first command of the pipe fails
-      - run: |         # the comparison file by file on the page of the run, the last line as a note
+      - run: |         # the outcome as notes on the page of the run, the whole comparison in its summary
           (echo '```text'; cat check.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Sample ${{ github.run_number }} on ${{ matrix.processor }}::$(tail -n 1 check.txt)"
+          grep -E '\.(csv|npz) ' check.txt | grep -v 'identical$' | sed 's/^/::notice title=Not identical::/' || true
         if: always()

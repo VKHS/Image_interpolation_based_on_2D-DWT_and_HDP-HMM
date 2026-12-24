@@ -117,11 +117,17 @@ work with `--only`.
 | **together** | 20 checks | 82 files | 3,253,739 | 100 % | 0 |
 <!-- END:st_reproduction -->
 
-**Other versions.** The short check under Python 3.9 with NumPy 2.0.2 and SciPy 1.13.1, two years older than the versions of
+**Other versions.** With Python 3.14, NumPy 2.5.5 and pandas 3.1.2, newer than the versions of the stored results, the short
+check recomputes 158,088 values, and all of them are identical. The same check under Python 3.9 with NumPy 2.0.2 and SciPy 1.13.1, two years older than the versions of
 the stored results, recomputes 9,423 values of the tables, and 9,407 of them round to the stored digits. All but one of the
 others belong to variational Bayes in chapter 15, which leans on an optimiser of SciPy (L-BFGS-B): probabilities below 10⁻⁴ move in
 their fourth or fifth digit. The check reports such a table as different and names the value. EM and every sampler take the same
 path as before, and the raw amplitudes in double precision agree to 10⁻¹³.
+
+**Another processor.** An ARM machine of GitHub recomputed 34,662 values of chapters 16 to 18 and of the benchmark (`ladder`,
+`escape`, `processes`, `benchmark`, `regimes`, `trees`). Everything that the kernel computes, states, parameters and
+likelihoods, is identical to the last bit. The 40 values that are not belong to the reference autocorrelation of a process, a product of
+matrices from OpenBLAS, and move by about 10⁻¹⁶.
 
 Three tests guard the arithmetic of the kernel ([chapter 9](09_smoke_tests.md)): every sampler and EM give the same bits when compiled
 with gcc and clang from `-O0` to `-O3`; the same again when the compiler fills every uninitialised variable, and the C
@@ -209,7 +215,7 @@ and neither changes a number.
 * **Run times** depend on the machine. The tables mark them, and the comparison leaves them out.
 * **Processors without AVX2** and ARM processors use other matrix kernels. Results that pass through a fit then agree to
   about 10⁻⁸ instead of exactly. Chapters 16 and 17 and the synthetic trees of chapter 18 are not affected, except for the
-  exact chain on 877 partitions, which uses the eigenvalue solver of SciPy.
+  exact chain on 877 partitions, which uses the eigenvalue solver of SciPy, and the reference autocorrelations of the processes.
 * **Three reference values** use NumPy's own generator: the distance of independent draws in the validation tables and
   the posterior-predictive intervals of chapter 15. NumPy may change that stream in a new version; the lock file keeps it.
 * **Pictures** are equal to the last bit only with the same versions of Matplotlib and its fonts. The numbers in them

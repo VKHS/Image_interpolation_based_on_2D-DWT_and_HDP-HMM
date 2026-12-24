@@ -188,7 +188,9 @@ def compare_values(new, old, fmt=("g", 7), column=None) -> tuple[int, int, float
 
 
 def read_table(source, file: str) -> pd.DataFrame:
-    return pd.read_csv(source, sep="|" if "benchmark/" in file else ",", float_precision="round_trip",
+    # before version 3.1 pandas reads some numbers one unit off in the last digit unless told not to
+    exact = {} if tuple(map(int, pd.__version__.split(".")[:2])) >= (3, 1) else {"float_precision": "round_trip"}
+    return pd.read_csv(source, sep="|" if "benchmark/" in file else ",", **exact,
                        dtype={"final_pattern": str, "pattern": str, "partition": str, "map_partition": str})
 
 
