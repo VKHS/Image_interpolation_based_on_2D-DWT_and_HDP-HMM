@@ -34,9 +34,9 @@
 │   │   │                      learners/ contributed to the benchmark
 │   │   ├── data/              the default model, so that an installed package can interpolate
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 155 pytest tests (unit, property, sampler, inference engines, stochastic processes, synthetic data, side examples, documentation, smoke)
+│   ├── tests/                 156 pytest tests (unit, property, sampler, inference engines, stochastic processes, synthetic data, side examples, documentation, smoke)
 │   ├── requirements-lock.txt  exact versions behind the stored results
-│   └── scripts/               experiments, figures, block diagrams, animations, notebooks, tables, golden vectors;
+│   └── scripts/               experiments, figures, block diagrams, moving figures, notebooks, tables, golden vectors;
 │                              reproduce.py checks the stored results (chapter 19)
 ├── notebooks/                 three executed notebooks: interpolation, Gibbs sampling against EM, benchmark
 ├── matlab/
@@ -57,7 +57,7 @@
 │                              the synthetic image galleries and the simulated problems;
 │                              results/stochastic/ holds the runs of chapters 16-18
 ├── paper_results/             Tables 1–6 of the article transcribed to CSV
-└── docs/                      this documentation, figures/ and diagrams/
+└── docs/                      this documentation, figures/, diagrams/, motion/ (moving figures) and media/ (front page)
 ```
 
 ## 4.2 Article → code

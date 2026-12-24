@@ -20,6 +20,12 @@
 * `GibbsHMM` and `EMHMM` with `fit`, `predict`, `score` and `sample`.
 * A benchmark for any learner of sequences, three notebooks that run in the browser, a contributing guide.
 
+**The design in motion** (chapter 20)
+
+* Twenty-three moving figures, one or more for every part of the design, drawn by `make_animations.py` from the code and the stored results of the
+  experiments: the whole method, wavelet transform, filter, learning, Chinese restaurants, missing details, blink test, Gibbs sampling as a
+  process, and Gibbs sampling against EM.
+
 **Reproducibility** (chapter 19)
 
 * `reproduce.py` recomputes a random sample of every stored result and compares it; GitHub does so after every push, on

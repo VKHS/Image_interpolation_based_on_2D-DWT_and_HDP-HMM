@@ -39,8 +39,13 @@ D_{km} = 2\cos\!\Big(\frac{\pi k\,(m+\tfrac12)}{M}\Big),
 ```
 
 a scaled DCT-II, which is invertible: $`\mathbf{c}`$ and $`\mathbf{A}`$ carry the same
-information, and a filter can be designed by choosing its $`M`$ amplitude samples. Two
-properties follow from the symmetry:
+information, and a filter can be designed by choosing its $`M`$ amplitude samples.
+
+![Seven sliders set the strength of seven frequencies; each changes the interpolated image in its own way](motion/equalizer.gif)
+
+*Moving figure: the amplitudes as sliders of an equalizer. First each is moved alone, then all go to their learned positions.*
+
+Two properties follow from the symmetry:
 
 * $`A(\pi) = 0`$ for every half filter (type-II filters vanish at Nyquist), and $`A(-\omega) = A(\omega)`$.
   The article's 16-point grid $`\omega_q = 2\pi(q-1-M)/(2M)`$, $`q = 1,\dots,16`$, with DC at
@@ -190,6 +195,11 @@ v_{jk} = \mathrm{Var}(a_{jk}) = \tfrac12\,[\Sigma_j]_{kk}.
 
 A nearly flat patch says little about the high-frequency bins; its $`v_{jk}`$ is large there.
 
+![Three steps of Levenberg-Marquardt lead to the top of the PSNR landscape; every image pair has its own top](motion/landscape.gif)
+
+*Moving figure: Levenberg–Marquardt on the PSNR landscape of one pair, seen over two of the seven amplitudes, then the optima of all
+thirty pairs.*
+
 *Code:* `filter_learning.wzp_and_jacobian`, `lm_fit` · MATLAB `dh_wzp_and_jacobian`, `dh_lm_fit`.
 
 ## 2.5 The HDP-HMM
@@ -266,6 +276,11 @@ the two-state seed with these conditionals; this is the random initial assignmen
 blocked Gibbs sampler then corrects ("by updating $`z_i`$ and incrementally changing all the
 assignments ... they correct themselves").
 
+![Guests join tables in proportion to the guests already there, or open a new one](motion/restaurant.gif)
+
+*Moving figure: the seating rule without the likelihood, $`\alpha = 1`$. The bars are the probabilities $`n_k/(n+\alpha)`$ and
+$`\alpha/(n+\alpha)`$ for the next guest.*
+
 *Code:* `HDPHMM.crp_seat` · MATLAB `DhHdpHmm.crp_seat`.
 
 ## 2.7 Filter learning: the blocked Gibbs cycle over the frequency bins
@@ -341,6 +356,11 @@ maps it back to a filter,
 
 ![One blocked Gibbs sweep](diagrams/blocked_gibbs_cycle.png)
 
+![One frequency after the other is taken out of its group and seated again; the counts approach the exact probabilities](motion/gibbs_cycle.gif)
+
+*Moving figure: the state update on the first pair of fold A, with all parameters integrated out. Left: the exact conditional probability of every
+group for the bin in turn. Right: share of the sweeps in which two bins sit together (lower half) against the exact probability (upper half).*
+
 ## 2.8 Sequential learning
 
 "The algorithm takes the output as initial distribution for the next LR–HR set of dataset"
@@ -355,6 +375,10 @@ maps it back to a filter,
 4. posterior filter → starting filter of pair $`j+1`$.
 
 ![Sequential learning](diagrams/sequential_learning.png)
+
+![The learned filter after 0 to 30 image pairs, and what it makes of an unseen image](media/filter_learning.gif)
+
+*Moving figure: the posterior filter after every pair of the gallery of fold B, and the test image `text` interpolated with it.*
 
 ## 2.9 Trans-band computation (Sect. 2-E)
 
@@ -407,6 +431,10 @@ MATLAB `dh_spline_matrix`, `dh_cpcf_expand`, `dh_transband`.
 
 ![Trans-band geometry](figures/fig07_transband_geometry.png)
 
+![New values are placed between old ones: a smooth line along an edge, a curve that keeps its curvature across it](motion/transband.gif)
+
+*Moving figure: the spline along an edge, the curvature-preserving fit across it (red: the spline there), then both on the LH band of `camera`.*
+
 ## 2.10 Inter-scale dependency model (Sect. 2-C)
 
 "Hidden states of the HMM correspond to the finer scale of DWT, and observed states correspond
@@ -452,7 +480,14 @@ G(r,c) = \frac1S\sum_{s=1}^{S}\sum_k P^{(s)}(z_0 = k \mid \cdot)\,a^{(s)}_k,
 \widehat{HH}_0 = (G_{HH}\!\uparrow 2)\odot T_{HH},
 ```
 
-where $`\uparrow 2`$ copies a level-1 value to its 2×2 children. The HR estimate is the inverse
+where $`\uparrow 2`$ copies a level-1 value to its 2×2 children.
+
+![From three scales of a small image hidden states predict the size of the lost details; the sign stays unknown](motion/coarse_to_fine.gif)
+
+*Moving figure: the size $`(\mathbb E\, s_{z_0}^2)^{1/2}`$ that the chains expect for the lost LH details of `camera` after they have seen level 3, levels 3–2 and levels
+3–1, against the true size. The rank correlation is taken over the whole band.*
+
+The HR estimate is the inverse
 2D-DWT with the LR image as the LL sub-band (Figs. 2 and 9):
 
 ```math

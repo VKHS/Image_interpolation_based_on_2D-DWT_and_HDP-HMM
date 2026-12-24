@@ -13,7 +13,7 @@ To work with the repository, from its root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 155 tests, about 3 min
+python -m pytest python/tests -q            # 156 tests, about 3 min
 ```
 
 `python/requirements-lock.txt` has the exact versions behind the stored results ([chapter 19](19_reproducibility.md)). Three notebooks
@@ -221,6 +221,7 @@ python python/scripts/figures_inference.py        # docs/figures/inference/*.png
 python python/scripts/run_stochastic.py all       # stochastic-process study -> results/stochastic/ (about 7 h, 2 cores)
 python python/scripts/figures_stochastic.py       # docs/figures/stochastic/*.png (chapters 16-18)
 python python/scripts/make_media.py               # docs/media/* (animations and pictures of the front page)
+python python/scripts/make_animations.py          # docs/motion/*.gif (the moving figures of chapter 20)
 python python/scripts/make_notebooks.py           # notebooks/*.ipynb, executed
 ```
 

@@ -37,6 +37,11 @@ an HDP on trees of wavelet coefficients was proposed by Kivinen, Sudderth and Jo
 The **chains** of the repository repeat the coarse nodes: one path $`3 \to 2 \to 1 \to 0`$ for every level-1
 coefficient. A level-3 coefficient then speaks sixteen times, each time with a state of its own.
 
+![On chains a large coefficient changes one line, on a tree the whole family](motion/news_in_the_tree.gif)
+
+*Moving figure: probability of the state "large" at every node, exact for a model with two states, while the coefficients become known one after the other. Two children per node
+instead of four.*
+
 Both forests run through the same code; only the array of parents differs. What they learn is a law for
 the leaves given the coarse coefficients. Three quantities are read from it:
 

@@ -158,6 +158,11 @@ $`K = P_1 P_2 \cdots P_7`$. From $`K`$ follow
   system $`(I - K_{\bar A \bar A})\,h = 1`$;
 * the **variance of averages**, from the Poisson equation (Sect. 16.6).
 
+![The probability of 877 groupings flows from any start to the exact posterior](motion/partition_flow.gif)
+
+*Moving figure: the law of the chain, update by update, for the first pair of fold A. Every square is a partition, sorted by the number of blocks and by its
+posterior probability; the scale is logarithmic.*
+
 ![The partition chain](figures/stochastic/s02_partition_chain.png)
 
 *Figure 16.2 — the chain on 877 partitions.* (a) Transition matrix among the most probable partitions of
@@ -207,6 +212,11 @@ problems).
 A single-site sampler moves one bin at a time. To see when this is a problem, bins 1–4 are placed at one
 level and bins 5–7 at a second one, δ away, with residuals of fixed spread, and the exact chain is
 computed for 81 distances δ and 15 gallery sizes J.
+
+![One frequency at a time the sampler stays in a valley for hundreds of sweeps; split and merge moves jump over the ridge](motion/two_valleys.gif)
+
+*Moving figure: J = 30 on the line of equal probability. The height of the ridge is $`-\log_{10}`$ of the probability along the path that takes bins 7, 6 and 5 across. Right: three
+split–merge moves after every sweep.*
 
 ![Coexistence](figures/stochastic/s03_coexistence.png)
 

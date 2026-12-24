@@ -40,22 +40,41 @@ def frame(fig, dpi: int) -> Image.Image:
     return Image.open(buf).convert("RGB")
 
 
-def write_gif(frames, ms, name: str, colors: int = 96) -> None:
-    """One palette for all frames, so that nothing flickers and unchanged areas cost nothing."""
-    OUT.mkdir(parents=True, exist_ok=True)
+def palette(frames, colors: int, accents=(), greys: int = 0) -> np.ndarray:
+    """One table of colours for all frames, so that nothing flickers: white, the accents and their mixtures with white, pure
+    greys for photographs, the rest by content.  The last index stays free."""
     w, h = frames[0].size
-    pick = [frames[i] for i in np.linspace(0, len(frames) - 1, min(8, len(frames))).astype(int)]
+    pick = [frames[i] for i in np.unique(np.linspace(0, len(frames) - 1, 12).astype(int))]
     sheet = Image.new("RGB", (w, h * len(pick)))
     for i, f in enumerate(pick):
         sheet.paste(f, (0, i * h))
-    pal = sheet.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    c = np.array(pal.getpalette()[: 3 * colors]).reshape(-1, 3)
-    c[c.min(axis=1) >= 246] = 255                                      # the page around the picture is white
-    pal.putpalette(c.ravel().tolist())
-    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
-    path = OUT / name
-    q[0].save(path, save_all=True, append_images=q[1:], duration=ms, loop=0, optimize=False, disposal=1)
-    print(f"wrote media/{name}: {len(frames)} frames, {path.stat().st_size / 1e6:.2f} MB")
+    fixed = [(255, 255, 255)]
+    for a in (INK, *accents):
+        c = np.array([int(a[i:i + 2], 16) for i in (1, 3, 5)], dtype=float)
+        fixed += [tuple(np.rint(255 + t * (c - 255)).astype(int)) for t in (1.0, 0.6, 0.25)]
+    fixed += [(int(g),) * 3 for g in np.linspace(0, 248, greys)]
+    n = colors - 1 - len(fixed)
+    q = sheet.quantize(colors=n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    c = np.array(q.getpalette()[: 3 * n]).reshape(-1, 3)
+    c[c.min(axis=1) >= 247] = 255                                      # the page around the picture is white
+    return np.vstack([np.array(fixed), c, np.zeros((colors - len(fixed) - len(c), 3), dtype=int)]).astype(np.uint8)
+
+
+def write_gif(frames, ms, path: Path, colors: int = 64, accents=(BLUE, ORANGE, INK2), greys: int = 0) -> None:
+    """Pixels that stay as they are become transparent: they cost almost nothing."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    table = palette(frames, colors, accents, greys)
+    free = colors - 1
+    pal = Image.new("P", (1, 1))
+    pal.putpalette(np.vstack([table[:free], np.repeat(table[:1], 257 - colors, axis=0)]).ravel().tolist())
+    A = [np.minimum(np.asarray(f.quantize(palette=pal, dither=Image.Dither.NONE)), free - 1) for f in frames]
+    out = []
+    for i, a in enumerate(A):
+        im = Image.fromarray(a if i == 0 else np.where(a == A[i - 1], free, a).astype(np.uint8), "P")
+        im.putpalette(table.ravel().tolist())
+        out.append(im)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=ms, loop=0, optimize=False, disposal=1, transparency=free)
+    print(f"wrote {path.parent.name}/{path.name}: {len(out)} frames, {np.sum(ms) / 1000:.0f} s, {path.stat().st_size / 1e6:.2f} MB", flush=True)
 
 
 def bare(ax, title=None, color=INK):
@@ -114,7 +133,7 @@ def learning():
         frames.append(frame(fig, 100))
         ms.append(1500 if j == 0 else 500 if j <= 6 else 170)
     ms[-1] = 3500
-    write_gif(frames, ms, "filter_learning.gif", colors=64)
+    write_gif(frames, ms, OUT / "filter_learning.gif", greys=30)
 
 
 # =========================================================================================== before / after
@@ -219,7 +238,7 @@ def escape():
         frames.append(frame(fig, 100))
         ms.append(1400 if s == 0 else 450 if s < 12 else 300)
     ms[-1] = 3500
-    write_gif(frames, ms, "gibbs_against_em.gif", colors=64)
+    write_gif(frames, ms, OUT / "gibbs_against_em.gif", accents=(*GROUP, ORANGE, RED, INK2))
 
 
 # ============================================================================================ social preview

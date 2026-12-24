@@ -19,7 +19,7 @@ python python/scripts/reproduce.py                         # recompute a sample 
 | `reproduce.py check --slow` | also the parts that take minutes each | about 1 h |
 | `reproduce.py check --only ladder regimes` | some of the checks ([Sect. 19.3](#193-what-was-checked) lists their names) | seconds |
 | `reproduce.py files` | compares the stored files with the checksums of [`results/MANIFEST.csv`](../results/MANIFEST.csv) | seconds |
-| `reproduce.py figures` | draws every figure and fills every table of the documents from the stored results; reports a table that changes | 5 min, and 10 min more the first time for models that the older figures draw |
+| `reproduce.py figures` | draws every figure and fills every table of the documents from the stored results; reports a table that changes | 8 min, and 10 min more the first time for models that the older figures draw |
 | `reproduce.py all` | runs every experiment from scratch, in order, and compares the result with the committed files | about 9 h |
 | `reproduce.py list` | says which command makes which file | |
 
@@ -61,8 +61,14 @@ processes. The method itself and the MATLAB code use the portable generator of
 | 101–104, 500–503 | chains of chapter 10 | |
 | 2022 …, 4044 …, 5022 …, 7000 … | engines of chapter 15 on the pilot folds, small galleries, synthetic folds and simulated problems | |
 
+![A stored run and the same run computed again coincide; another seed takes another path with the same distribution](motion/same_seed.gif)
+
+*Moving figure: 150 sweeps of a stored run of chapter 17 (persistent process, true number of states), computed again with its own stream and with another one; then the
+distribution over 1,000 sweeps.*
+
 **Arithmetic of its own.** `exp`, `log`, the log-gamma function and the cosine differ in the last bit between
-C libraries, and one different bit in a uniform draw is enough to send a chain another way. The kernel therefore
+C libraries. Such a difference stays in the last digits of the parameters as long as every state is drawn as before; when a draw falls on the other
+side of a boundary, the chain goes another way. The kernel therefore
 computes these functions with additions, multiplications and divisions alone, forbids the compiler to fuse or
 reorder them, and gives the same bits for every compiler, optimisation level and vector width.
 

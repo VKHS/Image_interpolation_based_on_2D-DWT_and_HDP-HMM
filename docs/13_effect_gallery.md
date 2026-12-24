@@ -105,6 +105,10 @@ Each grating of `gratings` is fitted with a sinusoid of its known frequency, and
 amplitude of the output is divided by that of the HR image
 ([`grating_modulation`](../python/dwt_hdphmm/examples/effects.py)):
 
+![Stripes get finer; bicubic interpolation turns grey earlier than the learned filter](motion/gratings.gif)
+
+*Moving figure: one grating at a time from 0.02 to 0.33 cycles per pixel, with the model of fold A. The small image cannot hold more than 0.25.*
+
 ![Grating modulation](figures/effects/e05_grating_modulation.png)
 
 | cycles/pixel | 0.03 | 0.06 | 0.09 | 0.12 | 0.15 | 0.18 | 0.21 | 0.24 |

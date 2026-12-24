@@ -42,6 +42,10 @@ For the symmetric filters of the method the iteration has a direct meaning: one 
 $`x \mapsto (x \uparrow 2) * \sqrt2 h`$ is one 1-D wavelet-zero-padding (WZP) magnification, so
 **$`\varphi`$ is what repeated 2× WZP magnification makes of a single LR pixel.**
 
+![Repeated filtering turns 16 taps into a smooth scaling function and a wavelet](motion/cascade.gif)
+
+*Moving figure: eight rounds of the cascade for Daubechies-8, then the family with 2 to 16 taps.*
+
 ![Cascade](figures/wavelets/w01_cascade_scaling_and_wavelet.png)
 
 * Haar gives the box and the Haar wavelet; the extremal-phase Daubechies functions are
@@ -199,6 +203,8 @@ $`g[n] = (-1)^n h[15-n]`$, the analysis matrices of the DWT and — what matters
 the WZP interpolation kernel: HR pixel $`p`$ sits at LR coordinate $`p/2 - 1/4`$, and tap $`t`$ links
 it to the LR pixel at distance $`d_t = t/2 - 3.75`$ with weight $`\sqrt2\,h[t]`$.
 
+In motion: [the seven amplitudes as sliders](20_motion_figures.md#a-filter-with-seven-sliders).
+
 ## 12.8 Design examples
 
 Five designs, WZP only (no detail sub-bands); PSNR on the 30 gallery pairs of fold A
@@ -251,6 +257,8 @@ different) gives 32.745 dB, 0.46 dB less.
 ($`t = 1`$) and beyond, the gallery PSNR peaks at $`t = 1.0`$ and the PSNR on the four fold-A test
 images — never seen in training — at $`t = 1.1`$, with the same shape: the design learned from
 30 small patches carries over to whole unseen images.
+
+In motion: [three steps to the top of such a landscape](20_motion_figures.md#climbing-to-the-best-filter-of-one-image-pair).
 
 ## 12.10 The filter bank as a transform: distortion, alias and reconstruction
 

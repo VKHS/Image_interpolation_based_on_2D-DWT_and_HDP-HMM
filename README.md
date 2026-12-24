@@ -11,9 +11,10 @@
 [![Article](https://img.shields.io/badge/doi-10.1007%2Fs10044--022--01057--4-b31b1b)](https://doi.org/10.1007/s10044-022-01057-4)
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/blob/main/notebooks/01_interpolate_an_image.ipynb)
 
-<img src="docs/media/filter_learning.gif" width="860" alt="The filter bank is learned pair by pair; on an unseen image it overtakes bicubic interpolation">
+<img src="docs/media/filter_learning.gif" width="860" alt="The filter bank is learned pair by pair; on an unseen image it ends 1.9 dB above bicubic interpolation">
 
 [Quick start](#quick-start) ·
+[In motion](#the-design-in-motion) ·
 [Findings](#what-the-experiments-say) ·
 [Gibbs against EM](#gibbs-sampling-against-em) ·
 [Benchmark](#bring-your-own-learner) ·
@@ -61,6 +62,37 @@ MATLAB, without any toolbox: `cd matlab; setup_paths; demo_quickstart`. More in 
 
 ![Three images that the filter has not seen: input, bicubic, learned filter bank, original](docs/media/before_after.png)
 
+## The design in motion
+
+<div align="center">
+<a href="docs/20_motion_figures.md"><img src="docs/motion/whole_method.gif" width="860" alt="The method in five steps: learn a filter, split the small image, spread its details, weigh them, join"></a>
+</div>
+
+<table>
+<tr>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#what-a-small-image-loses"><img src="docs/motion/wavelet_split.gif" width="420" alt="An image is split into a small copy and three kinds of details"></a><br><b>What a small image loses.</b> The wavelet transform keeps a small copy and three kinds of details. A small image has only the copy.</td>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#a-filter-with-seven-sliders"><img src="docs/motion/equalizer.gif" width="420" alt="Seven sliders set the strength of seven frequencies of the filter"></a><br><b>A filter with seven sliders.</b> Each changes the image in its own way. Thirty image pairs teach where to put them.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#climbing-to-the-best-filter-of-one-image-pair"><img src="docs/motion/landscape.gif" width="420" alt="Three steps lead to the top of the PSNR landscape of one image pair"></a><br><b>The best filter of one image pair</b> is the top of a hill, three steps away. Every pair has its own hill.</td>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#one-sweep-of-the-sampler"><img src="docs/motion/gibbs_cycle.gif" width="420" alt="The Gibbs sampler takes one frequency after the other out of its group and seats it again"></a><br><b>One sweep of the sampler.</b> Which frequencies share a value? Its counts approach the exact probabilities.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#hidden-states-that-share-one-menu"><img src="docs/motion/franchise.gif" width="420" alt="A guest walks through restaurants that order from one common menu"></a><br><b>The HDP-HMM as a walk through restaurants.</b> The dish is the next state. Nobody fixes how many states there are.</td>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#coarse-details-announce-fine-ones"><img src="docs/motion/coarse_to_fine.gif" width="420" alt="From three scales of a small image hidden states predict the size of the lost details"></a><br><b>Coarse details announce fine ones.</b> Hidden states predict where the lost details are and how large.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#blink-test"><img src="docs/motion/blink_test.gif" width="420" alt="Bicubic interpolation and the learned filter in turn"></a><br><b>Blink test.</b> Bicubic interpolation and the learned filter in turn, with their errors.</td>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#how-fine-can-a-line-be"><img src="docs/motion/gratings.gif" width="420" alt="Stripes get finer; bicubic interpolation turns grey earlier than the learned filter"></a><br><b>How fine can a line be?</b> The learned filter holds the contrast where bicubic interpolation turns grey.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#gibbs-sampling-walks-along-the-axes"><img src="docs/motion/gibbs_ridge.gif" width="420" alt="Two Gibbs samplers, one with free steps and one on a narrow ridge"></a><br><b>Gibbs sampling walks along the axes.</b> On a narrow ridge a hundred sweeps are worth three draws.</td>
+<td width="50%" valign="top"><a href="docs/20_motion_figures.md#two-explanations-of-equal-weight"><img src="docs/motion/two_valleys.gif" width="420" alt="A sampler stays in one of two valleys; split and merge moves jump over the ridge"></a><br><b>Two explanations of equal weight.</b> One sampler is stuck for hundreds of sweeps, the other jumps.</td>
+</tr>
+</table>
+
+All twenty-three, with what to look at in each: [chapter 20](docs/20_motion_figures.md). Every frame is computed with the code of the experiments.
+
 ## What the experiments say
 
 | Question | Answer | Chapter |
@@ -96,6 +128,20 @@ spare ones, and leaves.
 persistence and distance, seven data lengths from 100 to 10,000, and 2,700 data sets for the error bars. The cheapest improvement in it is
 the pseudo-count: textbook EM gives unseen transitions probability zero, and adding one to every count closes the gap to the sampler
 wherever the number of states is found.
+
+**The same 400 random starts for five algorithms.** On the data set with eight hidden states (bottom) EM has arrived after ten passes, at the right solution in 55 %
+of the cases. The samplers go on and reach 95 and 99 %.
+
+![Share of 400 random starts that reach the solution, for hard EM, EM, stochastic EM and two Gibbs samplers](docs/figures/stochastic/s08_ladder.png)
+
+**Who predicts best on twelve processes?** Every number is a loss against the true process, and the orange frame marks the smallest of its row. The samplers win
+where BIC finds too few states and where the noise is not Gaussian.
+
+![Excess loss of fourteen learners on twelve processes](docs/figures/stochastic/s10_losses.png)
+
+**The study behind it** climbs in seven stages from systems whose answer is known exactly to photographs:
+
+![The study in seven stages](docs/diagrams/stochastic_study.png)
 
 ## Bring your own learner
 
@@ -276,6 +322,7 @@ image set.
 | [17 Gibbs sampling against EM](docs/17_gibbs_against_em.md) | rates near a maximum, 400 random starts, twelve synthetic processes, data length, persistence against distance, credible against Wald intervals, the benchmark |
 | [18 Wavelet trees and images](docs/18_wavelet_trees_and_images.md) | hidden Markov trees and chains learned by Gibbs sampling and EM on synthetic trees, 42 test images and a hundred small galleries |
 | [19 Reproducibility](docs/19_reproducibility.md) | one command that checks the stored results, why runs repeat to the last bit, what was checked, every command from scratch |
+| [20 The design in motion](docs/20_motion_figures.md) | twenty-three moving figures, from the wavelet transform to the check of the results, each with what to look at |
 
 Block diagrams: [workflow](docs/diagrams/pipeline_overview.png) ·
 [filter bank and trans-band](docs/diagrams/filter_bank.png) ·
@@ -1356,15 +1403,15 @@ the figures and tables that use it.
 notebooks/           three notebooks for the browser
 python/dwt_hdphmm/   Python package: filters, DWT, HDP-HMM, filter learning, trans-band and inter-scale model, inference engines;
                      stochastic/ holds the samplers, EM, the synthetic processes and the benchmark (C kernel)
-python/tests/        155 tests
-python/scripts/      experiments, figures, diagrams, tables, notebooks, reproduce.py
+python/tests/        156 tests
+python/scripts/      experiments, figures, moving figures, diagrams, tables, notebooks, reproduce.py
 matlab/              MATLAB implementation, demos and parity tests
 models/              trained models (.npz, .mat)
 data/test_images/    16 test images and 10 further ones (CC0, public domain or generated)
 data/synthetic/      32 generated images of the synthetic galleries
 results/             measured results (CSV and NPZ), manifest and environment
 paper_results/       Tables 1–6 of the article (CSV)
-docs/                nineteen chapters, figures, block diagrams
+docs/                twenty chapters, figures, block diagrams, moving figures
 ```
 
 </details>

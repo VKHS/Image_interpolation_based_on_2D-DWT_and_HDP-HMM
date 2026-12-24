@@ -167,6 +167,11 @@ Engines are compared with their exact target by the total-variation distance bet
 laws, the largest co-assignment error, the amplitude error and the ratio of posterior standard
 deviations (`compare`).
 
+![Exact probabilities of ten groupings; Gibbs sampling approaches them, EM and variational Bayes choose one](motion/engines.gif)
+
+*Moving figure: the first pair of fold A alone, a problem that leaves many partitions open. Black: exact probabilities of the eight likeliest partitions and of the
+two that EM and variational Bayes choose. The colours: `gibbs-repo` after 1 to 6,000 sweeps, `em`, `vb`. The distance is the total variation over all 877.*
+
 ## 14.4 Markov chain Monte Carlo
 
 All samplers draw from the portable generator of the repository (MINSTD, Box–Muller,

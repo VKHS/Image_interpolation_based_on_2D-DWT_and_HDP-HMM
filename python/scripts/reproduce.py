@@ -734,7 +734,7 @@ def compare_with_commit() -> int:
 
 
 FIGURES = ["make_diagrams.py", "make_figures.py", "figures_gibbs.py", "figures_dp.py", "figures_wavelets.py", "figures_effects.py",
-           "figures_inference.py", "figures_stochastic.py", "make_media.py", "make_tables.py"]
+           "figures_inference.py", "figures_stochastic.py", "make_media.py", "make_animations.py", "make_tables.py"]
 
 
 def call(command: str) -> None:

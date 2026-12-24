@@ -19,6 +19,11 @@ Numbers: `results/stochastic/*.csv`; code: [`dwt_hdphmm.stochastic`](../python/d
 
 ![One pass, four ways down](diagrams/one_pass_four_ways.png)
 
+![Messages climb a small tree; then Gibbs sampling draws, EM averages and hard EM decides](motion/up_and_down.gif)
+
+*Moving figure: a tree of seven nodes with two states. The shares on the way up count what lies below a node; on the way down EM keeps the marginals given the whole tree. Hard EM
+takes the most probable configuration as a whole, so a single node (here the one in the middle on the right) can be in a state that is not its own most probable one.*
+
 After the upward pass of [Sect. 16.2](16_gibbs_as_a_stochastic_process.md#162-one-model-one-recursion-six-samplers)
 the four algorithms part:
 
@@ -91,6 +96,10 @@ eight-state process of Sect. 17.4 (2,000 observations). The segmentation error �
 outside the majority group of their state — is recorded after every pass over the data. A start is solved when
 it is below 5 % (four states) or 3.8 % (eight states, twice the error of the best possible segmentation).
 
+![400 random starts for EM and for the Gibbs sampler; EM solves 55 %, the sampler all of them](motion/random_starts.gif)
+
+*Moving figure: eight states; every dot is one start, at the same place for both algorithms, and lights up when the segmentation error first falls below 3.8 %.*
+
 ![From random starts](figures/stochastic/s08_ladder.png)
 
 *Figure 17.2 — the same 400 starts for five algorithms.* (a, e) Share of starts that have reached the
@@ -143,6 +152,10 @@ forty of the paths.
 ## 17.4 Twelve processes
 
 ![Twelve processes](diagrams/process_family.png)
+
+![Twelve synthetic processes draw noisy numbers; then the hidden states behind them appear](motion/twelve_processes.gif)
+
+*Moving figure: the numbers that a learner sees, then the hidden states.*
 
 Each process draws sequences together with their hidden states and evaluates its own likelihood and state
 posterior exactly — with the forward recursion for the hidden Markov models, with time-varying matrices

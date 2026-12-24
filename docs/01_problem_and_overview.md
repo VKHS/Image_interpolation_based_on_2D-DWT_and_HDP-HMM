@@ -21,8 +21,14 @@ LL_0 = 2X, \qquad
 ```
 
 and interpolation becomes the estimation of the three level-0 detail sub-bands
-$`LH_0, HL_0, HH_0`$ that the HR image has and the LR image has lost. Two parts of this
-formula decide the result:
+$`LH_0, HL_0, HH_0`$ that the HR image has and the LR image has lost.
+
+![An image is split into a small copy and three kinds of details; the small image holds only the copy](motion/wavelet_split.gif)
+
+*Moving figure: the transform filters the rows, then the columns. The small copy (LL) is all that an LR image has; without the
+details the way back gives a blurred image.*
+
+Two parts of the formula decide the result:
 
 | Part | What it does | Where it is learned |
 |---|---|---|
@@ -47,6 +53,12 @@ curvature-preserving curve fitting across it; Figs. 7–8); an inverse 2D-DWT wi
 the LL sub-band gives the HR image (Fig. 9).
 
 ![Complete workflow](diagrams/pipeline_overview.png)
+
+The same in motion, on a photograph that the filter has never seen:
+
+![The method in five steps: learn a filter, split the small image, spread its details, weigh them, join](motion/whole_method.gif)
+
+[Chapter 20](20_motion_figures.md) has a moving figure for every part of the design.
 
 ## 1.3 Target regime
 
@@ -100,3 +112,4 @@ the LL sub-band gives the HR image (Fig. 9).
 | [17 Gibbs sampling against EM](17_gibbs_against_em.md) | one recursion, four algorithms: rate of EM and autocorrelation of Gibbs, basins of attraction, twelve synthetic processes, data length, persistence against distance, credible against Wald intervals |
 | [18 Wavelet trees and images](18_wavelet_trees_and_images.md) | hidden Markov trees and chains of wavelet coefficients on synthetic trees and 42 test images, the complete method, a hundred small galleries |
 | [19 Reproducibility](19_reproducibility.md) | one command that checks the stored results, why runs repeat to the last bit, what was checked, every experiment from scratch |
+| [20 The design in motion](20_motion_figures.md) | twenty-three moving figures, from the wavelet transform to the check of the results, each with what to look at |

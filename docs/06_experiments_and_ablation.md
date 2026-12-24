@@ -138,6 +138,10 @@ published results of the article, which were obtained on a different set of test
 
 ![Zoom: coffee](figures/fig10_zoom_coffee.png)
 
+![Bicubic interpolation and the learned filter in turn, with the error beside them](motion/blink_test.gif)
+
+*Moving figure, a blink test: crops of `document` ([chapter 13](13_effect_gallery.md)) and `camera`, bicubic interpolation and the learned filter in turn.*
+
 ## 6.4 Ablation study
 
 Each variant changes one element and is evaluated with the same protocol (ΔPSNR relative to the

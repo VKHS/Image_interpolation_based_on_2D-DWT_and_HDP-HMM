@@ -16,7 +16,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 READERS = {"csv", "npz"}                                               # helpers that take the name without its ending
 FIGURES = {"make_figures.py": "", "figures_gibbs.py": "gibbs/", "figures_dp.py": "dp/", "figures_wavelets.py": "wavelets/",
-           "figures_effects.py": "effects/", "figures_inference.py": "inference/", "figures_stochastic.py": "stochastic/"}
+           "figures_effects.py": "effects/", "figures_inference.py": "inference/", "figures_stochastic.py": "stochastic/",
+           "make_animations.py": "motion/"}
 
 
 def _name(call: ast.Call) -> str:
@@ -72,6 +73,8 @@ def _pictures(f: ast.FunctionDef) -> list:
     for c in ast.walk(f):
         if isinstance(c, ast.Call) and _name(c) == "save" and len(c.args) == 2:
             out += [_entry(c.args[1])] if _entry(c.args[1]) else []
+        elif isinstance(c, ast.Call) and _name(c) == "Reel":           # a moving figure: Reel(name, title)
+            out.append(_entry(c.args[0]))
     return out
 
 

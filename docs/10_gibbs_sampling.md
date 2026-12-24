@@ -64,6 +64,10 @@ x^{(s+1)} = \rho^2\,x^{(s)} + \varepsilon^{(s)},\qquad \varepsilon^{(s)} \sim \m
 so its autocorrelation is $`\rho^{2k}`$, its integrated autocorrelation time
 $`\tau = (1+\rho^2)/(1-\rho^2)`$ and its ESS per 1,000 sweeps $`1000\,(1-\rho^2)/(1+\rho^2)`$.
 
+![Two Gibbs samplers: free steps on a round target, tiny steps along a narrow ridge](motion/gibbs_ridge.gif)
+
+*Moving figure: $`\rho = 0.5`$ on the left, $`\rho = 0.97`$ on the right. Green: the conditional law from which the next step is drawn. At the end both coordinates are drawn at once.*
+
 ![Bivariate normal](figures/gibbs/g01_bivariate_normal.png)
 
 * **(a, b)** Forty sweeps from $`(-2.5,\ 2.5)`$. With $`\rho = 0.5`$ the axis-parallel moves cover the
@@ -195,6 +199,8 @@ each new pair, 1,000 in the last cycle (the article: 10,000; Sect. 6.8 shows tha
 sweeps change the mean PSNR by 0.0005 dB).
 
 ---
+
+The state update in motion, with the exact conditional probabilities: [one sweep of the sampler](20_motion_figures.md#one-sweep-of-the-sampler).
 
 ## 10.7 Test run 1 — four chains from four initial states
 

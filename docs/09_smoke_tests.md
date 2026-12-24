@@ -1,7 +1,7 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 155 tests, about 3 min
+python -m pytest python/tests -q          # 156 tests, about 3 min
 ```
 ```matlab
 >> cd matlab; setup_paths; run_all_tests  % 14 test groups
@@ -227,6 +227,7 @@ Synthetic image data — `test_synthetic_images.py`:
 | `test_links_lead_somewhere` | every relative link, image and anchor of the Markdown files |
 | `test_every_table_row_has_the_cells_of_its_header` | GitHub splits a table row at every bar, also inside formulas; a row with a cell too many breaks the table |
 | `test_formulas_have_no_angle_brackets` | `<` and `>` in formulas reach GitHub's typesetter escaped and stop it |
+| `test_every_moving_figure_is_drawn_and_shown` | every file in `docs/motion/` is drawn by `make_animations.py`, shown in chapter 20 and in one other chapter, repeats for ever and stays below 1 MB |
 
 ## 9.18 MATLAB
 

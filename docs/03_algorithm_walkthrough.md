@@ -14,6 +14,10 @@ results; the numbers quoted are those of `results/*.csv`.
 | + trans-band computation and inter-scale gains (steps 6–8) | 30.71 |
 | the same with the true level-0 sub-bands (oracle, upper bound of the detail path) | 32.94 |
 
+![The method in five steps: learn a filter, split the small image, spread its details, weigh them, join](motion/whole_method.gif)
+
+*Moving figure: the steps of this chapter on `camera`. More of them in [chapter 20](20_motion_figures.md).*
+
 ## Step 0 — test images and protocol
 
 ![Test images](figures/fig01_test_images.png)

@@ -85,6 +85,10 @@ P(z_{n+1} = k \mid z_{1:n}) = \frac{n_k}{n + \alpha},\qquad
 P(z_{n+1} = \text{new} \mid z_{1:n}) = \frac{\alpha}{n + \alpha}.
 ```
 
+![Guests join tables in proportion to the guests already there, or open a new one](motion/restaurant.gif)
+
+*Moving figure: eighteen guests, $`\alpha = 1`$, with the probabilities of every table.*
+
 ![Chinese restaurant process](figures/dp/d04_chinese_restaurant_process.png)
 
 * (a) Rich get richer: 500 customers with $`\alpha = 5`$ occupy 30 tables, a few large and many small.
@@ -231,6 +235,11 @@ y_t \mid z_t \sim F(\theta_{z_t}),\qquad \theta_k \sim H.
 
 All transition rows put their mass on the same states — the HDP's shared atoms — so the number
 of states is unbounded but common to all rows.
+
+![A guest walks from restaurant to restaurant: the dish is the next state, and all restaurants order from one menu](motion/franchise.gif)
+
+*Moving figure: one draw from this prior by the seating rule of Sect. 11.6, $`\alpha = \gamma = 1`$. Restaurant $`j`$ holds the transitions out of state $`j`$. The dish of
+the guest is the next state, and with it the next restaurant.*
 
 ![HDP-HMM prior](figures/dp/d10_hdp_hmm_prior.png)
 

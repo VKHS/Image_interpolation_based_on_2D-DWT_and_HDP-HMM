@@ -2,6 +2,8 @@
 import re
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[2]
 PAGES = sorted([*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("python/*.md"), *ROOT.glob("matlab/*.md")])
 
@@ -56,3 +58,15 @@ def test_formulas_have_no_angle_brackets():
     r"""GitHub escapes < and > in a formula twice; \lt and \gt pass."""
     formulas = [(page.name, f) for page in PAGES for f in re.findall(r"\$`([^`]*)`\$", _prose(page))]
     assert len(formulas) > 500 and not [x for x in formulas if re.search("[<>]", x[1])]
+
+
+def test_every_moving_figure_is_drawn_and_shown():
+    source = (ROOT / "python" / "scripts" / "make_animations.py").read_text(encoding="utf-8")
+    drawn = set(re.findall(r'"(\w+)": \w+', source[source.index("ALL = {"):source.index("def main")]))
+    files = {f.stem: f for f in (ROOT / "docs" / "motion").glob("*.gif")}
+    shown = {page.name: set(re.findall(r"motion/(\w+)\.gif", page.read_text(encoding="utf-8"))) for page in PAGES}
+    assert len(drawn) > 20 and drawn == set(files) == shown.pop("20_motion_figures.md")
+    assert drawn == set().union(*(names for page, names in shown.items() if page != "README.md"))
+    for name, f in files.items():
+        with Image.open(f) as g:
+            assert g.n_frames > 10 and g.info["loop"] == 0 and f.stat().st_size < 1e6, name
