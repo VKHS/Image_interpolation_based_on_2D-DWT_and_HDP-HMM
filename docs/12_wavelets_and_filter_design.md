@@ -59,7 +59,7 @@ transition. The learned filter is different in kind: its amplitude rises to 1.29
 $`3\pi/8`$ before falling — it amplifies the band that the down-sampling attenuated (Sect. 12.11).
 
 **Vanishing moments (b).** The wavelet has $`N`$ vanishing moments,
-$`\sum_n n^p g[n] = 0`$ for $`p < N`$, exactly when $`H(\omega)`$ has a zero of order $`N`$ at
+$`\sum_n n^p g[n] = 0`$ for $`p \lt N`$, exactly when $`H(\omega)`$ has a zero of order $`N`$ at
 $`\pi`$; on a log–log plot of $`|H(\pi - \varepsilon)|`$ the order is the slope. Measured: 1.0
 (Haar), 2.0, 4.0 and 8.0 (Daub-2, -4, -8). Both symmetric 16-tap filters have slope **1.0**: one
 vanishing moment. A symmetric even-length filter has a zero at $`\pi`$ by construction, but

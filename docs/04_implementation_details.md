@@ -34,7 +34,7 @@
 │   │   │                      learners/ contributed to the benchmark
 │   │   ├── data/              the default model, so that an installed package can interpolate
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 152 pytest tests (unit, property, sampler, inference engines, stochastic processes, synthetic data, side examples, smoke)
+│   ├── tests/                 155 pytest tests (unit, property, sampler, inference engines, stochastic processes, synthetic data, side examples, documentation, smoke)
 │   ├── requirements-lock.txt  exact versions behind the stored results
 │   └── scripts/               experiments, figures, block diagrams, animations, notebooks, tables, golden vectors;
 │                              reproduce.py checks the stored results (chapter 19)

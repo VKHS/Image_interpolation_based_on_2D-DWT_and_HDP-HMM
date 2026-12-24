@@ -13,7 +13,7 @@ To work with the repository, from its root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 152 tests, about 3 min
+python -m pytest python/tests -q            # 155 tests, about 3 min
 ```
 
 `python/requirements-lock.txt` has the exact versions behind the stored results ([chapter 19](19_reproducibility.md)). Three notebooks

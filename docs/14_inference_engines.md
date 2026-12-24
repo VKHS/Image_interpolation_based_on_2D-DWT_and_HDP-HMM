@@ -235,7 +235,7 @@ Slice variables $`u_t \sim U(0, \pi_{z_{t-1}z_t})`$ make the set of reachable tr
 Represented states are added by stick breaking — new $`\beta`$ from Beta(1, γ), every row's remaining
 mass split by Beta(αβ_new, αβ_rest), a new row from Dir(αβ) and new emission parameters from the
 prior — until every row's remaining mass is below $`\min_t u_t`$ (at most 200 states). The path is then
-drawn by FFBS restricted to transitions with $`\pi > u_t`$, unused states are dropped and the parameters
+drawn by FFBS restricted to transitions with $`\pi \gt u_t`$, unused states are dropped and the parameters
 follow the order of `gibbs-ffbs` with the exact-HDP conditionals.
 
 ### 14.4.6 `split-merge` — collapsed partition sampler (Jain & Neal 2004)
@@ -327,8 +327,8 @@ with $`c_D`$ the Dirichlet log normaliser and $`\log Z_\text{fb}`$ the normalise
 
 | Engine | Global weights β | Objective | Other |
 |---|---|---|---|
-| `vb` | point estimate of the stick fractions $`u`$ (L-BFGS on the objective) | pseudo-bound: with a point mass on β it no longer bounds log p(Y) (Hughes et al. 2015) | K = 12, every bin starts in its own state; coordinate ascent to $`|\Delta\mathcal L| \le 10^{-9}|\mathcal L|`$, at most 500 iterations |
-| `svi` | the same | the same, evaluated on all pairs every ten steps | minibatches of $`\max(1, J/5)`$ pairs; the chain is shared, so the minibatch likelihood is scaled by $`J/|B|`$ in the local step and in the emission statistics, while the transition counts are not; natural-gradient steps $`\rho_t = (1 + t)^{-0.6}`$ on the NIG natural parameters $`(\kappa, \kappa m, 2b + \kappa m^2, a)`$ and on θ; 400 steps |
+| `vb` | point estimate of the stick fractions $`u`$ (L-BFGS on the objective) | pseudo-bound: with a point mass on β it no longer bounds log p(Y) (Hughes et al. 2015) | K = 12, every bin starts in its own state; coordinate ascent to $`\lvert\Delta\mathcal L\rvert \le 10^{-9}\lvert\mathcal L\rvert`$, at most 500 iterations |
+| `svi` | the same | the same, evaluated on all pairs every ten steps | minibatches of $`\max(1, J/5)`$ pairs; the chain is shared, so the minibatch likelihood is scaled by $`J/\lvert B\rvert`$ in the local step and in the emission statistics, while the transition counts are not; natural-gradient steps $`\rho_t = (1 + t)^{-0.6}`$ on the NIG natural parameters $`(\kappa, \kappa m, 2b + \kappa m^2, a)`$ and on θ; 400 steps |
 | `memo-vb` | $`q(u_k) = \operatorname{Beta}(\rho_k\omega_k, (1-\rho_k)\omega_k)`$, optimised numerically | proper lower bound through $`c_D(\alpha\beta) \ge K\log\alpha + \sum_l\log\beta_l`$ (Hughes et al. 2015); the tests check $`\mathcal L \le \log p(Y)`$ | starts from one state; every lap proposes a birth (a random interval of 1–3 bins cut into two blocks, each given a new state, best cut kept), greedy merges of state pairs and deletes of states with less than one bin of mass, each kept only if $`\mathcal L`$ increases |
 
 Memoized VB caches the sufficient statistics of batches of sequences and visits one batch per step

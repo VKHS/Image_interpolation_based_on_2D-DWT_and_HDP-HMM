@@ -45,14 +45,14 @@ pip install "git+https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and
 ```python
 from dwt_hdphmm import upscale
 
-upscale("photo.jpg", "photo_x2.png")            # grey or colour, any size
+upscale("photo.jpg", "photo_x2.png")         # grey or colour, any size
 ```
 
 ```python
-from dwt_hdphmm.stochastic import GibbsHMM      # needs a C compiler (gcc or clang)
+from dwt_hdphmm.stochastic import GibbsHMM   # needs a C compiler (gcc or clang)
 
-model = GibbsHMM().fit(y)                       # y: (T,), (N, T) or a list of sequences; NaN = missing
-print(model)                                    # how many states, where they are, how long they last
+model = GibbsHMM().fit(y)                    # one or many sequences; NaN = missing
+print(model)                                 # how many states, where, how long they last
 states, score = model.predict(y), model.score(y_new)
 ```
 
@@ -100,8 +100,8 @@ wherever the number of states is found.
 ## Bring your own learner
 
 ```bash
-python -m dwt_hdphmm.stochastic.benchmark                          # the stored learners
-python -m dwt_hdphmm.stochastic.benchmark my_file.py:my_learner    # yours beside them, on the same data
+python -m dwt_hdphmm.stochastic.benchmark                         # the stored learners
+python -m dwt_hdphmm.stochastic.benchmark my_file.py:my_learner   # yours beside them
 ```
 
 <!-- BEGIN:st_leaderboard_top -->
@@ -1337,12 +1337,13 @@ With sixteen pairs only BIC still lags behind, by 0.05 dB.
 ## Reproduce every number
 
 ```bash
-python -m pip install -r python/requirements-lock.txt     # the exact versions behind the stored results
-python python/scripts/reproduce.py                        # recompute a random sample of every table and compare (10 min)
-python python/scripts/reproduce.py figures                # every figure and table from the stored results
-python python/scripts/reproduce.py all                    # every experiment from scratch (about 9 h on two cores)
+python -m pip install -r python/requirements-lock.txt   # the exact package versions
+python python/scripts/reproduce.py           # a random sample of every table, 10 min
+python python/scripts/reproduce.py figures   # every figure from the stored results
+python python/scripts/reproduce.py all       # every experiment, about 9 h on two cores
 ```
 
+The second command recomputes the sample, compares it with the stored values and says which ones differ.
 Each run has its own random stream and can be repeated alone. The samplers give the same bits on every compiler and
 processor, and a [`Dockerfile`](Dockerfile) keeps the environment. [Chapter 19](docs/19_reproducibility.md) has the
 details, [`results/MANIFEST.csv`](results/MANIFEST.csv) lists for every stored file its command, seeds, run time and checksum, and
@@ -1355,7 +1356,7 @@ the figures and tables that use it.
 notebooks/           three notebooks for the browser
 python/dwt_hdphmm/   Python package: filters, DWT, HDP-HMM, filter learning, trans-band and inter-scale model, inference engines;
                      stochastic/ holds the samplers, EM, the synthetic processes and the benchmark (C kernel)
-python/tests/        152 tests
+python/tests/        155 tests
 python/scripts/      experiments, figures, diagrams, tables, notebooks, reproduce.py
 matlab/              MATLAB implementation, demos and parity tests
 models/              trained models (.npz, .mat)

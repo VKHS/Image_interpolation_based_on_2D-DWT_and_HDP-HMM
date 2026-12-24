@@ -299,7 +299,7 @@ The inter-scale HDP-HMM (Sect. 2.10) samples 15,360 chains per orientation of fo
 
 ![Inter-scale traces](figures/gibbs/g08_interscale_sampler_traces.png)
 
-| Sweeps (burn-in, thinning) | PSNR, fold A (dB) | median $`|G|`$ | 99th percentile $`|G|`$ | training time (s) |
+| Sweeps (burn-in, thinning) | PSNR, fold A (dB) | median $`\lvert G\rvert`$ | 99th percentile $`\lvert G\rvert`$ | training time (s) |
 |---|---|---|---|---|
 | 150 (75, 15) | 33.7393 | 0.0087 | 0.0254 | 14.9 |
 | 600 (300, 60) | 33.7390 | 0.0098 | 0.0236 | 65.9 |

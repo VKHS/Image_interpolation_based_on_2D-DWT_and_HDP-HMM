@@ -348,7 +348,7 @@ maps it back to a filter,
 
 1. LM fit of pair $`j`$ from the current posterior filter → $`\mathbf a_j`$, $`\mathbf v_j`$;
 2. $`j = 1`$: Chinese-restaurant seating of $`\mathbf a_1`$ against the two-state seed;
-   $`j > 1`$: the current path is kept;
+   $`j \gt 1`$: the current path is kept;
 3. Gibbs cycle over all $`j`$ sequences seen so far: 100 sweeps, 1,000 after the last pair
    (the article samples 10,000 times per cycle; `Config.paper()` reproduces that budget,
    Sect. 6.8 measures its effect);
@@ -387,7 +387,7 @@ d_i = v_{i-1} - 2v_i + v_{i+1},\qquad
 q_i(s) = v_i + s\,(v_{i+1}-v_i) + \tfrac{\kappa_i}{2}\,s\,(s-1),
 ```
 
-with $`\operatorname{minmod}(a,b) = \operatorname{sign}(a)\min(|a|,|b|)`$ if $`ab > 0`$ and 0
+with $`\operatorname{minmod}(a,b) = \operatorname{sign}(a)\min(|a|,|b|)`$ if $`ab \gt 0`$ and 0
 otherwise. Sample $`p = 2k+1`$ is $`q_k(\tfrac14)`$, sample $`p = 2k`$ is $`q_{k-1}(\tfrac34)`$;
 the signal is padded half-sample symmetrically by two samples. Where a hill is consistently
 concave (its top) or convex (its tails) the curvature is kept; across an inflection — the steep

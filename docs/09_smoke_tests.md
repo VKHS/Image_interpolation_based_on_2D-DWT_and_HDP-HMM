@@ -1,7 +1,7 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 152 tests, about 3 min
+python -m pytest python/tests -q          # 155 tests, about 3 min
 ```
 ```matlab
 >> cd matlab; setup_paths; run_all_tests  % 14 test groups
@@ -220,7 +220,15 @@ Synthetic image data — `test_synthetic_images.py`:
 | `test_a_changed_table_is_noticed` | rows are found by their key in any order; a change of 10⁻⁴ exceeds the tolerance; a row that is not stored raises an error |
 | `test_every_stored_result_has_been_recomputed` | the last complete run of `reproduce.py check --slow` ([Sect. 19.3](19_reproducibility.md#193-what-was-checked)) covers every stored file and found no difference beyond the tolerance |
 
-## 9.17 MATLAB
+## 9.17 The documentation — `test_docs.py`
+
+| Test | Checks |
+|---|---|
+| `test_links_lead_somewhere` | every relative link, image and anchor of the Markdown files |
+| `test_every_table_row_has_the_cells_of_its_header` | GitHub splits a table row at every bar, also inside formulas; a row with a cell too many breaks the table |
+| `test_formulas_have_no_angle_brackets` | `<` and `>` in formulas reach GitHub's typesetter escaped and stop it |
+
+## 9.18 MATLAB
 
 The MATLAB suite (`run_all_tests`, Sect. 8.4) repeats the property and smoke checks and adds the
 golden-vector parity tests listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity):
