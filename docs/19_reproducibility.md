@@ -137,8 +137,8 @@ random samples on newer ones:
 | Intel Xeon 6 (6975P-C) | 5 | 126,944 | 0 |
 | AMD EPYC, Zen 3 (7763) | 8 | 158,062 | 0 |
 | AMD EPYC, Zen 4 (9V74) | 6 and 7 | 286,742 | 0 |
-| AMD EPYC, Zen 5 (9V45) | 4, only `images` and `gibbs` | 21,513 | 0 |
-| ARM | 3 and 4, only chapters 16 to 18 and the benchmark | 69,282 | 56 |
+| AMD EPYC, Zen 5 (9V45) | 5 | 126,944 | 0 |
+| ARM | 3, 4 and 5, only chapters 16 to 18 and the benchmark | 73,094 | 56 |
 
 On ARM everything that the kernel computes, states, parameters and likelihoods, is identical too. The 56 values belong to the
 reference autocorrelation of a process, a product of matrices from OpenBLAS, and move by about 10⁻¹⁶.
