@@ -25,6 +25,7 @@ jobs:
           - {python: "3.11", os: ubuntu-26.04}
           - {python: "3.13", os: ubuntu-26.04}
           - {python: "3.14", os: ubuntu-26.04}
+          - {python: "3.13", os: ubuntu-24.04-arm}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -61,10 +62,12 @@ jobs:
           cache-dependency-path: python/requirements-lock.txt
       - run: python -m pip install -r python/requirements-lock.txt
       - run: python python/scripts/reproduce.py files
-      - run: python python/scripts/reproduce.py check --seed ${{ github.run_number }} ${{ matrix.only }} | tee check.txt
+      - run: python python/scripts/reproduce.py check --seed ${{ github.run_number }} ${{ matrix.only }} 2>&1 | tee check.txt
         shell: bash    # stops when the first command of the pipe fails
+        env:
+          PYTHONFAULTHANDLER: "1"
       - run: |         # the outcome as notes on the page of the run, the whole comparison in its summary
           (echo '```text'; cat check.txt; echo '```') >> "$GITHUB_STEP_SUMMARY"
-          echo "::notice title=Sample ${{ github.run_number }} on ${{ matrix.processor }}::$(tail -n 1 check.txt)"
-          grep -E '\.(csv|npz) ' check.txt | grep -v 'identical$' | sed 's/^/::notice title=Not identical::/' || true
+          echo "::notice title=Sample ${{ github.run_number }} on ${{ matrix.processor }}::$(tail -n 1 check.txt) $(grep -m 1 'model name' /proc/cpuinfo)"
+          grep -E '\.(csv|npz) |rror' check.txt | grep -v 'identical$' | sed 's/^/::notice title=Not identical::/' || true
         if: always()

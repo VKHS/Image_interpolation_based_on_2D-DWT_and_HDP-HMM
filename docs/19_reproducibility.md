@@ -79,6 +79,10 @@ that code along. For the 210 fitted amplitudes of the fold-A gallery:
 
 The difference never reaches a published digit, but it would hide a real one from a check that asks for equality.
 
+On AMD processors of the generations Zen 4 and Zen 5 the OpenBLAS of NumPy 2.5 also takes block sizes of its own. The scripts
+state an L2 cache of 512 kB, which keeps the usual ones. Intel Xeon 6 and AMD EPYC with Zen 3, Zen 4 and Zen 5 then give the
+same bits.
+
 **Pinned elementary functions.** On processors with AVX-512 NumPy takes exp, log and power from another library than on the
 others: of 100,000 values of exp 4.6 % come out one bit away.
 
@@ -118,23 +122,33 @@ work with `--only`.
 <!-- END:st_reproduction -->
 
 **Other versions.** With Python 3.14, NumPy 2.5.5 and pandas 3.1.2, newer than the versions of the stored results, the short
-check recomputes 158,088 values, and all of them are identical. The same check under Python 3.9 with NumPy 2.0.2 and SciPy 1.13.1, two years older than the versions of
-the stored results, recomputes 9,423 values of the tables, and 9,407 of them round to the stored digits. All but one of the
-others belong to variational Bayes in chapter 15, which leans on an optimiser of SciPy (L-BFGS-B): probabilities below 10⁻⁴ move in
-their fourth or fifth digit. The check reports such a table as different and names the value. EM and every sampler take the same
-path as before, and the raw amplitudes in double precision agree to 10⁻¹³.
+check recomputes 158,088 values, and all of them are identical. The same check under Python 3.9 with NumPy 2.0.2 and SciPy
+1.13.1, two years older than the versions of the stored results, recomputes 9,423 values of the tables, and 9,407 of them
+round to the stored digits. All but one of the others belong to variational Bayes in chapter 15, which leans on an optimiser
+of SciPy (L-BFGS-B): probabilities below 10⁻⁴ move in their fourth or fifth digit. The check reports such a table as different
+and names the value. EM and every sampler take the same path as before, and the raw amplitudes in double precision agree to
+10⁻¹³.
 
-**Another processor.** An ARM machine of GitHub recomputed 34,662 values of chapters 16 to 18 and of the benchmark (`ladder`,
-`escape`, `processes`, `benchmark`, `regimes`, `trees`). Everything that the kernel computes, states, parameters and
-likelihoods, is identical to the last bit. The 40 values that are not belong to the reference autocorrelation of a process, a product of
-matrices from OpenBLAS, and move by about 10⁻¹⁶.
+**Other processors.** The stored results come from an Intel Xeon of an older generation. Machines of GitHub have repeated
+random samples on newer ones:
+
+| Processor | Samples | Values | Not identical |
+|---|---|---|---|
+| Intel Xeon 6 (6975P-C) | 5 | 126,944 | 0 |
+| AMD EPYC, Zen 3 (7763) | 8 | 158,062 | 0 |
+| AMD EPYC, Zen 4 (9V74) | 6 and 7 | 286,742 | 0 |
+| AMD EPYC, Zen 5 (9V45) | 4, only `images` and `gibbs` | 21,513 | 0 |
+| ARM | 3 and 4, only chapters 16 to 18 and the benchmark | 69,282 | 56 |
+
+On ARM everything that the kernel computes, states, parameters and likelihoods, is identical too. The 56 values belong to the
+reference autocorrelation of a process, a product of matrices from OpenBLAS, and move by about 10⁻¹⁶.
 
 Three tests guard the arithmetic of the kernel ([chapter 9](09_smoke_tests.md)): every sampler and EM give the same bits when compiled
 with gcc and clang from `-O0` to `-O3`; the same again when the compiler fills every uninitialised variable, and the C
 library all fresh memory, with garbage; and each of them agrees with a plain NumPy version of the same algorithm
 that shares its random numbers.
 
-**What the checks have found.** Five errors came to light while this chapter was written:
+**What the checks have found.** Seven faults came to light while this chapter was written:
 
 * **Memory that was never set.** Under Python 3.9 one of the six samplers, direct assignment, gave other numbers. The row total of
   a state that opens for the first time was used before it was set, so the result depended on what the memory had held. All 640
@@ -150,6 +164,11 @@ that shares its random numbers.
   [Sect. 17.9](17_gibbs_against_em.md#179-how-sure-credible-against-wald-intervals). Whether EM had an interval at all was read off the
   signs of eigenvalues, and in 57 % of the 2,700 data sets one of them is zero up to rounding. The study was repeated with a
   threshold in place of the sign. The conclusion changed, in favour of EM.
+* **A crash on new AMD processors.** The automatic check ended in a segmentation fault on GitHub's machines with Zen 4 and
+  Zen 5: the AVX2 kernels that the scripts ask for cannot work with the block sizes that OpenBLAS chose for these processors, and
+  the first product of two large matrices failed. Now the scripts state the cache size that keeps the usual block sizes.
+* **A one that is not quite one.** A test wanted the autocorrelation at lag zero to be exactly 1. On a Zen 3 processor it is
+  1 + 2 · 10⁻¹⁶.
 
 ## 19.4 What is recorded
 

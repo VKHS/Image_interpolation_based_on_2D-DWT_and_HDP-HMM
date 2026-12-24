@@ -26,9 +26,9 @@
   an x86 and on an ARM processor.
 * Locked package versions, a Dockerfile, and a manifest: for every stored file the command, the seeds, the run time, the
   checksum, and the figures and tables that use it.
-* All scripts select the same matrix kernels of OpenBLAS and the same elementary functions of NumPy, so that every run repeats
-  bit for bit on different processors. The results of chapters 10 and 15 and the bundled models were computed again under these
-  settings: no published digit changed except run times.
+* All scripts select the same matrix kernels and block sizes of OpenBLAS and the same elementary functions of NumPy, so that
+  every run repeats bit for bit on Intel and AMD processors. The results of chapters 10 and 15 and the bundled models were
+  computed again under these settings: no published digit changed except run times.
 * `em` and `em-k12` (chapter 15) keep the first of several restarts that climb the same maximum; before, the last bit decided.
 
 ## 1.1.0 (November and December 2026)

@@ -20,7 +20,7 @@ def test_autocorr_of_ar1_is_geometric():
     phi = 0.8
     rho = autocorr(ar1(phi, 40000, 1), 5)
     np.testing.assert_allclose(rho, phi ** np.arange(6), atol=0.03)
-    assert rho[0] == 1.0
+    assert abs(rho[0] - 1.0) < 1e-12
 
 
 def test_iat_of_ar1_matches_theory():
