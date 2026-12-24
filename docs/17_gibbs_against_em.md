@@ -116,11 +116,12 @@ forty of the paths.
 | Gibbs, HDP | 100.0 % | 1 | 0.5 % | 99.0 % | 11 | 2.8 % |
 <!-- END:st_ladder -->
 
-* **For ten passes all five follow the same curve; then EM has arrived and the sampler goes on.** On eight
+* **For ten passes all five climb nearly alike; then EM comes to rest and the sampler goes on.** On eight
   states 45 % of the EM runs and 43 % of the Gibbs runs with the same number of states have found the
-  solution after ten passes. EM ends at 55 %: the others sit in the maximum nearest to their start. The
-  sampler takes the same average step and leaves such a maximum sooner or later: 66 % after 100 sweeps, 88 %
-  after 500, 98 % after 2,000. It solves 172 of the 180 starts on which EM fails.
+  solution after ten passes. EM solves its last start after 216 passes and ends at 55 %: the others sit in
+  the maximum nearest to their start. The sampler takes the same average step and leaves such a maximum
+  sooner or later: 66 % after 100 sweeps, 88 % after 500, 98 % after 2,000. It solves 172 of the 180 starts
+  on which EM fails.
 * **Spare states shorten the way out.** With eight states for eight groups a merged group can be split
   only after two other states have been merged, through configurations of low probability. The HDP sampler has
   four spare states: it opens one on the merged group and closes the superfluous one later. The median number

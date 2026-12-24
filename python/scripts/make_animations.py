@@ -1196,7 +1196,7 @@ def starts():
         R.add(fig, ms)
     show(1, "Eight hidden states. Every dot is one random start; it lights up when the states are found.", 3000)
     for p in steps[1:]:
-        show(p, "For ten passes both climb alike." if p <= 10 else "Then EM has arrived, right or wrong. The sampler goes on.", 330 if p <= 10 else 170)
+        show(p, "For ten passes both climb alike." if p <= 10 else "Then EM comes to rest, right or wrong. The sampler goes on.", 330 if p <= 10 else 170)
     show(steps[-1], f"Every sampler run has been at the solution, {100 * end['Gibbs, HDP']:.0f} % are there at the last pass. EM: {100 * end['EM']:.0f} %.", 5000)
     R.write()
 

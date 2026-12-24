@@ -205,8 +205,9 @@ the exact likelihood, every learner can be compared with the best that is possib
 
 ![400 random starts for EM and for the Gibbs sampler; EM solves 55 %, the sampler all of them](motion/random_starts.gif)
 
-Eight hidden states, 400 random starts, the same for both. For ten passes over the data they climb alike. Then EM has arrived at the nearest maximum, which is the right
-one in 55 % of the cases. The sampler goes on and finds the solution from every start; at its last sweep 99 % of the runs are there.
+Eight hidden states, 400 random starts, the same for both. For ten passes over the data they climb alike, to 45 % (EM) and 49 % (sampler).
+Then EM comes to rest at the nearest maximum, which is the right one in 55 % of the cases. The sampler goes on and finds the solution from every
+start; at its last sweep 99 % of the runs are there.
 ([Sect. 17.3](17_gibbs_against_em.md#173-far-from-the-solution-the-start-decides))
 
 ### The same bad start

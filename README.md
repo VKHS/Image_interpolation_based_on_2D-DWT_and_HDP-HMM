@@ -129,8 +129,8 @@ persistence and distance, seven data lengths from 100 to 10,000, and 2,700 data 
 the pseudo-count: textbook EM gives unseen transitions probability zero, and adding one to every count closes the gap to the sampler
 wherever the number of states is found.
 
-**The same 400 random starts for five algorithms.** On the data set with eight hidden states (bottom) EM has arrived after ten passes, at the right solution in 55 %
-of the cases. The samplers go on and reach 95 and 99 %.
+**The same 400 random starts for five algorithms.** On the data set with eight hidden states (bottom) EM has found the right solution from 45 % of the starts
+after ten passes and from 55 % at the end. The samplers go on and reach 95 and 99 %.
 
 ![Share of 400 random starts that reach the solution, for hard EM, EM, stochastic EM and two Gibbs samplers](docs/figures/stochastic/s08_ladder.png)
 
@@ -1277,8 +1277,8 @@ on.
 
 ![Random starts](docs/figures/stochastic/s08_ladder.png)
 
-Five algorithms from the same 400 random starts. On eight states all follow the same curve for ten
-passes; then EM has arrived at the nearest maximum (55 % of the starts solved) and the samplers go on
+Five algorithms from the same 400 random starts. On eight states all climb nearly alike for ten
+passes; then EM comes to rest at the nearest maximum (55 % of the starts solved) and the samplers go on
 (95 % with the same number of states, 99 % with four spare ones). Stochastic EM draws the states too
 but sets unseen transitions to zero, which closes the ways out: 41 %, against 73 % when the
 transition rows are drawn as well.
