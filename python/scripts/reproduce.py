@@ -603,7 +603,7 @@ def run_checks(a) -> int:
     if a.only and set(a.only) - set(names):
         sys.exit(f"unknown check {sorted(set(a.only) - set(names))}; there are {' '.join(names)}")
     todo = [(n, f) for n, slow, f in CHECKS if (n in a.only if a.only else a.slow or not slow)]
-    print(f"{len(todo)} checks, sample {a.seed}, {machine()}\n", flush=True)
+    print(f"{len(todo)} check{'s' * (len(todo) > 1)}, sample {a.seed}, {machine()}\n", flush=True)
     print(f"{'stored file':42s} {'rows':>6s} {'values':>8s} {'identical':>9s}  {'largest deviation':18s} verdict")
     out, bad, t_all = [], 0, time.perf_counter()
     for i, (name, fn) in enumerate(todo):

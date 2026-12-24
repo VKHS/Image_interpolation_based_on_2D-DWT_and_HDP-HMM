@@ -24,7 +24,9 @@ python python/scripts/reproduce.py                         # recompute a sample 
 | `reproduce.py list` | says which command makes which file | |
 
 The sample of `check` is random but fixed by `--seed`, and the automatic check on GitHub uses the number of the
-run as the seed. So every push and every pull request verifies a different part of the results. Each of the 80 result files and the
+run as the seed. So every push and every pull request verifies a different part of the results, and the
+[page of the run](https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/actions/workflows/tests.yml) shows
+the comparison file by file. Each of the 80 result files and the
 two bundled models has a check, traces and posteriors included; 27 of the files are made by runs of several minutes and come with
 `--slow` only.
 
