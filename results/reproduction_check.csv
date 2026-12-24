@@ -1,0 +1,84 @@
+check,file,sample,rows,values,identical,deviation,verdict,seconds
+images,main_results.csv,"fold S: model trained again, 7 methods and 12 variants",14,140,140,0,identical,76.9
+images,ablation.csv,"fold S: model trained again, 7 methods and 12 variants",24,168,168,0,identical,76.9
+images,../models/dwt_hdphmm_bicubic_x2.npz,"fold S: model trained again, 7 methods and 12 variants",35,2949,2949,0,identical,76.9
+images-galleries,degradation.csv,"fold C, 10 pairs, seed 13; 100 sweeps; degradation of fold C",24,96,96,0,identical,35.5
+images-galleries,gallery_size.csv,"fold C, 10 pairs, seed 13; 100 sweeps; degradation of fold C",9,45,45,0,identical,35.5
+images-galleries,sweeps.csv,"fold C, 10 pairs, seed 13; 100 sweeps; degradation of fold C",3,15,15,0,identical,35.5
+images-extended,extended_results.csv,"all ten images, model S trained again",70,700,700,0,identical,55.6
+images-extended,extended_mtf.csv,"all ten images, model S trained again",200,400,400,0,identical,55.6
+images-extended,extended_gratings.csv,"all ten images, model S trained again",112,112,112,0,identical,55.6
+images-extended,extended_stages.csv,"all ten images, model S trained again",80,400,400,0,identical,55.6
+gibbs,gibbs_truncation.csv,K = 4; first chain of both HMM samplers; 300 sweeps of filter chain 4,1,9,9,0,identical,12.4
+gibbs,gibbs_hmm_samplers.csv,K = 4; first chain of both HMM samplers; 300 sweeps of filter chain 4,2,8,8,0,identical,12.4
+gibbs,gibbs/filter_chains.npz,K = 4; first chain of both HMM samplers; 300 sweeps of filter chain 4,10,5834,5834,0,identical,12.4
+gibbs,gibbs/hmm_runs.npz,K = 4; first chain of both HMM samplers; 300 sweeps of filter chain 4,12,15200,15200,0,identical,12.4
+gibbs-long,gibbs_filter_diagnostics.csv,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",11,77,77,0,identical,172
+gibbs-long,gibbs_prior_sensitivity.csv,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",8,72,72,0,identical,172
+gibbs-long,gibbs_interscale_budget.csv,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",2,10,10,0,identical,172
+gibbs-long,gibbs_filter_coassignment.csv,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",7,49,49,0,identical,172
+gibbs-long,../models/dwt_hdphmm_bicubic_x2_foldA.npz,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",35,2949,2949,0,identical,172
+gibbs-long,gibbs/interscale_runs.npz,"four chains of the filter learner, eight priors, two budgets of the inter-scale model",12,4500,4500,0,identical,172
+inference-pilot,inference/pilot_problems.npz,"fold D: 30 filter fits, 17 engines, their filters on the test images",2,420,420,0,identical,72.9
+inference-pilot,inference/pilot_runs.csv,"fold D: 30 filter fits, 17 engines, their filters on the test images",17,561,561,0,identical,72.9
+inference-pilot,inference/pilot_images.csv,"fold D: 30 filter fits, 17 engines, their filters on the test images",51,306,306,0,identical,72.9
+inference-pilot,inference/pilot_posteriors.npz,"fold D: 30 filter fits, 17 engines, their filters on the test images",150,91049,91049,0,identical,72.9
+inference-pilot,inference/pilot_predictive.csv,"fold D: 30 filter fits, 17 engines, their filters on the test images",3,18,18,0,identical,72.9
+inference-small,inference/bank_runs.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",17,561,561,0,identical,153
+inference-small,inference/bank_images.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",68,408,408,0,identical,153
+inference-small,inference/synthetic_runs.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",34,1360,1360,0,identical,153
+inference-small,inference/synthetic_truth.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",2,20,20,0,identical,153
+inference-small,inference/synthetic_images.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",544,2176,2176,0,identical,153
+inference-small,inference/synthetic_problems.npz,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",16,330,330,0,identical,153
+inference-small,inference/synthetic_examples.npz,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",72,1344,1344,0,identical,153
+inference-small,inference/vb_init.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",6,48,48,0,identical,153
+inference-small,inference/synthfold_problems.npz,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",2,420,420,0,identical,153
+inference-small,inference/synthfold_patches.csv,"2 pairs; simulated problems S1, J = 10, replicate 0 and S3, J = 10, replicate 3; synthetic fold BL",30,90,90,0,identical,153
+inference-long,inference/mixing.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",48,144,144,0,identical,424
+inference-long,inference/sva_path.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",111,1110,1110,0,identical,424
+inference-long,inference/em_criterion.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",70,140,140,0,identical,424
+inference-long,inference/pairs.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",150,4650,4650,0,identical,424
+inference-long,inference/mixing.npz,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",254,1584112,1584112,0,identical,424
+inference-long,inference/synthfold_runs.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",17,561,561,0,identical,424
+inference-long,inference/synthfold_images.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",34,204,204,0,identical,424
+inference-long,inference/synthfold_predictive.csv,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",2,12,12,0,identical,424
+inference-long,inference/synthfold_posteriors.npz,"mixing, small-variance path and pairs completely; engines on the synthetic fold CH",149,91585,91585,0,identical,424
+chain,stochastic/chain_spectrum.csv,"synthetic S2 S2, J = 30; 3 separations at J = 100; ridge at J = 20; fold A, J = 4 at 2 powers and 7 budgets",1,24,24,0,identical,17
+chain,stochastic/chain_coexistence.csv,"synthetic S2 S2, J = 30; 3 separations at J = 100; ridge at J = 20; fold A, J = 4 at 2 powers and 7 budgets",3,15,15,0,identical,17
+chain,stochastic/chain_ridge.csv,"synthetic S2 S2, J = 30; 3 separations at J = 100; ridge at J = 20; fold A, J = 4 at 2 powers and 7 budgets",1,9,9,0,identical,17
+chain,stochastic/chain_temperature.csv,"synthetic S2 S2, J = 30; 3 separations at J = 100; ridge at J = 20; fold A, J = 4 at 2 powers and 7 budgets",2,14,14,0,identical,17
+chain,stochastic/chain_annealing.csv,"synthetic S2 S2, J = 30; 3 separations at J = 100; ridge at J = 20; fold A, J = 4 at 2 powers and 7 budgets",7,49,49,0,identical,17
+chain-long,stochastic/em_gibbs_rates.csv,"rates at stay = 0.5, separation 2.0; all 24,000 short runs; 4,000 chains for the central limit theorem",1,20,20,0,identical,864
+chain-long,stochastic/chain_tv.csv,"rates at stay = 0.5, separation 2.0; all 24,000 short runs; 4,000 chains for the central limit theorem",96,480,480,0,identical,864
+chain-long,stochastic/chain_clt.csv,"rates at stay = 0.5, separation 2.0; all 24,000 short runs; 4,000 chains for the central limit theorem",2,24,24,0,identical,864
+chain-long,stochastic/chain_clt_0.npz,"rates at stay = 0.5, separation 2.0; all 24,000 short runs; 4,000 chains for the central limit theorem",3,8031,8031,0,identical,864
+chain-long,stochastic/chain_clt_1.npz,"rates at stay = 0.5, separation 2.0; all 24,000 short runs; 4,000 chains for the central limit theorem",3,8031,8031,0,identical,864
+ladder,stochastic/ladder.csv,"3 starts with five algorithms, 4 runs with other noise",15,105,105,0,identical,6.1
+ladder,stochastic/ladder_traces.npz,"3 starts with five algorithms, 4 runs with other noise",5,1211,1211,0,identical,6.1
+ladder,stochastic/ladder_noise.csv,"3 starts with five algorithms, 4 runs with other noise",4,16,16,0,identical,6.1
+escape,stochastic/escape.csv,"4 chains of each of six samplers, 1 of parallel tempering",25,125,125,0,identical,7.3
+escape,stochastic/escape_jumps.csv,"4 chains of each of six samplers, 1 of parallel tempering",32,96,96,0,identical,7.3
+processes,stochastic/processes.csv,"process 'hdp', data set 0: twelve learners; the pseudo-count control on 2 data sets",12,180,180,0,identical,47.7
+processes,stochastic/process_truth.csv,"process 'hdp', data set 0: twelve learners; the pseudo-count control on 2 data sets",1,8,8,0,identical,47.7
+processes,stochastic/process_traces.npz,"process 'hdp', data set 0: twelve learners; the pseudo-count control on 2 data sets",17,32041,32041,0,identical,47.7
+processes,stochastic/processes_smoothing.csv,"process 'hdp', data set 0: twelve learners; the pseudo-count control on 2 data sets",10,20,20,0,identical,47.7
+benchmark,benchmark/gibbshmm.csv,"3 learners on 'semimarkov', data set 11 and 'drift', data set 2",2,2,2,0,identical,10.1
+benchmark,benchmark/emhmm.csv,"3 learners on 'semimarkov', data set 11 and 'drift', data set 2",2,2,2,0,identical,10.1
+benchmark,benchmark/autoregression.csv,"3 learners on 'semimarkov', data set 11 and 'drift', data set 2",2,2,2,0,identical,10.1
+regimes,stochastic/length.csv,"3 lengths, 3 cells of the phase diagram, 4 data sets of the coverage study",27,108,108,0,identical,29.2
+regimes,stochastic/phase.csv,"3 lengths, 3 cells of the phase diagram, 4 data sets of the coverage study",18,72,72,0,identical,29.2
+regimes,stochastic/coverage.csv,"3 lengths, 3 cells of the phase diagram, 4 data sets of the coverage study",72,432,432,0,identical,29.2
+validation,stochastic/validation_exact.csv,"single-site sampler on 'one sequence of 7', 4 x 250,000 sweeps; calibration of the beam sampler on trees; 80 x 10^6 sweeps on seven nodes",1,9,9,0,identical,915
+validation,stochastic/validation_sbc.csv,"single-site sampler on 'one sequence of 7', 4 x 250,000 sweeps; calibration of the beam sampler on trees; 80 x 10^6 sweeps on seven nodes",8,192,192,0,identical,915
+validation,stochastic/validation_long.csv,"single-site sampler on 'one sequence of 7', 4 x 250,000 sweeps; calibration of the beam sampler on trees; 80 x 10^6 sweeps on seven nodes",4,24,24,0,identical,915
+trees,stochastic/tree_runs.csv,"synthetic trees, J = 1, set 7: all learners",28,112,112,0,identical,8.6
+trees,stochastic/tree_truth.csv,"synthetic trees, J = 1, set 7: all learners",3,24,24,0,identical,8.6
+trees-example,stochastic/tree_runs.csv,"synthetic trees, J = 4, set 0, with the maps drawn in chapter 18",28,112,112,0,identical,35.2
+trees-example,stochastic/tree_example.npz,"synthetic trees, J = 4, set 0, with the maps drawn in chapter 18",41,1104760,1104760,0,identical,35.2
+galleries,stochastic/gallery_problems.npz,"fold D, gallery 9: 16 filter fits, five engines on 1 to 4 pairs",2,224,224,0,identical,18.2
+galleries,stochastic/galleries.csv,"fold D, gallery 9: 16 filter fits, five engines on 1 to 4 pairs",60,360,360,0,identical,18.2
+galleries,stochastic/gallery_reference.csv,"fold D, gallery 9: 16 filter fits, five engines on 1 to 4 pairs",1,7,7,0,identical,18.2
+image-trees,stochastic/image_methods.csv,fold A: the complete method with every combination,44,220,220,0,identical,363
+image-trees,stochastic/image_trees.csv,fold A: the complete method with every combination,96,768,768,0,identical,363
+image-trees,stochastic/image_reliability.csv,fold A: the complete method with every combination,960,1920,1920,0,identical,363
+image-trees,stochastic/image_maps.npz,fold A: the complete method with every combination,5,278528,278528,0,identical,363

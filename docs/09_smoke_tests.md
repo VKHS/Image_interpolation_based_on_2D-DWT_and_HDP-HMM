@@ -1,10 +1,10 @@
 # 9. Tests and smoke tests
 
 ```bash
-python -m pytest python/tests -q          # 105 tests, about 80 s
+python -m pytest python/tests -q          # 152 tests, about 3 min
 ```
 ```matlab
->> cd matlab; setup_paths; run_all_tests  % 13 test groups
+>> cd matlab; setup_paths; run_all_tests  % 14 test groups
 ```
 
 The tests check each block against an independent truth — a closed form, a property that must
@@ -111,6 +111,7 @@ checks.
 | `test_end_to_end_interpolation` | train on 4 pairs with `Config.fast()`, interpolate a crop of `coins`: right size, finite, 0…255, not worse than bicubic by more than 0.5 dB; `return_parts` exposes the three bands |
 | `test_save_load_roundtrip` | `.mat` and `.npz` models reproduce the interpolation to 1e-9 |
 | `test_training_is_reproducible` | the same seed gives the identical filter and state trace; another seed gives another sampler trace |
+| `test_upscale_accepts_files_arrays_and_any_size` | `upscale` from file to file, for grey and colour arrays and sizes that are no multiple of 8, equals the model step by step |
 
 ## 9.11 MCMC diagnostics — `test_diagnostics.py`
 
@@ -175,7 +176,51 @@ Synthetic image data — `test_synthetic_images.py`:
 | `test_stored_images_are_reproduced_from_their_seed` | five of the PNGs in `data/synthetic/` equal the images their generators draw from the recorded seeds |
 | `test_synthetic_fold_problem` | a synthetic gallery gives finite observations of the seven bins and positive precision weights |
 
-## 9.14 MATLAB
+## 9.14 Gibbs sampling, EM and stochastic processes — `test_stochastic.py`
+
+35 tests of the package behind chapters 16–18. They need a C compiler and are skipped without one.
+
+| Test | Checks |
+|---|---|
+| `test_elementary_functions_of_the_kernel` | exp, log, log-gamma and cosine of the C kernel against NumPy and SciPy at up to 20,001 points (relative error of exp below 4·10⁻¹⁶) |
+| `test_kernel_is_bit_identical_for_every_compiler_and_optimisation` | the kernel compiled by GCC and Clang without and with optimisation gives the same bytes for all six samplers and EM |
+| `test_no_result_depends_on_uninitialised_memory` | the same bytes when the compiler fills every uninitialised variable, and the C library all fresh memory, with a pattern (Sect. 19.3) |
+| `test_messages_against_enumeration` | likelihood, state marginals and the most probable configuration of a forest of nine nodes equal the sums over all 3⁹ configurations, with and without regression leaves |
+| `test_samplers_hit_the_exact_law` | five samplers, 120,000 sweeps on six nodes: total-variation distance to the exact law over the 203 partitions below 0.035, mean number of states within 0.05 |
+| `test_reference_sweep_follows_the_kernel` | the NumPy version of the sweep visits the same states as the C kernel for 25 sweeps, blocked and sticky |
+| `test_tempering_keeps_the_posterior` | the cold replica of parallel tempering has the exact mean number of states; every pair of neighbours swaps |
+| `test_em_climbs_and_matches_the_reference_step` | EM never lowers its objective; one step of the kernel equals the NumPy step to 10⁻¹⁰ |
+| `test_em_rate_is_the_autocorrelation_of_gibbs` | at a fixed point of EM the score vanishes, the observed information is symmetric and positive definite, and the largest eigenvalue of the EM rate matrix equals that of the lag-one matrix of the Gibbs sampler within 0.04 |
+| `test_wald_covariance_holds_unseen_transitions_fixed` | on data that never show one of the transitions, the covariance of the EM estimate equals the inverse information of the other parameters, and the fit is reported as lying on the edge |
+| `test_partition_chain_is_stationary_and_its_updates_reversible` | the 877 × 877 matrix of one sweep keeps the posterior; palindromic sweeps and split–merge moves satisfy detailed balance; the second eigenvalue of the iterative solver equals the one of the full spectrum |
+| `test_partition_chain_functionals` | the variance constant from the Poisson equation equals the summed autocorrelations; hitting times satisfy their linear system; the mixing time is the first sweep below the threshold; annealing at temperature 1 returns the posterior |
+| `test_process_likelihoods_against_enumeration` | the likelihoods of the semi-Markov, autoregressive and drifting processes equal the sum over all paths of five steps |
+| `test_processes_know_their_own_law` (12 processes) | every process predicts its own data better than a fitted Gaussian and its state posterior is calibrated |
+| `test_model_autocorrelation_and_losses` | the autocorrelation of a model matches a long simulation; the loss of an average of parameter sets never exceeds the average loss of the sets |
+| `test_wavelet_tree_sample_is_an_exact_draw_of_the_model` | a synthetic image returns the drawn coefficients under the wavelet transform; true gains beat the Bayes estimate, which beats no details |
+| `test_tree_layout_and_detail_loss` | parents and children of the quad-tree; the detail loss equals a ratio of two likelihoods; with one state tree and chains agree with the closed form |
+| `test_simulated_states_follow_the_transition_matrix` | transition frequencies of simulated states |
+
+## 9.15 Estimators and benchmark — `test_estimators.py`
+
+| Test | Checks |
+|---|---|
+| `test_estimator_recovers_a_known_process` (3 models) | `GibbsHMM` with the sticky and the finite sampler and `EMHMM` with BIC find the four states of the process `persistent`: means within 0.2, fewer than 2 % wrong states on training and new data, a score within 0.03 nat of the truth; probabilities add up to one |
+| `test_stuck_chains_are_left_out` | on the cyclic process a chain that starts from one state and never leaves it is named in `stuck_` and does not enter the average |
+| `test_shapes_missing_values_and_seeds` | sequences of different length with missing values; the same seed gives the same states; wrong input raises an error that says why |
+| `test_pseudo_count_keeps_unseen_transitions` | maximum likelihood sets an initial probability to zero, one pseudo-count does not, and it predicts new data better |
+| `test_benchmark_scores_against_the_truth` | the generating process itself loses exactly nothing, one Gaussian loses more than 500 mnat, a learner from a file is loaded and scored |
+| `test_stored_leaderboard_is_the_study` | the stored leaderboard contains the fourteen learners of chapter 17 on all twelve processes |
+
+## 9.16 The reproduction check — `test_reproduce.py`
+
+| Test | Checks |
+|---|---|
+| `test_values_are_compared_as_they_were_stored` | a value counts as identical when it rounds to the stored digits, also below 10⁻¹³⁰; a change of 0.1 % is reported as such; a value that is missing on one side only is a difference |
+| `test_a_changed_table_is_noticed` | rows are found by their key in any order; a change of 10⁻⁴ exceeds the tolerance; a row that is not stored raises an error |
+| `test_every_stored_result_has_been_recomputed` | the last complete run of `reproduce.py check --slow` ([Sect. 19.3](19_reproducibility.md#193-what-was-checked)) covers every stored file and found no difference beyond the tolerance |
+
+## 9.17 MATLAB
 
 The MATLAB suite (`run_all_tests`, Sect. 8.4) repeats the property and smoke checks and adds the
 golden-vector parity tests listed in [Sect. 4.8](04_implementation_details.md#48-python--matlab-parity):

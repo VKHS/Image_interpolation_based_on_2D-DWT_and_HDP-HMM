@@ -31,8 +31,11 @@ import time
 from multiprocessing import Pool
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _environment  # noqa: E402,F401  (before NumPy: runs repeat bit for bit)
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
@@ -144,6 +147,20 @@ def predictive_draws(pb: Problem, post, n: int, seed: int) -> np.ndarray:
     return out
 
 
+def predictive_images(pb: Problem, post, names, seed: int, load) -> tuple[list[dict], dict]:
+    """PSNR of 200 filters drawn from the posterior on every test image: one row of quantiles per image, and all values."""
+    draws, rows, values = predictive_draws(pb, post, 200, seed), [], {}
+    for n in names:
+        hr = load(n)
+        lr = degrade(hr)
+        vals = np.array([psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(d)))) for d in draws])
+        values[n] = vals
+        rows.append({"image": n, "mean": vals.mean(), "sd": vals.std(), "q05": np.percentile(vals, 5),
+                     "q50": np.percentile(vals, 50), "q95": np.percentile(vals, 95),
+                     "psnr_posterior_mean_filter": psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(post.amp_mean))))})
+    return rows, values
+
+
 def load_problems() -> dict:
     z = np.load(RES / "pilot_problems.npz")
     out = {}
@@ -185,15 +202,9 @@ def run_pilot():
         for name, a in amps.items():
             for r in image_diagnostics(a, names):
                 img_rows.append({"fold": fold, "engine": name, **r})
-        draws = predictive_draws(pb, posts["exact"], 200, 31 + f_i)
-        for n in names:
-            hr = load_test_image(n)
-            lr = degrade(hr)
-            vals = np.array([psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(d)))) for d in draws])
-            store[f"pred|{fold}|{n}"] = vals
-            pred_rows.append({"fold": fold, "image": n, "mean": vals.mean(), "sd": vals.std(), "q05": np.percentile(vals, 5),
-                              "q50": np.percentile(vals, 50), "q95": np.percentile(vals, 95),
-                              "psnr_posterior_mean_filter": psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(amps["exact"]))))})
+        pred, vals = predictive_images(pb, posts["exact"], names, 31 + f_i, load_test_image)
+        pred_rows += [{"fold": fold, **r} for r in pred]
+        store.update({f"pred|{fold}|{n}": v for n, v in vals.items()})
         store.update({f"{fold}|{k}": v for k, v in posterior_store(posts).items()})
         store[f"{fold}|Y"], store[f"{fold}|W"] = pb.Y, pb.W
         print(f"fold {fold}: {time.perf_counter() - t0:.0f} s")
@@ -223,15 +234,9 @@ def run_synthfolds():
         for name, a in amps.items():
             for r in SI.image_diagnostics(a, names):
                 img_rows.append({"fold": fold, "engine": name, **r})
-        draws = predictive_draws(pb, posts["exact"], 200, 61 + f_i)
-        for n in names:
-            hr = SI.load_image(n)
-            lr = degrade(hr)
-            vals = np.array([psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(d)))) for d in draws])
-            store[f"pred|{fold}|{n}"] = vals
-            pred_rows.append({"fold": fold, "image": n, "mean": vals.mean(), "sd": vals.std(), "q05": np.percentile(vals, 5),
-                              "q50": np.percentile(vals, 50), "q95": np.percentile(vals, 95),
-                              "psnr_posterior_mean_filter": psnr(hr, to_uint8_range(wzp(lr, amplitude_to_filter(amps["exact"]))))})
+        pred, vals = predictive_images(pb, posts["exact"], names, 61 + f_i, SI.load_image)
+        pred_rows += [{"fold": fold, **r} for r in pred]
+        store.update({f"pred|{fold}|{n}": v for n, v in vals.items()})
         store.update({f"{fold}|{k}": v for k, v in posterior_store(posts).items()})
         store[f"{fold}|Y"], store[f"{fold}|W"] = pb.Y, pb.W
         print(f"synthetic fold {fold}: {time.perf_counter() - t0:.0f} s")
@@ -336,8 +341,8 @@ def run_synthetic(workers: int = 2, reps: int = 6, prior_draws: int = 40):
     df.to_csv(RES / "synthetic_runs.csv", index=False, float_format="%.6g")
     pd.DataFrame(truths).sort_values(["scenario", "J", "rep"]).to_csv(RES / "synthetic_truth.csv", index=False,
                                                                       float_format="%.6g")
-    np.savez_compressed(RES / "synthetic_examples.npz", **examples)
-    np.savez_compressed(RES / "synthetic_problems.npz", **problems)
+    np.savez_compressed(RES / "synthetic_examples.npz", **dict(sorted(examples.items())))                 # the pool returns in any order
+    np.savez_compressed(RES / "synthetic_problems.npz", **dict(sorted(problems.items())))
     pd.DataFrame(img_rows).sort_values(["scenario", "J", "rep", "engine", "image"]).to_csv(
         RES / "synthetic_images.csv", index=False, float_format="%.4f")
 

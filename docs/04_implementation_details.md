@@ -26,14 +26,24 @@
 │   │   │                      samplers, EM / hard EM / SVA, VB / SVI / memoized VB, HMM tools,
 │   │   │                      synthetic scenarios, synthetic image galleries, pilot data and
 │   │   │                      per-image diagnostics
-│   │   ├── examples/          side examples of chapters 10-13: gibbs, dp, wavelets, targets, effects
+│   │   ├── stochastic/        chapters 16-18: C kernel (_kernel.c) and front-end of six HDP-HMM samplers,
+│   │   │                      EM, stochastic EM and hard EM on sequences and trees; exact partition
+│   │   │                      chain, twelve synthetic processes, wavelet trees, exact scores;
+│   │   │                      GibbsHMM and EMHMM (estimators.py), the benchmark (benchmark.py)
+│   │   ├── examples/          side examples of chapters 10-13: gibbs, dp, wavelets, targets, effects;
+│   │   │                      learners/ contributed to the benchmark
+│   │   ├── data/              the default model, so that an installed package can interpolate
 │   │   └── cli.py             python -m dwt_hdphmm interpolate | evaluate | train
-│   ├── tests/                 105 pytest tests (unit, property, sampler, inference engines, synthetic data, side examples, smoke)
-│   └── scripts/               experiments, Gibbs test runs, figures (incl. chapters 10-13), block diagrams, tables, golden vectors
+│   ├── tests/                 152 pytest tests (unit, property, sampler, inference engines, stochastic processes, synthetic data, side examples, smoke)
+│   ├── requirements-lock.txt  exact versions behind the stored results
+│   └── scripts/               experiments, figures, block diagrams, animations, notebooks, tables, golden vectors;
+│                              reproduce.py checks the stored results (chapter 19)
+├── notebooks/                 three executed notebooks: interpolation, Gibbs sampling against EM, benchmark
 ├── matlab/
 │   ├── core/                  the same algorithm, function by function (dh_*.m, DhRng, DhHdpHmm),
 │   │                          and dh_mcmc_diagnostics, dh_dp, dh_wavelet_tools for the side examples
-│   ├── inference/             exact posterior by enumeration, Baum-Welch EM, small-variance asymptotics
+│   ├── inference/             exact posterior by enumeration, Baum-Welch EM, small-variance asymptotics;
+│   │                          forest sampler, EM on a forest, partition chain (dh_forest_*, dh_partition_chain)
 │   ├── metrics/               dh_psnr, dh_ssim, dh_fsim, dh_phase_congruency, dh_edge_metrics
 │   ├── baselines/             dh_baseline
 │   ├── demos/                 demo_quickstart, demo_walkthrough, demo_evaluate_all, and the demos of
@@ -44,7 +54,8 @@
 ├── data/synthetic/            32 generated images of the synthetic galleries of chapter 15 + manifest.csv
 ├── results/                   measured results (CSV) of every experiment; results/inference/ holds the
 │                              engine comparison (CSV, NPZ) and the checkpoints of the pilot folds,
-│                              the synthetic image galleries and the simulated problems
+│                              the synthetic image galleries and the simulated problems;
+│                              results/stochastic/ holds the runs of chapters 16-18
 ├── paper_results/             Tables 1–6 of the article transcribed to CSV
 └── docs/                      this documentation, figures/ and diagrams/
 ```
@@ -250,6 +261,7 @@ example image is unseen).
 | `test_filter_learning_golden` | LM fit, per-pair estimates, learned filter, occupied-state and hyper-parameter traces, final path | 1e-7, paths exact |
 | `test_interscale_golden` | chain observations, standardisation, constant gains, final states, gain map, LH₀/HL₀/HH₀ | 1e-8 – 1e-12, states exact |
 | `test_inference_golden` | Bell(7) partitions, weak-limit and HDP partition priors, exact posterior (partition law, log evidence, amplitude moments, co-assignment, α, γ), one EM run, SVA objective of every partition and its minimiser | 1e-8 – 1e-11, partitions and minimiser exact |
+| `test_stochastic_golden` | forest sampler with regression leaves and sticky forest sampler over 20 sweeps, EM on a forest (12 iterations), start values, exact partition chain (transition row, stationarity, second eigenvalue, hitting times, distance to the posterior, CLT variance) | 1e-7 – 1e-13, state paths exact |
 | `test_pipeline_golden` | gallery, end-to-end training on a small gallery, interpolated patch | 1e-6 – 1e-7, gallery exact |
 
 Discrete quantities (state paths, table counts, galleries) are compared exactly: one differing

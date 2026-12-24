@@ -1,0 +1,62 @@
+# The exact versions that produced the stored results (Python 3.13; results/environment.json has the rest of the machine).
+#
+#     python3.13 -m venv .venv && . .venv/bin/activate
+#     python -m pip install -r python/requirements-lock.txt
+#     python python/scripts/reproduce.py
+#
+# For everyday use the wider ranges of python/pyproject.toml are enough: python -m pip install "./python[experiments]"
+asttokens==3.0.2  # stack-data
+attrs==26.1.0  # jsonschema, referencing
+comm==0.2.3  # ipykernel
+contourpy==1.4.0  # matplotlib
+cycler==0.12.1  # matplotlib
+debugpy==1.8.23  # ipykernel
+executing==2.3.0  # stack-data
+fastjsonschema==2.22.3  # nbformat
+fonttools==4.67.0  # matplotlib
+imageio==2.38.1  # scikit-image
+iniconfig==2.3.0  # pytest
+ipykernel==7.4.0  # this package
+ipython==9.19.1  # ipykernel
+ipython-pygments-lexers==1.2.0  # ipython
+jedi==0.20.2  # ipython
+jsonschema==4.26.0  # nbformat
+jsonschema-specifications==2025.9.1  # jsonschema
+jupyter-client==8.10.0  # ipykernel, nbclient
+jupyter-core==5.9.1  # ipykernel, jupyter-client, nbclient, nbformat
+kiwisolver==1.5.1  # matplotlib
+lazy-loader==0.6  # scikit-image
+matplotlib==3.11.2  # this package
+matplotlib-inline==0.2.2  # ipykernel, ipython
+nbclient==0.11.0  # this package
+nbformat==5.11.1  # nbclient, this package
+nest-asyncio2==1.7.4  # ipykernel
+networkx==3.7  # scikit-image
+numpy==2.5.3  # contourpy, imageio, matplotlib, pandas, scikit-image, scipy, tifffile, this package
+packaging==26.3  # ipykernel, lazy-loader, matplotlib, pytest, scikit-image
+pandas==3.0.5  # this package
+parso==0.8.8  # jedi
+pexpect==4.9.0  # ipython
+pillow==13.0.0  # imageio, matplotlib, scikit-image, this package
+platformdirs==4.16.0  # jupyter-core
+pluggy==1.6.0  # pytest
+prompt-toolkit==3.0.53  # ipython
+psutil==7.2.2  # ipython
+ptyprocess==0.7.0  # pexpect
+pure-eval==0.2.4  # stack-data
+pygments==2.21.0  # ipython, ipython-pygments-lexers, pytest
+pyparsing==3.3.3  # matplotlib
+pytest==9.1.1  # this package
+python-dateutil==2.9.0.post0  # jupyter-client, matplotlib, pandas
+pyzmq==27.3.0  # ipykernel, jupyter-client
+referencing==0.37.0  # jsonschema, jsonschema-specifications
+rpds-py==2026.9.1  # jsonschema, referencing
+scikit-image==0.26.0  # this package
+scipy==1.18.1  # scikit-image, this package
+six==1.17.0  # python-dateutil
+stack-data==0.6.3  # ipython
+tifffile==2026.9.20  # scikit-image
+tornado==6.6.2  # ipykernel, jupyter-client
+traitlets==5.16.1  # ipykernel, ipython, jupyter-client, jupyter-core, matplotlib-inline, nbclient, nbformat
+typing-extensions==4.16.0  # jupyter-client
+wcwidth==0.9.6  # prompt-toolkit

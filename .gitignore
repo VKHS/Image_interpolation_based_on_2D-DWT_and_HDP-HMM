@@ -2,6 +2,10 @@
 results/cache/
 # MATLAB evaluation output (written by matlab/demos/demo_evaluate_all.m)
 results/matlab_results.csv
+# run_stochastic.py: smoke-test output, partial results of interrupted stages, compiled kernel
+results/stochastic/quick/
+results/stochastic/.partial/
+python/dwt_hdphmm/stochastic/_build/
 
 # Python
 __pycache__/

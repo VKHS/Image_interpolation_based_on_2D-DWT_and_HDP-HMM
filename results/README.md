@@ -30,5 +30,46 @@ Gibbs-sampler test runs ([docs/10](../docs/10_gibbs_sampling.md)), written by
 | `gibbs_hmm_samplers.csv` | FFBS against single-site updates, synthetic HMM | `scheme, chain, matched_error_last50, purity_error_last50, sweeps_to_purity_5pct, states_last50, ms_per_sweep, rhat_loglik, ess_loglik` |
 | `gibbs_interscale_budget.csv` | inter-scale sampler, 150 and 600 sweeps | `sweeps, burn_in, thin, psnr_foldA, median_abs_gain, p99_abs_gain, seconds` |
 
+Inference engines ([docs/15](../docs/15_inference_comparison.md)): `results/inference/`, written by
+[`run_inference.py`](../python/scripts/run_inference.py) (files listed in [docs/07, Sect. 7.4](../docs/07_python_guide.md)).
+
+Gibbs sampling and EM as stochastic processes ([docs/16](../docs/16_gibbs_as_a_stochastic_process.md),
+[17](../docs/17_gibbs_against_em.md), [18](../docs/18_wavelet_trees_and_images.md)): `results/stochastic/`, written by
+[`run_stochastic.py`](../python/scripts/run_stochastic.py):
+
+| File | Stage | One row per |
+|---|---|---|
+| `validation_exact.csv` | five samplers against the exact law over 877 partitions | sampler × forest |
+| `validation_sbc.csv` | simulation-based calibration: histogram of the ranks and p-value, with posterior draws at several distances in sweeps | sampler × forest × quantity × distance |
+| `validation_long.csv` | the two samplers of the exact HDP, 40 runs of a million sweeps | sampler × quantity |
+| `chain_spectrum.csv` | the filter learner's sampler as a Markov chain: eigenvalues, relaxation, mixing and hitting times | problem (68 galleries) |
+| `chain_coexistence.csv`, `chain_ridge.csv` | two levels δ apart: relaxation time on a δ × J grid and along the line of equal probability | grid point; J |
+| `chain_tv.csv` | distance to the posterior after every sweep, collapsed chain and 4,000 runs of the repository's sampler | problem × start × sweep |
+| `chain_clt.csv`, `chain_clt_*.npz` | error bars of averages: exact and estimated | quantity; run |
+| `chain_temperature.csv`, `chain_annealing.csv` | powers of the likelihood; success of annealing, restarts and the sampler | power; budget |
+| `em_gibbs_rates.csv` | eigenvalues of the EM rate matrix and of the lag-one matrix of Gibbs | problem (24) |
+| `ladder.csv`, `ladder_traces.npz` | hard EM, EM, stochastic EM and Gibbs from the same 400 random starts | problem × start × algorithm |
+| `ladder_noise.csv` | what stops a noisy algorithm: draw or mode of the parameters, transition rows and emissions apart | variant × start |
+| `escape.csv`, `escape_jumps.csv` | sweeps until four merged states are separated | chain; visit to a merge pattern |
+| `processes.csv`, `process_truth.csv`, `process_traces.npz` | twelve learners on twelve processes | process × data set × learner |
+| `processes_smoothing.csv` | the EM learners again with one pseudo-count per transition, or only per initial state | process × data set × learner |
+| `length.csv`, `phase.csv` | data length; persistence × distance | setting × data set × learner |
+| `coverage.csv` | 90 % credible and Wald intervals | setting × data set × parameter × method |
+| `tree_truth.csv`, `tree_runs.csv`, `tree_example.npz` | synthetic wavelet trees | state; J × set × image × learner |
+| `image_methods.csv`, `image_trees.csv`, `image_reliability.csv`, `image_maps.npz` | 42 test images | image × method; image × orientation × learner; class |
+| `galleries.csv`, `gallery_reference.csv`, `gallery_problems.npz` | the filter learner on galleries of 1–16 pairs | fold × gallery × J × engine × image |
+
+Learners of the benchmark ([docs/17, Sect. 17.11](../docs/17_gibbs_against_em.md)): `results/benchmark/`, one file per
+contributed learner, `learner\|process\|rep\|excess_loss\|seconds`, written by
+`python -m dwt_hdphmm.stochastic.benchmark --save` ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+
+Reproducibility ([docs/19](../docs/19_reproducibility.md)), written by [`reproduce.py`](../python/scripts/reproduce.py):
+
+| File | Content |
+|---|---|
+| `MANIFEST.csv` | for every stored file: size, checksum, command, seeds, run time, chapter, and the figures and tables that use it |
+| `environment.json` | versions of Python, packages, compiler and C library, and the processor, of the last complete run |
+| `reproduction_check.csv` | the last complete check: which part was computed again, how many values agree, the largest deviation |
+
 `results/gibbs/*.npz` hold the traces drawn in the figures of chapter 10. `results/cache/` (not versioned) holds the
 trained models and interpolated images of a local run.

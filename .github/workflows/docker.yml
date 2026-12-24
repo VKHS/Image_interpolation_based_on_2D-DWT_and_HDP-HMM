@@ -1,0 +1,21 @@
+name: docker
+
+on:
+  push:
+    branches: [main]
+    paths: [Dockerfile, .dockerignore, python/requirements-lock.txt, .github/workflows/docker.yml]
+  schedule:
+    - cron: "17 4 3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build the image and recompute a sample
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t dwt-hdphmm .
+      - run: docker run --rm dwt-hdphmm python python/scripts/reproduce.py check --seed ${{ github.run_number }}

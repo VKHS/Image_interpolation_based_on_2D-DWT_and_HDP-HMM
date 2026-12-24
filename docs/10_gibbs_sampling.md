@@ -125,8 +125,8 @@ node in one state:
 
 | Update (4 chains, 400 sweeps) | purity error, last 50 sweeps | sweeps until purity error < 5 % | occupied states, last 50 sweeps | ms per sweep |
 |---|---|---|---|---|
-| FFBS (blocked) | 0.50 % – 1.24 % | 60, 88, 223, 352 | 4.1 – 7.2 | 8.3 – 9.1 |
-| single-site | 17.9 % – 49.7 % | never within 400 sweeps | 2.0 – 4.6 | 9.7 – 10.9 |
+| FFBS (blocked) | 0.50 % – 1.24 % | 60, 88, 223, 352 | 4.1 – 7.2 | 7.4 – 9.4 |
+| single-site | 17.9 % – 49.7 % | never within 400 sweeps | 2.0 – 4.6 | 7.9 – 11.7 |
 
 * All four FFBS chains find the true segmentation (purity error ≤ 1.24 %); no single-site chain
   does. A single-site move can change one node only if both neighbours agree, so a run of
@@ -138,7 +138,7 @@ node in one state:
 * FFBS keeps 4.1 to 7.2 occupied states: the non-sticky HDP-HMM splits true states into several
   sampled ones (the matched error, 0.6 % – 21 %, counts these splits; the purity error does not).
   Fox et al. (2011) add a self-transition bias (the *sticky* HDP-HMM) for exactly this.
-* One sweep costs the same with both updates (8–11 ms for 3,000 nodes and 12 states).
+* One sweep costs the same with both updates (7–12 ms for 3,000 nodes and 12 states).
 
 ---
 
@@ -263,13 +263,13 @@ the posterior filter on the four fold-A test images:
 |---|---|---|---|---|---|---|---|---|
 | mean occupied states | 2.00 | 3.00 | 4.00 | 6.00 | 6.01 | 6.03 | 6.03 | 6.09 |
 | PSNR, fold A (dB) | 32.656 | 32.553 | 33.351 | 33.7386 | 33.7385 | 33.7385 | 33.7388 | 33.7395 |
-| ms per sweep | 0.49 | 0.65 | 0.53 | 1.00 | 1.41 | 2.24 | 4.59 | 8.27 |
+| ms per sweep | 0.50 | 0.63 | 0.85 | 1.26 | 1.87 | 1.91 | 3.86 | 7.42 |
 
 * Below six states the sampler uses every state it has, and the filter is a staircase of tied
   bins (c): with $`K = 2`$ bins 1–4 share one amplitude and bins 5–7 another — the two-state model.
   Fewer than six states cost between 0.39 dB ($`K = 4`$) and 1.19 dB ($`K = 3`$).
 * From $`K = 6`$ on, the posterior uses six states whatever $`K`$ allows, and the PSNR is the same
-  to 0.001 dB. $`K = 12`$, the default, leaves twice the room the posterior needs at 2.2 ms per
+  to 0.001 dB. $`K = 12`$, the default, leaves twice the room the posterior needs at 1.9 ms per
   sweep.
 
 ## 10.9 Test run 3 — prior sensitivity
@@ -301,8 +301,8 @@ The inter-scale HDP-HMM (Sect. 2.10) samples 15,360 chains per orientation of fo
 
 | Sweeps (burn-in, thinning) | PSNR, fold A (dB) | median $`|G|`$ | 99th percentile $`|G|`$ | training time (s) |
 |---|---|---|---|---|
-| 150 (75, 15) | 33.7393 | 0.0087 | 0.0254 | 18.9 |
-| 600 (300, 60) | 33.7390 | 0.0098 | 0.0236 | 81.2 |
+| 150 (75, 15) | 33.7393 | 0.0087 | 0.0254 | 14.9 |
+| 600 (300, 60) | 33.7390 | 0.0098 | 0.0236 | 65.9 |
 
 The complete-data log-likelihood is still rising slowly after 150 sweeps — by this criterion the
 default run has not converged — and all twelve states stay occupied. The output does not
@@ -315,10 +315,11 @@ edge falls relative to the sampling grid — is analysed in Sect. 6.5.
 
 ## 10.11 What the runs establish
 
-1. **The filter learner mixes fast.** From four different initial states it reaches the same
-   posterior in one sweep; $`\hat R \le 1.003`$ for every quantity, and the ESS of six of the seven
+1. **The filter learner mixes fast.** From four different initial states it reaches the posterior range
+   of every amplitude in one sweep; $`\hat R \le 1.003`$ for every quantity, and the ESS of six of the seven
    amplitudes that define the filter is 7,100–8,400 of 8,000 (2,800 for $`a_6`$). The reason is the design of step ①: collapsed,
-   block-wise re-seating of whole frequency bins.
+   block-wise re-seating of whole frequency bins. [Section 16.4](16_gibbs_as_a_stochastic_process.md#164-the-filter-learners-sampler-written-down)
+   measures the distance to the exact posterior sweep by sweep.
 2. **The number of states is learned, not set.** The posterior uses six states for seven bins
    (bins 6π/8 and 7π/8 tied with probability 0.964), at every truncation $`K \ge 6`$.
 3. **The posterior filter is insensitive to the prior** (≤ 0.006 in amplitude, < 0.001 dB) and to
@@ -332,7 +333,9 @@ edge falls relative to the sampling grid — is analysed in Sect. 6.5.
 The alternatives to this sampler — the exact posterior over the 877 partitions of the seven bins,
 five further MCMC samplers, EM, hard EM, small-variance asymptotics and three variational methods —
 are implemented in [chapter 14](14_inference_engines.md) and compared with it on synthetic and pilot
-data in [chapter 15](15_inference_comparison.md).
+data in [chapter 15](15_inference_comparison.md). [Chapter 16](16_gibbs_as_a_stochastic_process.md) continues
+where this one ends: Gibbs samplers as Markov chains whose spectrum, mixing times and error bars are computed
+exactly, and [chapter 17](17_gibbs_against_em.md) compares them with EM on twelve synthetic processes.
 
 ## 10.12 Reproduction
 

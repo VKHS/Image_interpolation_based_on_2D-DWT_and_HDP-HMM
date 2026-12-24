@@ -13,6 +13,9 @@ import pickle
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _environment  # noqa: E402,F401  (before NumPy: runs repeat bit for bit)
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -806,7 +809,7 @@ def fig17_sign_vs_magnitude():
         for o, nm in enumerate(ORIENTATIONS):
             T = transband(dec[1][o], nm).ravel()
             Wv = W0[o].ravel()
-            top = np.abs(T) >= np.quantile(np.abs(T), 0.9)
+            top = (np.abs(T) >= np.quantile(np.abs(T), 0.9)) & (np.abs(T) > 1e-6) & (np.abs(Wv) > 1e-6)      # zeros have no sign
             rows.append((n, nm, np.corrcoef(np.abs(T), np.abs(Wv))[0, 1], np.corrcoef(T, Wv)[0, 1],
                          np.mean(np.sign(T[top]) == np.sign(Wv[top]))))
             if n == "camera" and nm == "LH":

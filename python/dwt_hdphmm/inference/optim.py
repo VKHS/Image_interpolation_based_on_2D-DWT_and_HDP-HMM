@@ -92,7 +92,7 @@ def _point_posterior(problem, name, log_pi0, log_A, log_L, mu, extra=None) -> Po
     parts, w, _ = partition_law(log_pi0, log_A, log_L)
     r, _, _ = forward_backward(log_pi0, log_A, log_L)
     m = r @ mu
-    sd = np.sqrt(np.maximum(r @ (mu * mu) - m * m, 0.0))
+    sd = np.sqrt(np.sum(r * (mu - m[:, None]) ** 2, axis=1))           # E[mu^2] - E[mu]^2 would leave the rounding of two large numbers
     C = coassignment_from_pairwise(log_pi0, log_A, log_L)
     ns = np.zeros(problem.T)
     for pp, ww in zip(parts, w):
@@ -199,7 +199,8 @@ class EM(Engine):
             best = None
             for _ in range(self.restarts if K > 1 else 1):
                 f = self._fit_one(problem, K, rng)
-                if best is None or f["objective"] > best["objective"]:
+                # restarts that climb the same maximum end within the stopping tolerance of each other: the first one counts
+                if best is None or f["objective"] > best["objective"] + 1e-6 * abs(best["objective"]):
                     best = f
             best["score"] = self._score(best, problem)
             curve.append(best)

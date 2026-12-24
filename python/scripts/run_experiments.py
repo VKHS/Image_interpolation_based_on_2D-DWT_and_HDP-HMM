@@ -8,6 +8,8 @@ Usage (from the repository root):
     python python/scripts/run_experiments.py sweeps
     python python/scripts/run_experiments.py degradation
     python python/scripts/run_experiments.py extended
+    python python/scripts/run_experiments.py stages
+    python python/scripts/run_experiments.py models          # the bundled models -> models/*.npz, *.mat
     python python/scripts/run_experiments.py all
 
 Protocol: 4-fold split of the 14 natural test images (gallery images never
@@ -26,8 +28,11 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _environment  # noqa: E402,F401  (before NumPy: runs repeat bit for bit)
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
@@ -345,17 +350,29 @@ def run_extended_stages() -> pd.DataFrame:
     return df
 
 
+# ---------------------------------------------------------------------------- models
+BUNDLED = {"S": "dwt_hdphmm_bicubic_x2", "A": "dwt_hdphmm_bicubic_x2_foldA"}
+
+
+def run_models() -> None:
+    """The bundled models: trained on all fourteen photographs (fold S, the one that ``upscale`` uses) and without ``camera`` (fold A)."""
+    for fold, name in BUNDLED.items():
+        for suffix in (".npz", ".mat"):
+            main_model(fold).save((ROOT / "models" / name).with_suffix(suffix))
+    main_model("S").save(ROOT / "python" / "dwt_hdphmm" / "data" / "dwt_hdphmm_bicubic_x2.npz")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["main", "ablation", "gallery", "sweeps", "degradation", "extended",
-                                     "stages", "all"])
+                                     "stages", "models", "all"])
     a = ap.parse_args()
     RES.mkdir(exist_ok=True)
-    todo = (["main", "ablation", "gallery", "sweeps", "degradation", "extended", "stages"] if a.what == "all"
+    todo = (["main", "ablation", "gallery", "sweeps", "degradation", "extended", "stages", "models"] if a.what == "all"
             else [a.what])
     for w in todo:
         t0 = time.perf_counter()
         {"main": run_main, "ablation": run_ablation, "gallery": run_gallery,
          "sweeps": run_sweeps, "degradation": run_degradation, "extended": run_extended,
-         "stages": run_extended_stages}[w]()
+         "stages": run_extended_stages, "models": run_models}[w]()
         print(f"== {w} done in {time.perf_counter() - t0:.0f} s")

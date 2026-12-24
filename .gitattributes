@@ -1,0 +1,12 @@
+# Stored results keep their bytes on every system, so that the checksums of results/MANIFEST.csv hold.
+results/** -text
+data/** -text
+models/** -text
+paper_results/** -text
+*.png binary
+*.gif binary
+*.npz binary
+*.mat binary
+# language bar and diffs of the repository page
+*.ipynb linguist-documentation
+docs/** linguist-documentation

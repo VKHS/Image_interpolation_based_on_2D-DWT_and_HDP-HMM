@@ -70,20 +70,20 @@ the weak limit, 0.09 for the exact HDP).
 <!-- BEGIN:inf_pilot -->
 | Engine | compared with | TV fold A | TV fold B | TV fold C | TV fold D | TV fold S | max \|Δa\| / s.d. | mean \|ΔPSNR\| (dB) | max \|ΔPSNR\| (dB) | median time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `gibbs-repo` | exact · weak limit | 0.009 | 0.010 | 0.032 | 0.002 | 0.003 | 0.07 | 0.0001 | 0.0004 | 5.80 |
-| `gibbs-ffbs` | exact · weak limit | 0.027 | 0.032 | 0.208 | 0.014 | 0.014 | 0.43 | 0.0003 | 0.0011 | 6.16 |
-| `pgibbs` | exact · weak limit | 0.005 | 0.075 | 0.215 | 0.009 | 0.014 | 0.45 | 0.0005 | 0.0018 | 6.95 |
-| `gibbs-da` | exact · HDP | 0.001 | 0.003 | 0.022 | 0.001 | 0.003 | 0.19 | 0.0004 | 0.0017 | 2.32 |
-| `beam` | exact · HDP | 0.438 | 0.076 | 0.799 | 0.994 | 0.039 | 16.44 | 0.1620 | 0.5552 | 9.93 |
-| `split-merge` | exact · HDP | 0.000 | 0.007 | 0.001 | 0.001 | 0.002 | 0.24 | 0.0004 | 0.0015 | 5.13 |
-| `em` (BIC) | exact · weak limit | 0.037 | 0.032 | 0.792 | 0.986 | 0.014 | 3.67 | 0.0025 | 0.0154 | 0.17 |
-| `em-k12` | exact · weak limit | 0.963 | 0.968 | 0.208 | 0.014 | 0.986 | 4.29 | 0.0035 | 0.0152 | 0.20 |
-| `hard-em` (ICL) | exact · weak limit | 0.037 | 0.032 | 0.792 | 0.986 | 0.014 | 3.67 | 0.0025 | 0.0154 | 0.04 |
+| `gibbs-repo` | exact · weak limit | 0.009 | 0.010 | 0.032 | 0.002 | 0.003 | 0.07 | 0.0001 | 0.0004 | 6.02 |
+| `gibbs-ffbs` | exact · weak limit | 0.027 | 0.032 | 0.208 | 0.014 | 0.014 | 0.43 | 0.0003 | 0.0011 | 6.52 |
+| `pgibbs` | exact · weak limit | 0.005 | 0.075 | 0.215 | 0.009 | 0.014 | 0.45 | 0.0005 | 0.0018 | 7.79 |
+| `gibbs-da` | exact · HDP | 0.001 | 0.003 | 0.022 | 0.001 | 0.003 | 0.19 | 0.0004 | 0.0017 | 2.75 |
+| `beam` | exact · HDP | 0.438 | 0.076 | 0.799 | 0.994 | 0.039 | 16.44 | 0.1620 | 0.5552 | 10.01 |
+| `split-merge` | exact · HDP | 0.000 | 0.007 | 0.001 | 0.001 | 0.002 | 0.24 | 0.0004 | 0.0015 | 5.57 |
+| `em` (BIC) | exact · weak limit | 0.037 | 0.032 | 0.792 | 0.986 | 0.014 | 3.67 | 0.0025 | 0.0154 | 0.19 |
+| `em-k12` | exact · weak limit | 0.963 | 0.968 | 0.208 | 0.014 | 0.986 | 4.29 | 0.0035 | 0.0152 | 0.21 |
+| `hard-em` (ICL) | exact · weak limit | 0.037 | 0.032 | 0.792 | 0.986 | 0.014 | 3.67 | 0.0025 | 0.0154 | 0.05 |
 | `sva` | exact · weak limit | 0.963 | 0.968 | 0.208 | 0.014 | 0.986 | 4.29 | 0.0035 | 0.0150 | 0.00 |
-| `sva-exact` | exact · weak limit | 0.037 | 0.968 | 0.208 | 0.014 | 0.986 | 4.29 | 0.0024 | 0.0150 | 0.02 |
-| `vb` | exact · HDP, α=γ=1 | 0.970 | 0.974 | 0.245 | 0.017 | 0.989 | 4.29 | 0.0035 | 0.0152 | 1.89 |
-| `svi` | exact · HDP, α=γ=1 | 0.970 | 0.026 | 0.245 | 0.017 | 0.011 | 3.18 | 0.0037 | 0.0208 | 1.32 |
-| `memo-vb` | exact · HDP, α=γ=1 | 0.030 | 0.026 | 0.755 | 0.983 | 0.011 | 3.67 | 0.0025 | 0.0154 | 8.64 |
+| `sva-exact` | exact · weak limit | 0.037 | 0.968 | 0.208 | 0.014 | 0.986 | 4.29 | 0.0024 | 0.0150 | 0.03 |
+| `vb` | exact · HDP, α=γ=1 | 0.970 | 0.974 | 0.245 | 0.017 | 0.989 | 4.29 | 0.0035 | 0.0152 | 2.15 |
+| `svi` | exact · HDP, α=γ=1 | 0.970 | 0.026 | 0.245 | 0.017 | 0.011 | 3.18 | 0.0037 | 0.0208 | 1.49 |
+| `memo-vb` | exact · HDP, α=γ=1 | 0.030 | 0.026 | 0.755 | 0.983 | 0.011 | 3.67 | 0.0025 | 0.0154 | 9.77 |
 <!-- END:inf_pilot -->
 
 *TV = total-variation distance to the engine's own exact target; max |Δa| / s.d. = the largest
@@ -168,11 +168,11 @@ differences.*
 *Figure 15.4 — TV distance to the exact target against the wall time of one run (pilot data and
 synthetic S1–S3).*
 
-The exact posterior itself costs a median 0.39 s on the pilot data (0.31 s for the exact HDP, 0.08 s
+The exact posterior itself costs a median 0.57 s on the pilot data (0.48 s for the exact HDP, 0.09 s
 with fixed α, γ). The data-independent prior grid of each model is built once per process, which
-makes the first call 1.6 s for the weak limit and 1.1 s for the HDP. The samplers
-need 2–10 s for 3000 sweeps (`gibbs-da` 0.8 ms per sweep, the beam sampler 3.4 ms), VB 1.9 s,
-memoized VB 8.6 s, EM + BIC 0.17 s, hard EM 0.04 s and SVA 1 ms. For a chain of seven bins **the
+makes the first call of either 2.5 s. The samplers
+need 3–10 s for 3000 sweeps (`gibbs-da` 0.9 ms per sweep, the beam sampler 3.3 ms), VB 2.2 s,
+memoized VB 9.8 s, EM + BIC 0.19 s, hard EM 0.05 s and SVA 1 ms. For a chain of seven bins **the
 reference is cheaper than every engine that approximates it** except EM, hard EM and the two SVA
 solvers, whose answers lie between TV 0.01 and 0.99 depending on the fold.
 
@@ -190,23 +190,23 @@ and both SVA solvers none.
 <!-- BEGIN:inf_synthetic -->
 | Engine | S1: TV | S1: ARI | S2: TV | S2: ARI | S3: TV | S3: ARI | S4: P(true) | S4: cover 50 % | S4: cover 90 % | median time (s) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| exact · weak limit | — | 0.862 | — | 1.000 | — | 0.290 | 0.954 | 0.496 | 0.861 | 0.29 |
-| exact · HDP | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.496 | 0.861 | 0.27 |
-| exact · HDP, α = γ = 1 | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.500 | 0.864 | 0.06 |
-| `gibbs-repo` | 0.001 | 0.862 | 0.010 | 1.000 | 0.022 | 0.290 | 0.956 | 0.496 | 0.864 | 3.29 |
-| `gibbs-ffbs` | 0.207 | 0.811 | 0.017 | 1.000 | 0.033 | 0.290 | 0.958 | 0.500 | 0.861 | 3.85 |
-| `pgibbs` | 0.119 | 0.819 | 0.020 | 1.000 | 0.037 | 0.290 | 0.951 | 0.493 | 0.861 | 4.39 |
-| `gibbs-da` | 0.001 | 0.885 | 0.007 | 1.000 | 0.017 | 0.294 | 0.952 | 0.500 | 0.871 | 0.92 |
-| `beam` | 1.000 | 0.497 | 0.028 | 1.000 | 0.047 | 0.290 | 0.955 | 0.493 | 0.861 | 1.35 |
-| `split-merge` | 0.001 | 0.862 | 0.005 | 1.000 | 0.017 | 0.290 | 0.952 | 0.500 | 0.861 | 3.53 |
-| `em` (BIC) | 0.997 | 0.463 | 0.029 | 1.000 | 0.099 | 0.294 | 0.925 | 0.000 | 0.000 | 0.95 |
-| `em-k12` | 0.001 | 1.000 | 1.000 | 0.174 | 1.000 | 0.329 | 0.055 | 0.007 | 0.014 | 0.56 |
-| `hard-em` (ICL) | 0.999 | 0.474 | 0.029 | 1.000 | 0.173 | 0.287 | 0.875 | 0.000 | 0.000 | 0.04 |
+| exact · weak limit | — | 0.862 | — | 1.000 | — | 0.290 | 0.954 | 0.496 | 0.861 | 0.47 |
+| exact · HDP | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.496 | 0.861 | 0.46 |
+| exact · HDP, α = γ = 1 | — | 0.862 | — | 1.000 | — | 0.290 | 0.952 | 0.500 | 0.864 | 0.09 |
+| `gibbs-repo` | 0.001 | 0.862 | 0.010 | 1.000 | 0.022 | 0.290 | 0.956 | 0.496 | 0.864 | 3.80 |
+| `gibbs-ffbs` | 0.207 | 0.811 | 0.017 | 1.000 | 0.033 | 0.290 | 0.958 | 0.500 | 0.861 | 4.29 |
+| `pgibbs` | 0.119 | 0.819 | 0.020 | 1.000 | 0.037 | 0.290 | 0.951 | 0.493 | 0.861 | 5.15 |
+| `gibbs-da` | 0.001 | 0.885 | 0.007 | 1.000 | 0.017 | 0.294 | 0.952 | 0.500 | 0.871 | 1.11 |
+| `beam` | 1.000 | 0.497 | 0.028 | 1.000 | 0.047 | 0.290 | 0.955 | 0.493 | 0.861 | 1.55 |
+| `split-merge` | 0.001 | 0.862 | 0.005 | 1.000 | 0.017 | 0.290 | 0.952 | 0.500 | 0.861 | 4.14 |
+| `em` (BIC) | 0.997 | 0.463 | 0.029 | 1.000 | 0.099 | 0.294 | 0.925 | 0.000 | 0.000 | 1.09 |
+| `em-k12` | 0.001 | 1.000 | 1.000 | 0.174 | 1.000 | 0.329 | 0.055 | 0.007 | 0.014 | 0.67 |
+| `hard-em` (ICL) | 0.999 | 0.474 | 0.029 | 1.000 | 0.173 | 0.287 | 0.875 | 0.000 | 0.000 | 0.05 |
 | `sva` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.080 | 0.425 | 0.000 | 0.000 | 0.00 |
-| `sva-exact` | 0.001 | 0.910 | 0.501 | 0.648 | 0.995 | 0.303 | 0.725 | 0.000 | 0.000 | 0.02 |
-| `vb` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.000 | 0.000 | 0.496 | 0.936 | 1.88 |
-| `svi` | 1.000 | 0.000 | 1.000 | 0.159 | 0.992 | 0.196 | 0.240 | 0.461 | 0.879 | 1.36 |
-| `memo-vb` | 0.002 | 0.697 | 0.036 | 1.000 | 0.140 | 0.286 | 0.925 | 0.475 | 0.854 | 0.38 |
+| `sva-exact` | 0.001 | 0.910 | 0.501 | 0.648 | 0.995 | 0.303 | 0.725 | 0.000 | 0.000 | 0.04 |
+| `vb` | 1.000 | 0.000 | 1.000 | 0.000 | 1.000 | 0.000 | 0.000 | 0.496 | 0.936 | 2.19 |
+| `svi` | 1.000 | 0.000 | 1.000 | 0.159 | 0.992 | 0.196 | 0.240 | 0.461 | 0.879 | 1.59 |
+| `memo-vb` | 0.002 | 0.697 | 0.036 | 1.000 | 0.140 | 0.286 | 0.925 | 0.475 | 0.854 | 0.40 |
 <!-- END:inf_synthetic -->
 
 *S1–S3: median TV to the engine's target and mean adjusted Rand index of the MAP partition against
@@ -246,18 +246,18 @@ partition and coverage of the 50 % and 90 % intervals of the seven amplitudes (4
 <!-- BEGIN:inf_mixing -->
 | Problem | Sampler | ms / sweep | ESS/s states | ESS/s α | ESS/s γ | ESS/s log density | max split R̂ | TV after 3000 sweeps |
 |---|---|---|---|---|---|---|---|---|
-| fold A | `gibbs-repo` | 1.87 | 100 | 97 | 330 | 564 | 1.001 | 0.005 |
-| fold A | `gibbs-ffbs` | 2.43 | 108 | 79 | 387 | 220 | 1.124 | 0.012 |
-| fold A | `pgibbs` | 2.36 | 322 | 77 | 414 | 452 | 1.024 | 0.020 |
-| fold A | `gibbs-da` | 0.77 | 948 | 209 | 865 | 948 | 1.007 | 0.003 |
-| fold A | `beam` | 3.38 | 151 | 44 | 151 | 196 | 2.850 | 0.293 |
-| fold A | `split-merge` | 1.66 | 714 | 571 | 525 | 544 | 1.001 | 0.004 |
-| S3, J = 10 | `gibbs-repo` | 1.65 | 105 | 185 | 434 | 180 | 1.003 | 0.019 |
-| S3, J = 10 | `gibbs-ffbs` | 1.97 | 12 | 114 | 218 | 18 | 1.045 | 0.046 |
-| S3, J = 10 | `pgibbs` | 2.59 | 11 | 98 | 199 | 22 | 1.049 | 0.017 |
-| S3, J = 10 | `gibbs-da` | 0.51 | 1058 | 541 | 1191 | 1367 | 1.003 | 0.009 |
-| S3, J = 10 | `beam` | 0.70 | 364 | 436 | 645 | 295 | 1.209 | 0.088 |
-| S3, J = 10 | `split-merge` | 1.92 | 430 | 411 | 426 | 377 | 1.000 | 0.011 |
+| fold A | `gibbs-repo` | 1.93 | 97 | 94 | 319 | 545 | 1.001 | 0.005 |
+| fold A | `gibbs-ffbs` | 2.14 | 123 | 90 | 441 | 250 | 1.124 | 0.012 |
+| fold A | `pgibbs` | 2.53 | 300 | 72 | 386 | 421 | 1.024 | 0.020 |
+| fold A | `gibbs-da` | 0.88 | 832 | 183 | 759 | 832 | 1.007 | 0.003 |
+| fold A | `beam` | 3.82 | 134 | 39 | 134 | 173 | 2.850 | 0.293 |
+| fold A | `split-merge` | 1.85 | 642 | 513 | 471 | 489 | 1.001 | 0.004 |
+| S3, J = 10 | `gibbs-repo` | 1.86 | 93 | 164 | 385 | 160 | 1.003 | 0.019 |
+| S3, J = 10 | `gibbs-ffbs` | 2.08 | 11 | 108 | 206 | 17 | 1.045 | 0.046 |
+| S3, J = 10 | `pgibbs` | 2.49 | 12 | 102 | 207 | 23 | 1.049 | 0.017 |
+| S3, J = 10 | `gibbs-da` | 0.54 | 1000 | 511 | 1127 | 1292 | 1.003 | 0.009 |
+| S3, J = 10 | `beam` | 0.84 | 307 | 367 | 542 | 249 | 1.209 | 0.088 |
+| S3, J = 10 | `split-merge` | 1.93 | 430 | 411 | 425 | 376 | 1.000 | 0.011 |
 <!-- END:inf_mixing -->
 
 ![convergence](figures/inference/i06_convergence.png)
@@ -274,19 +274,19 @@ criteria of EM and hard EM on fold A.*
   `gibbs-da` and `split-merge` are within TV 0.031 of the exact posterior at every check from 25
   sweeps on (the first 10 % of each chain discarded) and within 0.003–0.005 after 3000 sweeps, with
   split R̂ ≤ 1.007 for the number of states, α, γ and the log density. `gibbs-da` is the cheapest
-  sampler (0.77 ms per sweep, 950 effective draws of the number of states per second); `split-merge`
-  follows (1.7 ms, 710 per second).
+  sampler (0.88 ms per sweep, 830 effective draws of the number of states per second); `split-merge`
+  follows (1.8 ms, 640 per second).
 * **The uncollapsed samplers need tens to thousands of sweeps to open states.** From two states, one
   state and a random partition, `gibbs-ffbs` reached six states after 205, 149 and 27 sweeps,
   `pgibbs` after 241, 519 and 161, the beam sampler after 579, 1214 and 2272 (Fig. 15.9). Split R̂ of
   the number of states: 1.12 (`gibbs-ffbs`), 1.02 (`pgibbs`), 2.85 (beam) on fold A; final TV 0.012,
   0.020 and 0.29.
 * On the ambiguous S3 problem every sampler ends within TV 0.009–0.046 except the beam sampler
-  (0.088); the uncollapsed samplers drop to 12 effective draws of the number of states per second.
-* α is the slowest of the four quantities for five of the six samplers (44–210 effective draws per
+  (0.088); `gibbs-ffbs` and `pgibbs` drop to 11 and 12 effective draws of the number of states per second.
+* α is the slowest of the four quantities for five of the six samplers (39–183 effective draws per
   second on fold A): the data carry almost no information about it (Sect. 14.2.2), so the chains
   wander over its prior. The split–merge sampler, which slice-samples α given the partition, reaches
-  570 per second.
+  510 per second.
 
 ## 15.9 Bank size
 
@@ -570,7 +570,7 @@ engine minus true filter).*
 ## 15.15 What the comparison establishes
 
 1. **The exact posterior is cheap and settles every comparison.** Seven bins have 877 partitions;
-   with α and γ integrated on a grid the posterior takes 0.3–0.4 s (0.08 s with α = γ = 1) and
+   with α and γ integrated on a grid the posterior takes 0.5–0.6 s (0.09 s with α = γ = 1) and
    reproduces the long run of the repository's sampler in Sect. 10.6 (fold A: P(tie) 0.963 against
    0.964, amplitudes equal to four decimals, Sect. 14.2.2). The MATLAB port reproduces it within
    10⁻⁹–10⁻¹¹ (EM within 10⁻⁸).

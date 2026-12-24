@@ -1,0 +1,17 @@
+{
+  "python": "3.13.18",
+  "packages": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pillow": "13.0.0",
+    "pandas": "3.0.5",
+    "matplotlib": "3.11.2",
+    "scikit-image": "0.26.0"
+  },
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "graphviz": "dot - graphviz version 2.43.0 (0)",
+  "system": "Linux x86_64",
+  "c_library": "glibc 2.39",
+  "processor": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+  "cores": 2
+}

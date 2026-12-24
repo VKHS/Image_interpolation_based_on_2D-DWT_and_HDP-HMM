@@ -7,12 +7,14 @@ Writes docs/figures/gibbs/*.png.
 
 from __future__ import annotations
 
-import pickle
 import sys
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _environment  # noqa: E402,F401  (before NumPy: runs repeat bit for bit)
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
