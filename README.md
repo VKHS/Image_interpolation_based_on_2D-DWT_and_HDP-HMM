@@ -1,82 +1,159 @@
+<div align="center">
+
 # Image interpolation based on 2D-DWT and HDP-HMM
 
-**Abdolvahab Khalili Sadaghiani** · Department of Electrical Engineering, Linköping University ·
-[ORCID 0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768)
+**Double the size of an image with a wavelet filter that Gibbs sampling has learned from thirty image pairs,<br>and find out, on problems with a known answer, when Gibbs sampling beats EM.**
 
-Python and MATLAB implementation, documentation and experiments for the method of the article
+[![tests](https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/actions/workflows/tests.yml/badge.svg)](https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/actions/workflows/tests.yml)
+[![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776ab)](docs/07_python_guide.md)
+[![MATLAB and Octave](https://img.shields.io/badge/MATLAB-and%20Octave-e16737)](docs/08_matlab_guide.md)
+[![MIT License](https://img.shields.io/badge/license-MIT-2ea44f)](LICENSE)
+[![Article](https://img.shields.io/badge/doi-10.1007%2Fs10044--022--01057--4-b31b1b)](https://doi.org/10.1007/s10044-022-01057-4)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/blob/main/notebooks/01_interpolate_an_image.ipynb)
+
+<img src="docs/media/filter_learning.gif" width="860" alt="The filter bank is learned pair by pair; on an unseen image it overtakes bicubic interpolation">
+
+[Quick start](#quick-start) ·
+[Findings](#what-the-experiments-say) ·
+[Gibbs against EM](#gibbs-sampling-against-em) ·
+[Benchmark](#bring-your-own-learner) ·
+[Documentation](#documentation) ·
+[Figure tour](#figure-tour) ·
+[Reproduce](#reproduce-every-number)
+
+</div>
+
+This is the Python and MATLAB implementation of the article
 
 > A. Khalili Sadaghiani and B. Forouzandeh, **"Image interpolation based on 2D-DWT and HDP-HMM"**,
 > *Pattern Analysis and Applications* 25, 361–377 (2022). [doi:10.1007/s10044-022-01057-4](https://doi.org/10.1007/s10044-022-01057-4)
 
-The method magnifies an image 2× by treating the low-resolution (LR) image as the LL sub-band of
-the high-resolution (HR) image and **learning the 2D-DWT filter bank itself** from a small gallery
-of LR–HR pairs. The 16-tap scaling filter starts from Daubechies-8 described in the frequency
-domain, where its coefficients form the two states of the classic wavelet model — large passband
-(blue) and small stopband (red) coefficients. A hierarchical Dirichlet process hidden Markov
-model (HDP-HMM) lets the data decide how many states the filter needs, and a blocked Gibbs
-sampler learns it sequentially, pair by pair. The learned filter bank decomposes the LR image
-three levels; a direction-aware **trans-band computation** carries the level-1 detail sub-bands
-to level 0; an inter-scale HDP-HMM over coarse-to-fine wavelet chains sets their gains; and an
-inverse 2D-DWT produces the HR image.
+and a laboratory for the statistics behind it: hidden Markov models whose number of states is learned from the data.
+
+| | What you get | Try it in the browser |
+|---|---|---|
+| **Interpolate images** | A 16-tap filter bank instead of a neural network: seven free numbers, trained in half a minute on a laptop. On average 1.2 dB above bicubic interpolation, and better on all 16 test images | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/blob/main/notebooks/01_interpolate_an_image.ipynb) |
+| **Learn hidden Markov models** | Six Gibbs samplers and the EM family on sequences and wavelet trees. The sampler finds the number of states itself | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/blob/main/notebooks/02_gibbs_sampling_against_em.ipynb) |
+| **Benchmark your own learner** | Twelve synthetic processes with exact likelihood, and a table of stored learners to beat | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/blob/main/notebooks/03_benchmark_your_own_learner.ipynb) |
+
+## Quick start
+
+```bash
+pip install "git+https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM#subdirectory=python"
+```
+
+```python
+from dwt_hdphmm import upscale
+
+upscale("photo.jpg", "photo_x2.png")            # grey or colour, any size
+```
+
+```python
+from dwt_hdphmm.stochastic import GibbsHMM      # needs a C compiler (gcc or clang)
+
+model = GibbsHMM().fit(y)                       # y: (T,), (N, T) or a list of sequences; NaN = missing
+print(model)                                    # how many states, where they are, how long they last
+states, score = model.predict(y), model.score(y_new)
+```
+
+MATLAB, without any toolbox: `cd matlab; setup_paths; demo_quickstart`. More in the [Python guide](docs/07_python_guide.md) and the
+[MATLAB guide](docs/08_matlab_guide.md).
+
+![Three images that the filter has not seen: input, bicubic, learned filter bank, original](docs/media/before_after.png)
+
+## What the experiments say
+
+| Question | Answer | Chapter |
+|---|---|---|
+| How much does the learned filter gain? | 1.20 dB over bicubic on 16 test images (30.80 against 29.60 dB) and 1.14 dB on ten further ones, where it loses on one | [6](docs/06_experiments_and_ablation.md), [13](docs/13_effect_gallery.md) |
+| Which block of the method earns it? | The filter that the HDP-HMM learns. The predicted details add nothing: their place can be predicted, their sign cannot | [6](docs/06_experiments_and_ablation.md) |
+| Does the Gibbs sampler draw from the right law? | Yes: total variation 0.002–0.032 from the exact posterior over all 877 partitions | [15](docs/15_inference_comparison.md) |
+| Where does it get stuck? | Between two explanations of equal weight, and longer with more data: 171 sweeps with 3 pairs, 5,854 with 500. Split–merge moves pass in nine | [16](docs/16_gibbs_as_a_stochastic_process.md) |
+| Gibbs or EM? | EM is as good wherever BIC finds the right number of states, and faster when that number is known. Where states overlap, are rare or many, where the noise is not Gaussian or data are few, the HDP sampler predicts better. From 400 random starts EM finds an eight-state solution in 55 %, the sampler in 99 % | [17](docs/17_gibbs_against_em.md) |
+| Do wavelet coefficients need a tree of hidden states? | Yes, whoever learns it. On 41 of 42 images the tree predicts the missing details better than chains do, on photographs their size within 25 %. The cheapest step, tried on synthetic trees: learn on chains, predict on the tree | [18](docs/18_wavelet_trees_and_images.md) |
+| Does the choice matter for the image? | With 30 training pairs no: the filters of both algorithms gain 1.2 dB over bicubic and agree to a thousandth of a dB on the 16 test images. With four pairs yes: EM + BIC loses 0.47 dB, the Gibbs sampler 0.10, EM without a penalty on the number of levels 0.005 | [15](docs/15_inference_comparison.md), [18](docs/18_wavelet_trees_and_images.md) |
+| Can I check these numbers? | One command recomputes a random sample of every table, and GitHub does so after every push | [19](docs/19_reproducibility.md) |
+
+## Gibbs sampling against EM
+
+<div align="center">
+<img src="docs/media/gibbs_against_em.gif" width="860" alt="From the same bad start EM stays at a wrong maximum, the Gibbs sampler finds all four states">
+</div>
+
+Both start from the same bad guess: two states share one group of observations and one state covers two. EM climbs to the
+nearest maximum of the likelihood and stays. The sampler draws the states instead of averaging over them, keeps a few
+spare ones, and leaves.
+
+| Situation | Take | Because |
+|---|---|---|
+| number of states known, at least 500 observations | EM with one pseudo-count and restarts, `EMHMM(K)` | as good as the average over the posterior, in 0.1 s |
+| clearly separated states, one clean segmentation wanted | EM + BIC with one pseudo-count, `EMHMM()` | finds the exact number of states |
+| states that overlap, are rare or many, number unknown | HDP sampler, `GibbsHMM()` | BIC stops too early |
+| noise that is not Gaussian | HDP sampler | adds states as long as the data ask for them |
+| fewer than 500 observations | HDP sampler | smaller loss, and better error bars for means and spreads |
+
+[Chapter 17](docs/17_gibbs_against_em.md) has the evidence: 400 common starts, twelve processes with known likelihood, 49 combinations of
+persistence and distance, seven data lengths from 100 to 10,000, and 2,700 data sets for the error bars. The cheapest improvement in it is
+the pseudo-count: textbook EM gives unseen transitions probability zero, and adding one to every count closes the gap to the sampler
+wherever the number of states is found.
+
+## Bring your own learner
+
+```bash
+python -m dwt_hdphmm.stochastic.benchmark                          # the stored learners
+python -m dwt_hdphmm.stochastic.benchmark my_file.py:my_learner    # yours beside them, on the same data
+```
+
+<!-- BEGIN:st_leaderboard_top -->
+| Learner | loss against the truth (mnat per observation) | best on |
+|---|---|---|
+| GibbsHMM(), package default | 12.0 | 7 of 12 |
+| Gibbs, sticky HDP | 12.6 | 0 of 12 |
+| Gibbs, HDP blocked | 13.1 | 0 of 12 |
+| EMHMM(), package default | 19.3 | 0 of 12 |
+| Gibbs, true K | 19.6 | 4 of 12 |
+| EM + BIC | 20.3 | 0 of 12 |
+| hard EM + ICL | 32.2 | 0 of 12 |
+| autoregression, order 3 | 187.4 | 0 of 12 |
+<!-- END:st_leaderboard_top -->
+
+The loss is the log density per observation that a learner gives away on new sequences against the process that generated
+them, in thousandths of a nat, as a geometric mean over twelve processes with twenty data sets each. A learner is any function
+that returns a log density: [notebook 3](notebooks/03_benchmark_your_own_learner.ipynb) builds one in ten lines, and
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to put yours into the table.
+
+## How the method works
 
 ![Complete workflow](docs/diagrams/pipeline_overview.png)
 
-## At a glance
+The low-resolution (LR) image is the LL sub-band of the high-resolution (HR) image that we want, seen through a filter bank that has to be
+learned. The 16-tap scaling filter starts from Daubechies-8 described in the frequency domain, where its coefficients form
+two states: large in the passband (blue) and small in the stopband (red). A hierarchical Dirichlet process hidden Markov model
+(HDP-HMM) lets the data decide how many states the filter needs, and a blocked Gibbs sampler learns it pair by pair.
+A direction-aware *trans-band computation* carries the level-1 details to level 0, a second HDP-HMM over the scales
+sets their gains, and the inverse transform gives the HR image.
 
-* **Every block of the article is implemented** — Daub-8 frequency-domain start, two-state model,
-  HDP-HMM with Chinese-restaurant seating (Eqs. 4–10) and blocked Gibbs sampling, sequential
-  learning, symmetrising step, three-level 2D-DWT, trans-band computation, inter-scale model,
-  inverse 2D-DWT — in **Python** ([`python/`](python)) and **MATLAB** ([`matlab/`](matlab)).
-* **One sample path in both languages:** Python and MATLAB draw from one portable random number
-  generator in the same order, and the MATLAB tests compare their Gibbs samples with Python's
-  sweep by sweep.
-* **Measured on 16 redistributable test images** with 4-fold cross-validation (a test image never
-  enters its own training gallery): **30.80 dB** mean PSNR against 29.60 dB for bicubic
-  interpolation, better than bicubic on every image (+0.28 to +2.08 dB) and better than Lanczos-3
-  on every image.
-* **A 12-variant ablation study** isolates each block: symmetrisation of Daub-8 (+13.9 dB), the
-  learned filter bank (+0.47 dB over the Daub-8 start), the nonparametric state space (+0.99 dB
-  over the two-state model) and the trans-band and inter-scale stage (±0.00 dB; +2.17 dB with the
-  true level-0 sub-bands, the bound for any detail predictor).
-* **Ten further test images** never used in training — slanted edge, sine gratings, dead leaves,
-  fractal noise, checkerboard, phantom, blobs, rendered text and two photographs — measure the
-  effect stage by stage: +1.14 dB over bicubic on average, MTF50 0.238 instead of 0.194
-  cycles/pixel, full contrast up to 0.18 cycles/pixel, and one image where the method loses, with
-  the two mechanisms behind it isolated ([chapter 13](docs/13_effect_gallery.md)).
-* **The samplers under test** ([chapter 10](docs/10_gibbs_sampling.md)): four chains of the filter
-  learner from four initial states reach the same posterior in one sweep (R̂ ≤ 1.003 for every
-  quantity); truncation, prior and budget studies; FFBS against single-site updates.
-* **Fifteen inference engines for the filter learner** ([chapter 14](docs/14_inference_engines.md),
-  [chapter 15](docs/15_inference_comparison.md)): the exact posterior over all 877 partitions of the
-  seven frequency bins, six MCMC samplers (the repository's, blocked FFBS, particle Gibbs, direct
-  assignment, beam, split–merge), EM with BIC, hard EM, small-variance asymptotics, and mean-field,
-  stochastic and memoized variational Bayes — compared on pilot data, simulated problems and
-  synthetic image galleries with per-image diagnostics, checkpoints and 18 figures. The
-  repository's sampler is within total variation 0.002–0.032 of the exact posterior on every fold;
-  every engine that reaches its target gives the same PSNR within 0.002 dB on every test image; EM
-  and the variational engines commit to one partition, and with 1–4 training pairs EM + BIC and
-  memoized VB lose up to 1.07 dB.
-* **Synthetic data stored with the code:** 94 simulated problems with a known partition and
-  amplitude profile, and 32 procedural images in five synthetic galleries
-  ([`data/synthetic/`](data/synthetic)) that go through the whole pipeline — with every engine's
-  checkpoints and per-image diagnostics. A gallery of the same kind of image is no better than a
-  gallery of photographs (−0.07 to +0.03 dB on every synthetic test image): the learned filter
-  undoes the degradation, not the image content.
-* **Dirichlet processes and wavelets explained from the ground up** with numerical side examples
-  ([chapter 11](docs/11_dirichlet_processes.md), [chapter 12](docs/12_wavelets_and_filter_design.md)):
-  stick breaking to HDP-HMM; cascade algorithm, vanishing moments, frequency tiling, coefficient
-  design and PSNR landscapes.
-* **Fully documented:** methodology with every equation, a figure-by-figure walkthrough, the
-  mapping from the article to the code, 105 Python tests and a MATLAB parity suite.
-* **[Figure tour](#figure-tour)** below: every figure of the repository that carries a result,
-  with an extended explanation.
+<details>
+<summary><b>The nine steps with their equations and chapters</b></summary>
 
-## Results measured in this repository
+| Step | What happens | Article | Documentation |
+|---|---|---|---|
+| 1 | LR–HR gallery of 10–50 pairs ("binary sets") | Sect. 2-A, Tables 5–6 | [data](data/README.md) |
+| 2 | Daub-8 in the frequency domain → symmetric 16-tap start, two-state seed (blue / red) | Figs. 3–5, Eq. (2) | [2.1–2.2](docs/02_methodology.md#21-the-symmetric-filter-bank-and-its-frequency-domain-coefficients) |
+| 3 | Highest-PSNR filter of each pair (Levenberg–Marquardt, exact Jacobian, Laplace precision) | Sect. 2-D | [2.4](docs/02_methodology.md#24-the-highest-psnr-filter-of-one-lrhr-pair) |
+| 4 | HDP-HMM over the frequency coefficients: CRP seating, blocked Gibbs cycle, tied states | Eqs. (1)–(10), Fig. 6 | [2.5–2.7](docs/02_methodology.md#25-the-hdp-hmm) |
+| 5 | Sequential learning: posterior of pair *j* → start of pair *j*+1; symmetrising step | Sect. 2-D | [2.8](docs/02_methodology.md#28-sequential-learning) |
+| 6 | Three-level 2D-DWT of the LR image with the learned filter bank | Fig. 1 | [2.3](docs/02_methodology.md#23-the-2d-dwt-as-matrices) |
+| 7 | Trans-band computation: spline along edges, curvature-preserving fit across them | Sect. 2-E, Figs. 7–8 | [2.9](docs/02_methodology.md#29-trans-band-computation-sect-2-e) |
+| 8 | Inter-scale HDP-HMM over the chains level 3 → 2 → 1 → 0 sets the level-0 gains | Sect. 2-C | [2.10](docs/02_methodology.md#210-inter-scale-dependency-model-sect-2-c) |
+| 9 | Inverse 2D-DWT with $`LL_0 = 2 \times`$ LR image | Figs. 2, 9 | [2.10](docs/02_methodology.md#210-inter-scale-dependency-model-sect-2-c) |
 
-Mean over the 16 test images (2× magnification, LR = MATLAB `imresize(HR, 0.5, 'bicubic')`,
-30 training pairs per fold, outputs rounded to 8 bits; EPSNR = PSNR on the edge pixels of the HR
-image, and of its level-0 sub-bands). Python, one CPU thread; training (about 30 s per model) not
-included in the time.
+</details>
+
+## Results on the test images
+
+Mean over the 16 test images (2×, LR = MATLAB `imresize(HR, 0.5, 'bicubic')`, 30 training pairs per fold, a test image never in its
+own training gallery; EPSNR = PSNR on the edge pixels). Python, one CPU thread; training (about 30 s per model) not included in the time.
 
 <!-- BEGIN:main_mean -->
 | Method (mean over 16 images) | PSNR (dB) | SSIM | FSIM | EPSNR (dB) | EPSNR LH₀ | EPSNR HL₀ | EPSNR HH₀ | ms / image |
@@ -90,15 +167,11 @@ included in the time.
 | **Proposed (2D-DWT + HDP-HMM)** | 30.80 | 0.8832 | 0.9533 | 24.99 | 23.56 | 23.14 | 31.89 | 153 |
 <!-- END:main_mean -->
 
-PSNR of every method on every image, zooms and edge profiles: [figure tour, group 2](#2-results-on-the-16-test-images).
-The gain of the method comes from the learned filter bank: its response rises to
-$`|H|/\sqrt2 \approx 1.3`$ near $`0.39\pi`$, partly inverting the attenuation of the bicubic
-degradation, and falls faster than Daub-8 above $`0.6\pi`$
-([walkthrough, step 4](docs/03_algorithm_walkthrough.md#step-4--learning-the-filter-bank-with-the-hdp-hmm)).
-The detail path locates the lost details but not their sign, so its learned gains are close to
-zero; [Sect. 6.5](docs/06_experiments_and_ablation.md) shows why, with a controlled experiment.
+The gain comes from the learned filter: its response rises to $`|H|/\sqrt2 \approx 1.3`$ near $`0.39\pi`$, which undoes part of the attenuation of the
+down-sampling, and falls faster than Daubechies-8 above $`0.6\pi`$.
 
-## Ablation study
+<details>
+<summary><b>Ablation: twelve variants, block by block</b></summary>
 
 <!-- BEGIN:ablation -->
 | Variant | PSNR (dB) | ΔPSNR vs A2 | SSIM | EPSNR | EPSNR LH₀ | EPSNR HL₀ | EPSNR HH₀ |
@@ -117,13 +190,12 @@ zero; [Sect. 6.5](docs/06_experiments_and_ablation.md) shows why, with a control
 | A11 oracle level-0 sub-bands | 32.967 | +2.642 | 0.9470 | 28.91 | 27.08 | 27.08 | 31.82 |
 <!-- END:ablation -->
 
-Details, the gallery-size and sampling-budget studies and the degradation study are in
-[docs/06_experiments_and_ablation.md](docs/06_experiments_and_ablation.md).
+Gallery size, sampling budget and other degradations: [chapter 6](docs/06_experiments_and_ablation.md).
 
-## Effect on ten further images
+</details>
 
-Ten images chosen to probe one property each, never part of a training gallery, interpolated
-with the bundled model ([chapter 13](docs/13_effect_gallery.md)):
+<details>
+<summary><b>Ten further images, never used in training</b></summary>
 
 | Image | bicubic (dB) | Lanczos-3 | Daub-8 start (WZP) | proposed | proposed − bicubic |
 |---|---|---|---|---|---|
@@ -150,24 +222,87 @@ with the bundled model ([chapter 13](docs/13_effect_gallery.md)):
   unit slope. SSIM also falls slightly on binary images (`blobs`, `phantom`) because of ringing at
   sharp edges ([Sects. 13.6–13.7](docs/13_effect_gallery.md#136-where-the-method-loses-cell)).
 
+</details>
+
+<details>
+<summary><b>The numbers of the article, on the article's 18 images</b></summary>
+
+The article evaluates 18 standard test images (Table 1) against twelve interpolation methods.
+Its tables are transcribed in [`paper_results/`](paper_results) (Tables 1–6); the means below are
+computed from that transcription. They are the article's numbers, on the article's images, and
+are not directly comparable with the measurements above, which use a different, redistributable
+image set.
+
+<!-- BEGIN:paper_table2 -->
+| Method (paper, Table 2, mean of 18 images) | PSNR | SSIM | FSIM | images with best PSNR |
+|---|---|---|---|---|
+| NEDI | 29.43 | 0.8436 | 0.9600 | 0 |
+| LAZA | 29.57 | 0.8421 | 0.9544 | 0 |
+| DFDF | 29.96 | 0.8439 | 0.9592 | 0 |
+| ICBI | 29.69 | 0.8406 | 0.9585 | 0 |
+| INEDI | 30.13 | 0.8519 | 0.9619 | 0 |
+| RLLR | 30.51 | 0.8611 | 0.9629 | 0 |
+| IGBLP | 30.87 | 0.8569 | 0.9673 | 6 |
+| EGTSA | 30.42 | 0.8358 | 0.9557 | 1 |
+| HBE | 30.28 | 0.8453 | 0.9572 | 0 |
+| ACTB | 29.83 | 0.8291 | 0.9506 | 0 |
+| EBMS | 30.22 | 0.8368 | 0.9501 | 0 |
+| IGCB | 30.30 | 0.8482 | 0.9526 | 0 |
+| Proposed | 31.11 | 0.8761 | 0.9651 | 11 |
+<!-- END:paper_table2 -->
+
+</details>
+
+## Documentation
+
+| Chapter | Contents |
+|---|---|
+| [01 Problem and overview](docs/01_problem_and_overview.md) | interpolation as sub-band estimation, target regime, vocabulary of the article ↔ code |
+| [02 Methodology](docs/02_methodology.md) | the mathematics of every stage, with block diagrams |
+| [03 Algorithm walkthrough](docs/03_algorithm_walkthrough.md) | the algorithm step by step on the test images, every figure explained |
+| [04 Implementation details](docs/04_implementation_details.md) | article → code map, 16 design decisions, hyper-parameters, numerics, file formats, parity |
+| [05 Innovation](docs/05_innovation.md) | contributions of the method and of this implementation, findings |
+| [06 Experiments and ablation](docs/06_experiments_and_ablation.md) | protocol, results, ablation, edge-phase analysis, gallery size, sampling budget, degradation, runtime, published results |
+| [07 Python guide](docs/07_python_guide.md) | installation, command line, API, training, reproduction |
+| [08 MATLAB guide](docs/08_matlab_guide.md) | functions, demos, tests |
+| [09 Tests and smoke tests](docs/09_smoke_tests.md) | what every test checks |
+| [10 Gibbs sampling](docs/10_gibbs_sampling.md) | Gibbs sampling on three side examples (correlated Gaussian, label switching, FFBS vs single-site), the workflow of the filter learner, test runs: multi-chain diagnostics, truncation, prior sensitivity, inter-scale budget |
+| [11 Dirichlet processes](docs/11_dirichlet_processes.md) | Dirichlet distribution, stick breaking, CRP, DP mixture, HDP, Chinese restaurant franchise, CRT distribution, weak limit, HDP-HMM prior — each with a numerical example |
+| [12 Wavelets and filter design](docs/12_wavelets_and_filter_design.md) | cascade algorithm, vanishing moments and symmetry, frequency tiling, sub-band statistics, sparse approximation; coefficient design, PSNR landscapes, ramps and noise gain, distortion and alias, degradation-specific designs |
+| [13 Effect gallery](docs/13_effect_gallery.md) | ten further test images: results stage by stage, MTF, grating modulation, radial spectra, where and why the method loses |
+| [14 Inference engines](docs/14_inference_engines.md) | the inference problem of the filter learner; exact posterior by enumeration; MCMC (repository sampler, FFBS, particle Gibbs, direct assignment, beam, split–merge); EM, hard EM, small-variance asymptotics; mean-field, stochastic and memoized VB; checkpoints, API, tests |
+| [15 Inference comparison](docs/15_inference_comparison.md) | all engines on pilot galleries, nested galleries, four simulated scenarios and five synthetic image galleries: accuracy against cost, per-image PSNR, calibration, mixing, bank size, variational objectives, SVA penalty path, per-pair influence, image-level error against the truth |
+| [16 Gibbs sampling as a stochastic process](docs/16_gibbs_as_a_stochastic_process.md) | the filter learner's sampler as an 877 × 877 matrix: spectrum, mixing, metastability, error bars, temperature; escape from a wrong mode by six samplers |
+| [17 Gibbs sampling against EM](docs/17_gibbs_against_em.md) | rates near a maximum, 400 random starts, twelve synthetic processes, data length, persistence against distance, credible against Wald intervals, the benchmark |
+| [18 Wavelet trees and images](docs/18_wavelet_trees_and_images.md) | hidden Markov trees and chains learned by Gibbs sampling and EM on synthetic trees, 42 test images and a hundred small galleries |
+| [19 Reproducibility](docs/19_reproducibility.md) | one command that checks the stored results, why runs repeat to the last bit, what was checked, every command from scratch |
+
+Block diagrams: [workflow](docs/diagrams/pipeline_overview.png) ·
+[filter bank and trans-band](docs/diagrams/filter_bank.png) ·
+[HDP-HMM graphical model](docs/diagrams/hdp_hmm_graphical_model.png) ·
+[blocked Gibbs sweep](docs/diagrams/blocked_gibbs_cycle.png) ·
+[two-state model](docs/diagrams/two_state_model.png) ·
+[sequential learning](docs/diagrams/sequential_learning.png) ·
+[Gibbs workflow](docs/diagrams/gibbs_workflow.png) ·
+[from the Dirichlet distribution to the HDP-HMM](docs/diagrams/dp_hierarchy.png) ·
+[coefficient design](docs/diagrams/filter_design_workflow.png) ·
+[the study in seven stages](docs/diagrams/stochastic_study.png) ·
+[one pass, four ways down](docs/diagrams/one_pass_four_ways.png) ·
+[six samplers](docs/diagrams/sampler_family.png) ·
+[the sampler as a matrix](docs/diagrams/exact_chain.png) ·
+[twelve processes](docs/diagrams/process_family.png) ·
+[wavelet forest](docs/diagrams/wavelet_forest.png)
+(SVG next to each PNG, Graphviz sources of the flow diagrams).
+
 ## Figure tour
 
-Every figure of the repository that carries a result, in eight groups, each with what it shows, how
-to read it and what it says. All numbers are measured in this repository (the chapter linked under
-each group has the tables, the code and the reproduction commands).
-
-| Group | Figures | Chapter |
-|---|---|---|
-| [1. The method step by step](#1-the-method-step-by-step) | test images, Daub-8 start, sub-band statistics, filter learning, sequential posterior, trans-band computation, inter-scale model | [3](docs/03_algorithm_walkthrough.md) |
-| [2. Results on the 16 test images](#2-results-on-the-16-test-images) | PSNR per image, zooms, edge profile, ablation, gallery size, sampling budget and degradation, runtime, the sign problem of the detail path | [6](docs/06_experiments_and_ablation.md) |
-| [3. Ten further images](#3-ten-further-images) | the extended test set, what changes image by image, MTF, grating modulation, radial spectra, stage gains, where the method loses | [13](docs/13_effect_gallery.md) |
-| [4. The Gibbs sampler under test](#4-the-gibbs-sampler-under-test) | correlated targets, label switching, FFBS against single-site updates, traces, diagnostics, co-assignment, truncation | [10](docs/10_gibbs_sampling.md) |
-| [5. Dirichlet processes from the ground up](#5-dirichlet-processes-from-the-ground-up) | Dirichlet distribution, stick breaking, CRP, DP mixture, HDP, franchise, CRT, weak limit, HDP-HMM prior | [11](docs/11_dirichlet_processes.md) |
-| [6. Wavelets and filter design](#6-wavelets-and-filter-design) | cascade, Daubechies family, frequency tiling, sub-band statistics, sparsity, coefficient design, PSNR landscape, distortion and alias, degradation-specific designs | [12](docs/12_wavelets_and_filter_design.md) |
-| [7. Fifteen inference engines compared](#7-fifteen-inference-engines-compared) | engine map, exact posterior, pilot folds, per-image diagnostics, accuracy against cost, co-assignment, convergence, mixing, bank size, variational objectives, SVA path, per-pair influence | [14](docs/14_inference_engines.md), [15](docs/15_inference_comparison.md) |
-| [8. Synthetic data](#8-synthetic-data) | simulated scenarios, recovery, calibration, synthetic image galleries, image-level error against the truth | [15](docs/15_inference_comparison.md) |
+Every figure of the repository that carries a result, in nine groups, each figure with what it shows and what it says.
+The chapter linked in each group has the tables, the code and the commands.
 
 ### 1. The method step by step
+
+<details>
+<summary><b>8 figures: test images, Daubechies start, sub-band statistics, filter learning, sequential posterior, trans-band computation, inter-scale model</b> (chapter 3)</summary>
 
 #### 1.1 The test images
 
@@ -263,7 +398,12 @@ chains of `camera` coloured by the predicted gain, and the resulting LH gain map
 probability that the shape and the true level-0 coefficient have the same sign is 0.5 at every
 decile of |T| and in every orientation.
 
+</details>
+
 ### 2. Results on the 16 test images
+
+<details>
+<summary><b>10 figures: PSNR per image, zooms, edge profile, ablation, gallery size, sampling budget, runtime, the sign problem of the details</b> (chapter 6)</summary>
 
 #### 2.1 PSNR on every test image
 
@@ -365,7 +505,12 @@ all positions is +0.03 and the average sign agreement 0.52 — the values measur
 images. Both detail bands are critically sampled, so the sign pattern of an edge depends on where
 it falls relative to each sampling grid; the trans-band computation does not know that position.
 
+</details>
+
 ### 3. Ten further images
+
+<details>
+<summary><b>8 figures: extended test set, image by image, MTF, grating modulation, spectra, stage gains, where the method loses</b> (chapter 13)</summary>
 
 #### 3.1 The extended test set
 
@@ -438,7 +583,12 @@ noise of the LR image is a large part of what remains on this very smooth image.
 learned filter has one vanishing moment, so linear ramps come back with an alternating error of
 0.076 grey levels per unit slope.
 
+</details>
+
 ### 4. The Gibbs sampler under test
+
+<details>
+<summary><b>8 figures: correlated targets, label switching, FFBS against single-site updates, traces, diagnostics, co-assignment, truncation</b> (chapter 10)</summary>
 
 #### 4.1 Correlation slows single-site Gibbs sampling
 
@@ -517,7 +667,12 @@ and its complete-data log-likelihood is still rising after 150 sweeps. The outpu
 on it: a four times longer run changes the PSNR by 0.0003 dB, because the sampled gains that
 multiply the trans-band shapes are close to zero in both runs (median 0.009–0.010).
 
+</details>
+
 ### 5. Dirichlet processes from the ground up
+
+<details>
+<summary><b>10 figures: Dirichlet distribution, stick breaking, Chinese restaurants, DP mixture, HDP, weak limit, HDP-HMM prior</b> (chapter 11)</summary>
 
 #### 5.1 The Dirichlet distribution
 
@@ -609,7 +764,12 @@ concentrates β on three to four states, γ = 20 spreads it), α how closely eac
 (α = 1: every row picks its own few destinations; α = 20: every row is close to β). The filter
 learner settles at α ≈ 1 and γ ≈ 3.
 
+</details>
+
 ### 6. Wavelets and filter design
+
+<details>
+<summary><b>10 figures: cascade algorithm, Daubechies family, frequency tiling, sparsity, coefficient design, PSNR landscape, distortion and alias</b> (chapter 12)</summary>
 
 #### 6.1 Scaling functions and wavelets
 
@@ -709,6 +869,8 @@ attenuation of its own degradation: with the matched filter the end-to-end pass 
 within 2 % up to 3π/8 (largest overshoot 1.028), while bicubic interpolation, whose pass band
 equals the degradation's, attenuates twice (0.58 at 3π/8).
 
+</details>
+
 ### 7. Fifteen inference engines compared
 
 The filter learner has one posterior question: which of the seven frequency bins share a state, and
@@ -717,6 +879,9 @@ exact posterior by enumeration, six MCMC samplers, five point estimates and thre
 methods — and chapter 15 measures them against the exact answer, on the pilot galleries and on
 synthetic data, down to the PSNR of every test image. Every engine can replace the sampler inside
 the learner (`cfg.filter.engine = "exact"`, `train --engine split-merge`, …).
+
+<details>
+<summary><b>12 figures: engine map, exact posterior, pilot folds, accuracy against cost, convergence, mixing, bank size, variational objectives</b> (chapter 15)</summary>
 
 #### 7.1 What each engine does with each variable
 
@@ -775,7 +940,7 @@ posterior-mean filter gives 30.798 dB on the 16 images — the repository's own 
 
 Total-variation distance of each engine's law over partitions to its exact target against the wall
 time of one run (log–log; pilot folds left, synthetic S1–S3 right). The exact posterior costs a
-median 0.39 s; the samplers need 2–10 s for 3000 sweeps, VB 1.9 s, memoized VB 8.6 s, EM 0.17 s and
+median 0.57 s; the samplers need 3–10 s for 3000 sweeps, VB 2.2 s, memoized VB 9.8 s, EM 0.19 s and
 SVA 1 ms. For a chain of seven bins the reference is cheaper than every engine that approximates
 it, except EM, hard EM and the two SVA solvers — whose answers lie between TV 0.01 and 0.99
 depending on the fold.
@@ -806,11 +971,11 @@ at 0.29 on fold A. (c) The variational objectives approach but never pass the ex
 
 Effective samples per second and the occupied states of four chains per sampler, started from the
 two-state seed, from one state, from seven states and from a random partition. Direct assignment is
-the cheapest sampler (0.77 ms per sweep, 950 effective draws of the number of states per second).
+the cheapest sampler (0.88 ms per sweep, 830 effective draws of the number of states per second).
 The uncollapsed samplers need tens to thousands of sweeps to open the states the data need: from
 two states, one state and a random partition, FFBS reached six states after 205, 149 and 27 sweeps,
 particle Gibbs after 241, 519 and 161, the beam sampler after 579, 1214 and 2272. For five of the six
-samplers α is the slowest quantity (44–210 effective draws per second): the data say almost nothing
+samplers α is the slowest quantity (39–183 effective draws per second): the data say almost nothing
 about it.
 
 #### 7.9 How many pairs: the bank size
@@ -864,6 +1029,8 @@ to +0.010 dB. The open tie hangs on single pairs: without pair 11 of fold B, P(b
 from 0.97 to 0.13; without pair 16 of fold C it rises from 0.21 to 0.63 — the only two of 150
 leave-one-out runs in which the MAP partition changes.
 
+</details>
+
 ### 8. Synthetic data
 
 Synthetic data with a known answer at two levels: *simulated problems*, where the observations of
@@ -873,6 +1040,9 @@ simulated problem (`results/inference/synthetic_problems.npz`), the 32 generated
 generator, parameters and seed ([`data/synthetic/`](data/synthetic/)), the checkpoints of every
 engine (`results/inference/checkpoints/synthetic/`, `…/synthetic_folds/`) and the per-image
 diagnostics (`synthetic_images.csv`, `synthfold_images.csv`).
+
+<details>
+<summary><b>6 figures: simulated scenarios, recovery, calibration, synthetic image galleries, image-level error against the truth</b> (chapter 15)</summary>
 
 #### 8.1 Four simulated scenarios
 
@@ -960,139 +1130,248 @@ the true images. (b, c) The image error follows the amplitude error (Spearman ρ
 partition error (ρ = −0.26): a wrong partition matters for the image only through the amplitudes it
 implies.
 
-## Quick start
+</details>
 
-**Python** (3.9+; NumPy, SciPy, Pillow):
+### 9. Gibbs sampling and EM as stochastic processes
+
+<details>
+<summary><b>19 figures: exact chains, metastability, error bars, escape, rates, random starts, twelve processes, data length, coverage, wavelet trees, photographs</b> (chapter 16–18)</summary>
+
+Chapters 16–18 study the two ways to learn the hidden states of the method — sampling them or
+averaging over them — as processes: seven stages that lead from chains whose every probability is
+known to photographs. Six Gibbs samplers and the EM family share one recursion on sequences and
+wavelet trees; every learner sees the same data and is scored against the process that generated
+them.
+
+![The study](docs/diagrams/stochastic_study.png)
+
+#### 9.1 One upward pass, four ways down
+
+![One pass, four ways down](docs/diagrams/one_pass_four_ways.png)
+
+EM, stochastic EM, hard EM and the blocked Gibbs sampler start every iteration with the same pass
+from the leaves to the root. On the way down EM averages over the states, hard EM takes the most
+probable configuration, stochastic EM and Gibbs draw one; the Gibbs sampler then draws the
+parameters too. Everything that differs between the learners below comes from these two boxes.
+
+#### 9.2 Are the samplers right?
+
+![Validation](docs/figures/stochastic/s01_validation.png)
+
+(a, b) On forests of seven nodes the posterior over all 877 partitions can be enumerated. A million sweeps
+of each sampler visit them with the right frequencies, and the mean number of states lies within 1.6 standard errors
+of the exact one in all 14 cases. (c, d) With parameters and data drawn from the prior, the rank of the true value
+among the posterior draws is uniform. The beam sampler needs draws 1,000 sweeps apart for that instead of 100: it is
+right, and it has the longest memory of the five tested here.
+
+#### 9.3 The filter learner's sampler as an 877 × 877 matrix
+
+![Partition chain](docs/figures/stochastic/s02_partition_chain.png)
+
+The state of the collapsed sampler of the filter learner is one of the 877 partitions of the seven
+frequency bins, so its transition matrix (a) and its spectrum (b) can be computed instead of
+simulated. (c) On a gallery of 30 pairs one sweep of the collapsed chain is an independent draw from
+the posterior. The repository's sampler, which also draws the transition rows and the global
+weights, approaches it at the rate of its memory: distance 0.23 after one sweep from the two-state
+seed, 0.04 after ten (4,000 runs, fold C). (d) Small ambiguous galleries are the slow ones, up to 15
+sweeps for S3 with two pairs.
+
+#### 9.4 Where a sampler gets stuck
+
+![Coexistence](docs/figures/stochastic/s03_coexistence.png)
+
+Two amplitude levels δ apart, seen in J pairs. Where "one level" and "two levels" are equally
+probable the relaxation time of single-bin moves grows from 171 sweeps (J = 3) to 5,854 (J = 500):
+more data make both explanations sharper and raise the barrier between them. A run (d) sits in one
+of them for hundreds of sweeps and then changes over within one or two. Three split–merge moves per
+sweep go around the barrier, 8–9 sweeps at every J.
+
+#### 9.5 The error bar of a run
+
+![Error bars](docs/figures/stochastic/s04_error_bars.png)
+
+The variance of a run's averages follows exactly from the transition matrix, and 4,000 runs obey it
+(standard deviation of the standardised averages 1.00 and 1.01). Estimated from the run itself the
+error bar is too small for rare events: 95 % intervals cover 93.5 % for the number of states and
+87.5 % for an event that holds in 0.7 % of the sweeps.
+
+#### 9.6 Temperature
+
+![Temperature](docs/figures/stochastic/s05_temperature.png)
+
+Powers of the likelihood lead from the prior to coordinate ascent. Where the posterior has four
+maxima the chain freezes: its relaxation time grows from 3 sweeps at power 1 to 4,273 at power 4.
+The exact probability of missing the best partition shows when noise helps the search: with low
+barriers (c) the sampler at temperature 1 is best, with one deep trap (d) coordinate ascent with
+restarts; annealing is best at neither.
+
+#### 9.7 Escape from a wrong mode
+
+![Escape](docs/figures/stochastic/s06_escape.png)
+
+Four well-separated states merged into one at the start. The way out is a cascade that all but 7 of
+1,000 blocked chains take in the same order (c); its last step is a chance event with an exponential
+waiting time of 116 sweeps (d), the mark of a metastable state. The sticky model needs half the
+sweeps because a new state keeps the path long enough to win a whole stretch; samplers that move one
+observation at a time need 4–7 times as many, the beam sampler 22 times.
+
+#### 9.8 Near the solution one matrix governs both algorithms
+
+![Rates](docs/figures/stochastic/s07_rates.png)
+
+The rate at which EM converges and the autocorrelation of the Gibbs sampler are both the fraction of
+missing information. Measured separately — the Jacobian of the EM map, a vector autoregression fitted
+to 58,000 sweeps — their five leading eigenvalues agree within 0.011 on the 16 problems with
+persistent states. Overlap is expensive for both, persistence makes it cheap. With independent,
+strongly overlapping states the information vanishes and EM stops converging, while the sampler goes
+on.
+
+#### 9.9 Far from the solution the start decides
+
+![Random starts](docs/figures/stochastic/s08_ladder.png)
+
+Five algorithms from the same 400 random starts. On eight states all follow the same curve for ten
+passes; then EM has arrived at the nearest maximum (55 % of the starts solved) and the samplers go on
+(95 % with the same number of states, 99 % with four spare ones). Stochastic EM draws the states too
+but sets unseen transitions to zero, which closes the ways out: 41 %, against 73 % when the
+transition rows are drawn as well.
+
+#### 9.10 Twelve processes with a known likelihood
+
+![Paths](docs/figures/stochastic/s09_processes.png)
+
+One path of every process, coloured by the true state, with its autocorrelation. Eight processes lie inside the
+model class: persistent, switching, cyclic with two states that look alike, a rare state, overlapping states, eight states,
+left to right, drawn from the HDP. Four lie outside: drifting transitions, semi-Markov dwell times, heavy-tailed and
+autocorrelated noise. Every process computes its own likelihood, so a learner is measured against the best possible
+prediction and not against another learner.
+
+#### 9.11 Who predicts best
+
+![Losses](docs/figures/stochastic/s10_losses.png)
+
+Fourteen learners, 240 data sets, loss in thousandths of a nat per observation. Textbook EM with BIC loses against the HDP
+sampler on 11 of the 12 processes. One pseudo-count per transition (filled marks) takes away the small differences and leaves
+the large ones: where BIC finds too few states (switching, rare, eight states, data from the HDP) and where the noise is not
+Gaussian. The sticky HDP has the smallest loss on six processes and the smallest geometric mean over all.
+
+#### 9.12 Where the differences come from
+
+![Anatomy](docs/figures/stochastic/s11_anatomy.png)
+
+(a) With the true number of states given, EM with one pseudo-count predicts as well as the average over a hundred posterior
+draws; a single draw loses up to 2.2 times as much. The sampler's lead in 9.11 is therefore its prior over the number of states and
+the way it searches, not the averaging. (b) The HDP spends 7 states on heavy tails and 14 on autocorrelated noise, BIC 4 and 7. (c)
+All learners with a sensible number of states imply nearly the same memory. (d) In computing time per independent draw the sticky and the
+blocked sampler lead.
+
+#### 9.13 More data
+
+![Length](docs/figures/stochastic/s12_length.png)
+
+From 100 to 10,000 observations. With little data the prior decides: at 100 observations the HDP sampler loses 322 mnat on the
+persistent process, EM + BIC 839 to 1,401. With enough data and the right model class EM catches up (1.4 against 2.5 mnat at
+10,000). On heavy-tailed noise three states never get below 135 mnat; the sampler keeps adding states and falls from 252 to 6.8.
+
+#### 9.14 Persistence against distance
+
+![Phase diagram](docs/figures/stochastic/s13_phase.png)
+
+49 combinations of how long states last and how far they are apart. One line divides the map: in the 24 cells where BIC finds
+all three states EM is as good as the sampler (−0.6 mnat on average), in the other 25 the sampler leads (+3.6 on average, up to
++16.3). The lead is largest along the border, where the third state already helps the prediction but not enough for BIC.
+
+#### 9.15 How sure is each of them
+
+![Coverage](docs/figures/stochastic/s14_coverage.png)
+
+How often a 90 % interval contains the true value. With 2,000 observations both are honest. With 200 nearly every EM fit puts an unseen
+transition to zero, where the likelihood has no curvature (crosses: share of fits without a zero). Holding the zeros fixed
+saves the intervals when the states are well apart (77 to 81 %), but not when they overlap (44 to 46 %). Credible intervals of means and
+spreads hold from the start; those of the self-transitions (dotted) show the pull of a flat prior.
+
+
+#### 9.16 An image drawn from a known tree of states
+
+![Synthetic tree image](docs/figures/stochastic/s15_tree_example.png)
+
+Three states run down the scales, from coarse (b) to fine (d), and set the size and the gain of every coefficient. The learner sees only the
+low-resolution image (a). From four training pairs the Gibbs sampler recovers the gain of every missing block nearly as well as an
+estimate that knows the true parameters (r.m.s. error 0.224 against 0.222); two states, the usual choice for wavelet trees, cannot (0.337).
+
+#### 9.17 Learning the tree
+
+![Learning curves on trees](docs/figures/stochastic/s16_tree_learning.png)
+
+The process matters more than the learner. Reading the coefficients as chains, as the method does, costs 0.044 dB and 14 mnat even with
+the true parameters, because every coarse coefficient is counted sixteen times; two states cost 0.20 dB. EM + BIC and the HDP
+sampler on the tree both come within 0.02 dB of the best possible estimate from a single pair of images, EM slightly closer.
+
+#### 9.18 What the states know about a photograph
+
+![States on photographs](docs/figures/stochastic/s17_photographs.png)
+
+(b) The details that a low-resolution image has lost, and (c, d) how large the learned tree and the learned chains expect them to be, from the
+low-resolution image alone. (e) Over 14 photographs the prediction of the tree is right within 25 % from 1 to 22 grey levels; two states
+are up to 1.9 times off, one Gaussian expects 12 everywhere. (f) Gibbs sampling and EM + BIC are equally good, the tree
+is ahead of the chains on 41 of 42 images.
+
+#### 9.19 The same models inside the interpolation
+
+![Complete method](docs/figures/stochastic/s19_complete.png)
+
+(a) Added to the learned filter, the predicted details change PSNR by less than 0.01 dB on 36 of 42 images: the states know the size of a
+detail, not its sign. (b) The filter does the work, 1.24 dB over bicubic interpolation when Gibbs sampling learns it and 1.22 dB with EM + BIC.
+
+#### 9.20 A filter from a few pairs
+
+![Small galleries](docs/figures/stochastic/s18_galleries.png)
+
+A hundred galleries, five engines. EM + BIC allows two or three amplitude levels for seven frequency bins and loses 0.47 dB with four training pairs;
+the Gibbs sampler follows the exact posterior and loses 0.10 dB; EM without a penalty on the number of levels loses nothing from three pairs on.
+With sixteen pairs only BIC still lags behind, by 0.05 dB.
+
+</details>
+
+
+## Reproduce every number
 
 ```bash
-python -m pip install -e "python[experiments]"
-python -m dwt_hdphmm interpolate data/test_images/camera.png camera_x2.png
-python -m dwt_hdphmm evaluate data/test_images/rocket.png --model models/dwt_hdphmm_bicubic_x2_foldA.npz
-python -m pytest python/tests -q
+python -m pip install -r python/requirements-lock.txt     # the exact versions behind the stored results
+python python/scripts/reproduce.py                        # recompute a random sample of every table and compare (10 min)
+python python/scripts/reproduce.py figures                # every figure and table from the stored results
+python python/scripts/reproduce.py all                    # every experiment from scratch (about 9 h on two cores)
 ```
 
-```python
-from dwt_hdphmm import Model, degrade, load_gray, psnr
-model = Model.load("models/dwt_hdphmm_bicubic_x2_foldA.npz")   # trained without 'camera'
-hr = load_gray("data/test_images/camera.png")
-print(psnr(hr, model(degrade(hr))))                            # 30.71 dB (bicubic: 29.90 dB)
-```
+Each run has its own random stream and can be repeated alone. The samplers give the same bits on every compiler and
+processor, and a [`Dockerfile`](Dockerfile) keeps the environment. [Chapter 19](docs/19_reproducibility.md) has the
+details, [`results/MANIFEST.csv`](results/MANIFEST.csv) lists for every stored file its command, seeds, run time and checksum, and
+the figures and tables that use it.
 
-**MATLAB** (base MATLAB, no toolboxes):
-
-```matlab
->> cd matlab; setup_paths
->> demo_quickstart        % 2x interpolation of 'camera'
->> demo_walkthrough       % the algorithm step by step
->> run_all_tests          % parity with Python, properties, smoke test
-```
-
-## How the method works
-
-| Step | What happens | Article | Documentation |
-|---|---|---|---|
-| 1 | LR–HR gallery of 10–50 pairs ("binary sets") | Sect. 2-A, Tables 5–6 | [data](data/README.md) |
-| 2 | Daub-8 in the frequency domain → symmetric 16-tap start, two-state seed (blue / red) | Figs. 3–5, Eq. (2) | [2.1–2.2](docs/02_methodology.md#21-the-symmetric-filter-bank-and-its-frequency-domain-coefficients) |
-| 3 | Highest-PSNR filter of each pair (Levenberg–Marquardt, exact Jacobian, Laplace precision) | Sect. 2-D | [2.4](docs/02_methodology.md#24-the-highest-psnr-filter-of-one-lrhr-pair) |
-| 4 | HDP-HMM over the frequency coefficients: CRP seating, blocked Gibbs cycle, tied states | Eqs. (1)–(10), Fig. 6 | [2.5–2.7](docs/02_methodology.md#25-the-hdp-hmm) |
-| 5 | Sequential learning: posterior of pair *j* → start of pair *j*+1; symmetrising step | Sect. 2-D | [2.8](docs/02_methodology.md#28-sequential-learning) |
-| 6 | Three-level 2D-DWT of the LR image with the learned filter bank | Fig. 1 | [2.3](docs/02_methodology.md#23-the-2d-dwt-as-matrices) |
-| 7 | Trans-band computation: spline along edges, curvature-preserving fit across them | Sect. 2-E, Figs. 7–8 | [2.9](docs/02_methodology.md#29-trans-band-computation-sect-2-e) |
-| 8 | Inter-scale HDP-HMM over the chains level 3 → 2 → 1 → 0 sets the level-0 gains | Sect. 2-C | [2.10](docs/02_methodology.md#210-inter-scale-dependency-model-sect-2-c) |
-| 9 | Inverse 2D-DWT with $`LL_0 = 2 \times`$ LR image | Figs. 2, 9 | [2.10](docs/02_methodology.md#210-inter-scale-dependency-model-sect-2-c) |
-
-Each step with its figure: [figure tour, group 1](#1-the-method-step-by-step).
-
-## Documentation
-
-| Document | Contents |
-|---|---|
-| [01 Problem and overview](docs/01_problem_and_overview.md) | interpolation as sub-band estimation, target regime, vocabulary of the article ↔ code |
-| [02 Methodology](docs/02_methodology.md) | the mathematics of every stage, with block diagrams |
-| [03 Algorithm walkthrough](docs/03_algorithm_walkthrough.md) | the algorithm step by step on the test images, every figure explained |
-| [04 Implementation details](docs/04_implementation_details.md) | article → code map, 16 design decisions, hyper-parameters, numerics, file formats, parity |
-| [05 Innovation](docs/05_innovation.md) | contributions of the method and of this implementation, findings |
-| [06 Experiments and ablation](docs/06_experiments_and_ablation.md) | protocol, results, ablation, edge-phase analysis, gallery size, sampling budget, degradation, runtime, published results |
-| [07 Python guide](docs/07_python_guide.md) | installation, command line, API, training, reproduction |
-| [08 MATLAB guide](docs/08_matlab_guide.md) | functions, demos, tests |
-| [09 Tests and smoke tests](docs/09_smoke_tests.md) | what every test checks |
-| [10 Gibbs sampling](docs/10_gibbs_sampling.md) | Gibbs sampling on three side examples (correlated Gaussian, label switching, FFBS vs single-site), the workflow of the filter learner, test runs: multi-chain diagnostics, truncation, prior sensitivity, inter-scale budget |
-| [11 Dirichlet processes](docs/11_dirichlet_processes.md) | Dirichlet distribution, stick breaking, CRP, DP mixture, HDP, Chinese restaurant franchise, CRT distribution, weak limit, HDP-HMM prior — each with a numerical example |
-| [12 Wavelets and filter design](docs/12_wavelets_and_filter_design.md) | cascade algorithm, vanishing moments and symmetry, frequency tiling, sub-band statistics, sparse approximation; coefficient design, PSNR landscapes, ramps and noise gain, distortion and alias, degradation-specific designs |
-| [13 Effect gallery](docs/13_effect_gallery.md) | ten further test images: results stage by stage, MTF, grating modulation, radial spectra, where and why the method loses |
-| [14 Inference engines](docs/14_inference_engines.md) | the inference problem of the filter learner; exact posterior by enumeration; MCMC (repository sampler, FFBS, particle Gibbs, direct assignment, beam, split–merge); EM, hard EM, small-variance asymptotics; mean-field, stochastic and memoized VB; checkpoints, API, tests |
-| [15 Inference comparison](docs/15_inference_comparison.md) | all engines on pilot galleries, nested galleries, four simulated scenarios and five synthetic image galleries: accuracy against cost, per-image PSNR, calibration, mixing, bank size, variational objectives, SVA penalty path, per-pair influence, image-level error against the truth |
-
-Block diagrams: [workflow](docs/diagrams/pipeline_overview.png) ·
-[filter bank and trans-band](docs/diagrams/filter_bank.png) ·
-[HDP-HMM graphical model](docs/diagrams/hdp_hmm_graphical_model.png) ·
-[blocked Gibbs sweep](docs/diagrams/blocked_gibbs_cycle.png) ·
-[two-state model](docs/diagrams/two_state_model.png) ·
-[sequential learning](docs/diagrams/sequential_learning.png) ·
-[Gibbs workflow](docs/diagrams/gibbs_workflow.png) ·
-[from the Dirichlet distribution to the HDP-HMM](docs/diagrams/dp_hierarchy.png) ·
-[coefficient design](docs/diagrams/filter_design_workflow.png)
-(SVG next to each PNG, Graphviz sources of the flow diagrams).
-
-## Published results of the article
-
-The article evaluates 18 standard test images (Table 1) against twelve interpolation methods.
-Its tables are transcribed in [`paper_results/`](paper_results) (Tables 1–6); the means below are
-computed from that transcription. They are the article's numbers, on the article's images, and
-are not directly comparable with the measurements above, which use a different, redistributable
-image set.
-
-<!-- BEGIN:paper_table2 -->
-| Method (paper, Table 2, mean of 18 images) | PSNR | SSIM | FSIM | images with best PSNR |
-|---|---|---|---|---|
-| NEDI | 29.43 | 0.8436 | 0.9600 | 0 |
-| LAZA | 29.57 | 0.8421 | 0.9544 | 0 |
-| DFDF | 29.96 | 0.8439 | 0.9592 | 0 |
-| ICBI | 29.69 | 0.8406 | 0.9585 | 0 |
-| INEDI | 30.13 | 0.8519 | 0.9619 | 0 |
-| RLLR | 30.51 | 0.8611 | 0.9629 | 0 |
-| IGBLP | 30.87 | 0.8569 | 0.9673 | 6 |
-| EGTSA | 30.42 | 0.8358 | 0.9557 | 1 |
-| HBE | 30.28 | 0.8453 | 0.9572 | 0 |
-| ACTB | 29.83 | 0.8291 | 0.9506 | 0 |
-| EBMS | 30.22 | 0.8368 | 0.9501 | 0 |
-| IGCB | 30.30 | 0.8482 | 0.9526 | 0 |
-| Proposed | 31.11 | 0.8761 | 0.9651 | 11 |
-<!-- END:paper_table2 -->
-
-## Repository structure
+<details>
+<summary><b>Repository structure</b></summary>
 
 ```text
-python/dwt_hdphmm/   Python package (filters, DWT, HDP-HMM, filter learning, inference engines, trans-band, inter-scale, metrics, CLI)
-python/tests/        105 pytest tests
-python/scripts/      experiments, figures, diagrams, tables, golden vectors, test-image export
+notebooks/           three notebooks for the browser
+python/dwt_hdphmm/   Python package: filters, DWT, HDP-HMM, filter learning, trans-band and inter-scale model, inference engines;
+                     stochastic/ holds the samplers, EM, the synthetic processes and the benchmark (C kernel)
+python/tests/        152 tests
+python/scripts/      experiments, figures, diagrams, tables, notebooks, reproduce.py
 matlab/              MATLAB implementation, demos and parity tests
-models/              pre-trained models (.npz / .mat)
-data/test_images/    16 test images + 10 extended test images (CC0 / public domain / generated)
-data/synthetic/      32 generated images of the synthetic galleries (chapter 15) + manifest.csv
-results/             measured results (CSV; results/inference/: engine runs, per-image diagnostics, checkpoints
-                     of the pilot folds, the synthetic galleries and the simulated problems)
+models/              trained models (.npz, .mat)
+data/test_images/    16 test images and 10 further ones (CC0, public domain or generated)
+data/synthetic/      32 generated images of the synthetic galleries
+results/             measured results (CSV and NPZ), manifest and environment
 paper_results/       Tables 1–6 of the article (CSV)
-docs/                documentation, figures, block diagrams
+docs/                nineteen chapters, figures, block diagrams
 ```
 
-## Reproducing everything
+</details>
 
-```bash
-python python/scripts/run_experiments.py all   # results/*.csv (about an hour on one core)
-python python/scripts/make_figures.py          # docs/figures
-python python/scripts/make_diagrams.py         # docs/diagrams (Graphviz)
-python python/scripts/make_tables.py           # tables of this README and of docs/
-python python/scripts/make_golden.py           # MATLAB parity vectors
-python python/scripts/run_gibbs_runs.py all    # Gibbs-sampler test runs (chapter 10)
-python python/scripts/figures_gibbs.py         # chapter 10 figures
-python python/scripts/figures_dp.py            # chapter 11 figures
-python python/scripts/figures_wavelets.py      # chapter 12 figures
-python python/scripts/figures_effects.py       # chapter 13 figures
-python python/scripts/prepare_test_images.py --synthetic-only   # data/synthetic (the synthetic galleries)
-python python/scripts/run_inference.py all     # inference engines compared (chapter 15, about 50 min on two cores)
-python python/scripts/figures_inference.py     # chapter 14-15 figures (18)
-```
+## Contributing
+
+New learners, new processes, other images, questions: all welcome. [CONTRIBUTING.md](CONTRIBUTING.md) has tasks for an afternoon, for a few days
+and for a research project. If the repository is useful to you, a star helps others to find it.
 
 ## Citation
 

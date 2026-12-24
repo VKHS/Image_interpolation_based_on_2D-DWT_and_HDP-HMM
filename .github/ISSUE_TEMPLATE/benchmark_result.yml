@@ -1,0 +1,20 @@
+name: A result for the benchmark
+description: Your learner on the twelve synthetic processes
+labels: [benchmark]
+body:
+  - type: input
+    attributes:
+      label: Learner
+      description: Its name and, if there is one, the paper or package it comes from
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Table
+      description: What `python -m dwt_hdphmm.stochastic.benchmark your_file.py:your_learner` prints
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Code
+      description: The learner, or a link to it

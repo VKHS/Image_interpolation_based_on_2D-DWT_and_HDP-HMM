@@ -14,7 +14,10 @@ abstract: >-
   golden-vector parity tests, block diagrams, figures, an ablation study,
   multi-chain sampler diagnostics, side examples on Gibbs sampling, Dirichlet
   processes and wavelet filter design, an effect gallery on ten further test
-  images, and smoke tests.
+  images, fifteen inference engines measured against the exact posterior, a
+  study of Gibbs sampling and EM as stochastic processes (exact Markov-chain
+  analysis, twelve synthetic processes, hidden Markov trees of wavelet
+  coefficients), and smoke tests.
 authors:
   - family-names: "Khalili Sadaghiani"
     given-names: "Abdolvahab"
@@ -23,8 +26,8 @@ authors:
 repository-code: "https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM"
 url: "https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM"
 license: MIT
-version: "1.1.0"
-date-released: "2026-11-26"
+version: "1.2.0"
+date-released: "2026-12-24"
 keywords:
   - image interpolation
   - super-resolution
@@ -33,6 +36,9 @@ keywords:
   - hierarchical Dirichlet process
   - HDP-HMM
   - Gibbs sampling
+  - EM algorithm
+  - Markov chain mixing
+  - hidden Markov trees
   - Bayesian nonparametrics
 references:
   - type: article

@@ -21,13 +21,15 @@ from pathlib import Path
 
 import numpy as np
 import scipy.io as sio
+from PIL import Image
 
 from .dwt import idwt2, wavedec2
 from .filter_learning import FilterLearningConfig, FilterLearningResult, learn_filter
 from .filters import half_to_full, qmf
 from .hdphmm import HDPHMMState
-from .imageio_utils import degrade, to_uint8_range
+from .imageio_utils import degrade, rgb_to_ycbcr, to_uint8_range, ycbcr_to_rgb
 from .interscale import InterscaleConfig, InterscaleModel, OrientationModel, predict_details, train_interscale
+from .resize import imresize
 from .rng import PortableRNG
 from .transband import ORIENTATIONS
 
@@ -128,6 +130,11 @@ class Model:
             np.savez(path, **d)
 
     @staticmethod
+    def pretrained() -> "Model":
+        """The general-purpose model that comes with the package: 30 pairs from fourteen photographs, bicubic degradation."""
+        return Model.load(Path(__file__).with_name("data") / "dwt_hdphmm_bicubic_x2.npz")
+
+    @staticmethod
     def load(path: str | Path) -> "Model":
         path = Path(path)
         if path.suffix == ".mat":
@@ -161,6 +168,44 @@ class Model:
                                             samples, float(np.asarray(get(f"{name}_const_gain")).squeeze()),
                                             [], [])
         return Model(np.ravel(get("c")), InterscaleModel(orient, cfg.interscale), cfg)
+
+
+def interpolate_image(model: Model, im: np.ndarray) -> np.ndarray:
+    """2x interpolation of a grayscale (H x W) or colour (H x W x 3) image on the 0..255 scale, any size."""
+    R, C = im.shape[:2]                                                # three exact DWT levels need multiples of 8
+    pad = ((0, (-R) % 8), (0, (-C) % 8)) + (((0, 0),) if im.ndim == 3 else ())
+    im = np.pad(im, pad, mode="symmetric")
+    if im.ndim == 2:
+        out = model(im)
+    else:
+        ycc = rgb_to_ycbcr(im)
+        chroma = [imresize(ycc[..., k], 2.0, "bicubic") for k in (1, 2)]
+        out = to_uint8_range(ycbcr_to_rgb(np.stack([model.interpolate(ycc[..., 0]), *chroma], axis=-1)))
+    return out[: 2 * R, : 2 * C]
+
+
+def upscale(image, save_to: str | Path | None = None, model: Model | None = None) -> np.ndarray:
+    """Double the size of an image with the learned filter bank.
+
+    >>> upscale("photo.jpg", "photo_x2.png")       # from file to file
+    >>> big = upscale(array)                       # (H, W) or (H, W, 3), 0 ... 255
+
+    ``image`` is a file name, a PIL image or an array.  Colour images are interpolated in YCbCr: the luminance with the
+    model, the chrominance with bicubic interpolation.  Returns the uint8 array and writes it when ``save_to`` is given.
+    """
+    if isinstance(image, (str, Path)):
+        image = Image.open(image)
+    if isinstance(image, Image.Image):
+        image = image.convert("L" if image.mode in ("1", "L", "LA", "I", "I;16", "F") else "RGB")
+    x = np.asarray(image, dtype=np.float64)
+    if x.ndim == 3 and x.shape[2] == 4:
+        x = x[..., :3]
+    if x.ndim not in (2, 3) or (x.ndim == 3 and x.shape[2] != 3):
+        raise ValueError(f"expected an (H, W) or (H, W, 3) image, got shape {x.shape}")
+    out = interpolate_image(model or Model.pretrained(), x).astype(np.uint8)
+    if save_to is not None:
+        Image.fromarray(out).save(save_to)
+    return out
 
 
 def make_pairs(hr_images, degradation: str = "bicubic"):

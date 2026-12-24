@@ -52,3 +52,24 @@ def test_training_is_reproducible(tiny_model):
     other.seed = 99
     m3 = train(pairs, other)
     assert m3.filter_result.alpha_trace != model.filter_result.alpha_trace
+
+
+def test_upscale_accepts_files_arrays_and_any_size(tmp_path):
+    from PIL import Image
+
+    from dwt_hdphmm import Model, load_gray, upscale
+    from dwt_hdphmm.datasets import IMAGE_DIR, ROOT
+    model = Model.pretrained()
+    stored = Model.load(ROOT / "models" / "dwt_hdphmm_bicubic_x2.npz")
+    assert np.array_equal(model.c, stored.c)                           # the copy inside the package is the published model
+    x = load_gray(IMAGE_DIR / "camera.png")[:64, :80]
+    assert np.array_equal(upscale(x), model(x).astype(np.uint8))
+    assert upscale(x[:37, :51]).shape == (74, 102)                     # sizes that are not multiples of 8
+    Image.fromarray(x.astype(np.uint8)).save(tmp_path / "a.png")
+    out = upscale(tmp_path / "a.png", tmp_path / "b.png", model)
+    assert np.array_equal(np.asarray(Image.open(tmp_path / "b.png")), out)
+    rgb = np.stack([x, x, x], axis=-1)
+    big = upscale(rgb)
+    assert big.shape == (128, 160, 3) and np.abs(big[..., 0].astype(int) - upscale(x).astype(int)).max() <= 1      # grey stays grey
+    with pytest.raises(ValueError):
+        upscale(np.zeros((8, 8, 2)))

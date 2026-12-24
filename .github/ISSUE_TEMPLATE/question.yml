@@ -1,0 +1,9 @@
+name: Question or idea
+description: About the method, the study, or something you would like to build on it
+labels: [question]
+body:
+  - type: textarea
+    attributes:
+      label: Your question or idea
+    validations:
+      required: true

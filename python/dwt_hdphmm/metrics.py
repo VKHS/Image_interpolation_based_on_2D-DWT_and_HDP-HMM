@@ -35,7 +35,7 @@ def mse(a: np.ndarray, b: np.ndarray, mask: np.ndarray | None = None) -> float:
     d = np.asarray(a, dtype=np.float64) - np.asarray(b, dtype=np.float64)
     if mask is not None:
         d = d[mask]
-    return float(np.mean(d * d))
+    return float(np.mean(d * d)) if d.size else float("nan")           # an image without edges has no EPSNR
 
 
 def psnr(ref: np.ndarray, test: np.ndarray, peak: float = PEAK, mask: np.ndarray | None = None) -> float:

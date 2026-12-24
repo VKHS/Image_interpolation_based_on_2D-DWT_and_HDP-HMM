@@ -3,12 +3,25 @@
 ## 7.1 Installation
 
 Python 3.9 or newer; NumPy, SciPy and Pillow for the package, pandas, matplotlib and pytest for the
-experiments, figures and tests. From the repository root:
+experiments, figures and tests. The package alone, without cloning:
+
+```bash
+pip install "git+https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM#subdirectory=python"
+```
+
+To work with the repository, from its root:
 
 ```bash
 python -m pip install -e "python[experiments]"
-python -m pytest python/tests -q            # 105 tests, about 80 s
+python -m pytest python/tests -q            # 152 tests, about 3 min
 ```
+
+`python/requirements-lock.txt` has the exact versions behind the stored results ([chapter 19](19_reproducibility.md)). Three notebooks
+in [`notebooks/`](../notebooks) run in the browser with Colab and show the parts of Sect. 7.3 at work.
+
+The samplers of chapters 16–18 (`dwt_hdphmm.stochastic`) run in a small C kernel that is compiled on first
+use with `cc`, `gcc` or `clang`; without a C compiler that sub-package raises an error that says so, its
+tests are skipped, and the rest of the package works unchanged.
 
 The editable install keeps the package next to the bundled images and models, which the
 command line and `dwt_hdphmm.datasets` find relative to the repository. Without installing,
@@ -44,6 +57,17 @@ exact DWT levels) and crops the result. The default model is
 `models/dwt_hdphmm_bicubic_x2.npz`, trained on 30 pairs from all fourteen bundled photographs.
 
 ## 7.3 Library
+
+**In one line.** `upscale` takes a file, a PIL image or an array, grey or colour, of any size:
+
+```python
+from dwt_hdphmm import upscale
+
+upscale("photo.jpg", "photo_x2.png")                   # from file to file
+big = upscale(array)                                   # (H, W) or (H, W, 3), 0..255 -> uint8, twice the size
+```
+
+**Step by step.**
 
 ```python
 import numpy as np
@@ -113,6 +137,52 @@ post = run("split-merge", problem)
 print(SI.image_diagnostics(post.amp_mean, SI.test_names("DL")))
 ```
 
+**Hidden Markov models for your own sequences.** `GibbsHMM` learns the number of states with a hierarchical
+Dirichlet process, `EMHMM` fits by EM with restarts and chooses it by BIC. Both take one sequence `(T,)`,
+several `(N, T)` or a list of sequences of different length, with `NaN` for missing values:
+
+```python
+from dwt_hdphmm.stochastic import EMHMM, GibbsHMM, plot_states
+
+model = GibbsHMM(seed=1).fit(y)
+print(model)                                         # number of states, means, spreads, how long they last
+model.predict(y_new), model.predict_proba(y_new)     # most probable state; probabilities of the states
+model.score(y_new)                                   # log predictive density per observation, averaged over the posterior
+model.n_states_posterior_, model.rhat_               # posterior of the number of states; do the chains agree?
+em = EMHMM(n_states="bic").fit(y)                    # the same attributes; em.bic_ has the criterion for every K
+plot_states(y, model.states_)
+```
+
+`GibbsHMM` runs four chains, two from k-means clusters and two from a single state, and leaves out a chain that never
+reaches the likelihood of the best one: on a process whose states show only in their order, half of the chains that
+start from one state stay there (`model.stuck_` names them).
+
+**The benchmark.** `python -m dwt_hdphmm.stochastic.benchmark my_file.py:my_learner` scores any learner on the twelve
+processes of [chapter 17](17_gibbs_against_em.md) and prints it beside the stored ones; `benchmark.score`, `evaluate` and `leaderboard` do the
+same from Python. See [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+**Gibbs sampling and EM on sequences and trees** ([chapters 16](16_gibbs_as_a_stochastic_process.md),
+[17](17_gibbs_against_em.md) and [18](18_wavelet_trees_and_images.md)). One interface for six samplers, EM,
+stochastic EM and hard EM on any forest:
+
+```python
+from dwt_hdphmm.stochastic import KernelRNG, Observations, Prior, em_fit, gibbs
+from dwt_hdphmm.stochastic import processes, metrics
+
+p = processes.make("persistent")                     # one of twelve synthetic processes
+s = p.sample(KernelRNG(1))                           # s.Y (sequences), s.Z (states), exact likelihood and posterior
+obs, prior = Observations.sequences(s.Y), Prior.scaled(s.Y.ravel())
+run = gibbs(obs, "blocked", 20, prior, 2000, 1000, 10, KernelRNG(2))   # single-site | sticky | direct | beam | finite
+fit = em_fit(obs, 4, prior, KernelRNG(3))            # mode="em" | "stochastic" | "hard"
+new = Observations.sequences(p.sample(KernelRNG(4)).Y)
+print(metrics.predictive_loss(new, run.theta), metrics.predictive_loss(new, fit.theta))   # nats per observation
+
+from dwt_hdphmm.stochastic.chain import PartitionChain, log_target     # the filter learner's sampler as a matrix
+from dwt_hdphmm.inference.pilot import fold_problem
+ch = PartitionChain(log_target(fold_problem("A")))
+print(ch.second_systematic(), ch.mixing_time(0.1))   # second eigenvalue, sweeps to distance 0.1 from the worst start
+```
+
 **Building blocks.**
 
 ```python
@@ -131,6 +201,9 @@ c, sse, cov = lm_fit(lr, hr, daub8_start())   # highest-PSNR filter of one pair
 
 ## 7.4 Reproducing the results, tables and figures
 
+`python python/scripts/reproduce.py` checks a random sample of the stored results in about ten minutes, and
+`reproduce.py all` runs everything below in order; [chapter 19](19_reproducibility.md) describes both.
+
 ```bash
 python python/scripts/prepare_test_images.py      # only to re-export the test images (needs scikit-image)
 python python/scripts/run_experiments.py all      # main, ablation, gallery, sweeps, degradation -> results/*.csv
@@ -138,19 +211,23 @@ python python/scripts/make_figures.py             # docs/figures/*.png
 python python/scripts/make_diagrams.py            # docs/diagrams/* (needs Graphviz 'dot')
 python python/scripts/make_tables.py              # fills the result tables of README.md and docs/
 python python/scripts/make_golden.py              # matlab/tests/golden/*.mat for the MATLAB parity tests
-python python/scripts/run_gibbs_runs.py all       # Gibbs-sampler test runs -> results/gibbs_*.csv (about 20 min)
+python python/scripts/run_gibbs_runs.py all       # Gibbs-sampler test runs -> results/gibbs_*.csv (about 5 min)
 python python/scripts/figures_gibbs.py            # docs/figures/gibbs/*.png   (chapter 10)
 python python/scripts/figures_dp.py               # docs/figures/dp/*.png      (chapter 11)
 python python/scripts/figures_wavelets.py         # docs/figures/wavelets/*.png (chapter 12)
 python python/scripts/figures_effects.py          # docs/figures/effects/*.png (chapter 13)
-python python/scripts/run_inference.py all        # inference-engine comparison -> results/inference/ (about 40 min, 2 cores)
+python python/scripts/run_inference.py all        # inference-engine comparison -> results/inference/ (about 50 min, 2 cores)
 python python/scripts/figures_inference.py        # docs/figures/inference/*.png (chapters 14-15)
+python python/scripts/run_stochastic.py all       # stochastic-process study -> results/stochastic/ (about 7 h, 2 cores)
+python python/scripts/figures_stochastic.py       # docs/figures/stochastic/*.png (chapters 16-18)
+python python/scripts/make_media.py               # docs/media/* (animations and pictures of the front page)
+python python/scripts/make_notebooks.py           # notebooks/*.ipynb, executed
 ```
 
 `run_experiments.py` caches the trained models of the five folds in `results/cache/` (not
-versioned); a complete run takes about an hour on one CPU core (main comparison 3 min, ablation
-5 min, gallery size 35 min, sampling budget 10 min, degradation 2 min, extended set 1 min).
-Single studies run with `run_experiments.py main|ablation|gallery|sweeps|degradation|extended|stages`.
+versioned); a complete run takes about an hour on one CPU core (main comparison 4 min, ablation
+5 min, gallery size 25 min, sampling budget 12 min, degradation 3 min, extended set 2 min).
+Single studies run with `run_experiments.py main|ablation|gallery|sweeps|degradation|extended|stages`; `models` writes the bundled models.
 The figure scripts of chapters 10–13 take one or more figure names (`figures_wavelets.py w07 w08`).
 
 | Script | Output |
@@ -170,3 +247,8 @@ The figure scripts of chapters 10–13 take one or more figure names (`figures_w
 | `run_gibbs_runs.py truncation` / `prior` | `results/gibbs_truncation.csv`, `gibbs_prior_sensitivity.csv` |
 | `run_gibbs_runs.py hmm` | `results/gibbs_hmm_samplers.csv` — FFBS against single-site updates on a synthetic HMM |
 | `run_gibbs_runs.py interscale` | `results/gibbs_interscale_budget.csv` — inter-scale sampler, 150 against 600 sweeps |
+| `run_stochastic.py validate` | `results/stochastic/validation_exact.csv`, `validation_sbc.csv` — five samplers against exact partition laws and by simulation-based calibration |
+| `run_stochastic.py chain \| chaintv \| anneal` | `chain_spectrum.csv`, `chain_coexistence.csv`, `chain_ridge.csv`, `chain_clt*.csv/npz`, `chain_temperature.csv`, `chain_tv.csv`, `chain_annealing.csv` — the filter learner's sampler as a Markov chain on 877 partitions |
+| `run_stochastic.py rates \| ladder \| noise \| escape` | `em_gibbs_rates.csv`, `ladder.csv`, `ladder_traces.npz`, `ladder_noise.csv`, `escape.csv`, `escape_jumps.csv` — EM and Gibbs near a maximum, from random starts, with parts of the noise switched off, and out of a wrong mode |
+| `run_stochastic.py processes \| smoothing \| length \| phase \| coverage` | `processes.csv`, `process_truth.csv`, `process_traces.npz`, `processes_smoothing.csv`, `length.csv`, `phase.csv`, `coverage.csv` — twelve learners on twelve synthetic processes, EM with one pseudo-count, the same along data length, persistence and distance; credible against Wald intervals |
+| `run_stochastic.py trees \| images \| galleries` | `tree_truth.csv`, `tree_runs.csv`, `tree_example.npz`, `image_methods.csv`, `image_trees.csv`, `image_reliability.csv`, `image_maps.npz`, `galleries.csv`, `gallery_reference.csv`, `gallery_problems.npz` — wavelet trees, 42 test images, a hundred small galleries |

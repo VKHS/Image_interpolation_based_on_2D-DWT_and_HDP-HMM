@@ -4,22 +4,38 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dwt-hdphmm"
-version = "1.0.0"
-description = "Image interpolation based on 2D-DWT and HDP-HMM (reference implementation)"
+version = "1.2.0"
+description = "Image interpolation based on 2D-DWT and HDP-HMM: learned wavelet filter banks, HDP-HMM Gibbs samplers and EM"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Abdolvahab Khalili Sadaghiani" }]
+keywords = ["image interpolation", "super-resolution", "wavelet", "filter bank", "HDP-HMM", "hidden Markov model", "Gibbs sampling",
+            "MCMC", "EM algorithm", "Bayesian nonparametrics", "Dirichlet process"]
+classifiers = ["Development Status :: 4 - Beta", "Intended Audience :: Science/Research", "Programming Language :: Python :: 3",
+               "Programming Language :: C", "Topic :: Scientific/Engineering :: Artificial Intelligence",
+               "Topic :: Scientific/Engineering :: Image Processing", "Topic :: Scientific/Engineering :: Mathematics"]
 dependencies = ["numpy>=1.21", "scipy>=1.8", "pillow>=9.0"]
 
 [project.optional-dependencies]
 experiments = ["pandas>=1.4", "matplotlib>=3.5", "scikit-image>=0.19", "pytest>=7"]
+notebooks = ["matplotlib>=3.5", "nbformat>=5", "nbclient>=0.7", "ipykernel>=6"]
 
 [project.scripts]
 dwt-hdphmm = "dwt_hdphmm.cli:main"
 
 [tool.setuptools]
-packages = ["dwt_hdphmm"]
+include-package-data = false
+packages = ["dwt_hdphmm", "dwt_hdphmm.examples", "dwt_hdphmm.examples.learners", "dwt_hdphmm.inference", "dwt_hdphmm.stochastic"]
+
+[tool.setuptools.package-data]
+"dwt_hdphmm" = ["data/*.npz"]
+"dwt_hdphmm.stochastic" = ["_kernel.c", "benchmark_reference.csv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[project.urls]
+Homepage = "https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM"
+Documentation = "https://github.com/VKHS/Image_interpolation_based_on_2D-DWT_and_HDP-HMM/tree/main/docs"
+Article = "https://doi.org/10.1007/s10044-022-01057-4"
