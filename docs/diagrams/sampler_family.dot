@@ -1,0 +1,40 @@
+digraph fam {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; nodesep=0.24; ranksep=0.40; newrank=true; compound=true;
+  label=<<B>One sweep of the sampler family</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">all variants share one C kernel; they differ in how the states are drawn and in how the infinite state space is handled</FONT>>;
+  labelloc=t; fontsize=13;
+  start [fillcolor="#f4f4f4", label=<<B>state of the chain</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">z, β, π₀, Π, (μₖ, σₖ²), S = α + κ, ρ, γ</FONT>>];
+  temp [fillcolor="#fdeee5", color="#f47230", label=<<B>temperature (blocked family)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">likelihood raised to the power b;  annealing: b = 0.02 → 1;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">tempering: replicas at b = 1, 0.6, 0.36, … swap their states</FONT>>];
+  subgraph cluster_z { label=<<B>1  states z</B>>; style="rounded"; color="#257de0"; fontcolor="#257de0"; fontsize=11;
+    { rank=same;
+    z1 [fillcolor="#e8f1fc", color="#257de0", label=<<B>blocked · sticky · finite</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">upward pass, then all states</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">drawn from the roots down</FONT>>];
+    z2 [fillcolor="#e8f1fc", color="#257de0", label=<<B>single-site</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">one node at a time given its</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">parent and its children</FONT>>];
+    z3 [fillcolor="#e8f1fc", color="#257de0", label=<<B>direct assignment</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">one node at a time; Π and (μ, σ²)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">integrated out, new states from β</FONT>>];
+    z4 [fillcolor="#e8f1fc", color="#257de0", label=<<B>beam</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">random slices uᵢ below Π leave finitely</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">many moves; then as blocked</FONT>>]; }
+    z1 -> z2 -> z3 -> z4 [style=invis];
+  }
+  { rank=same; temp -> start [style=invis]; }
+  temp -> z2 [lhead=cluster_z, style=dashed, color="#f47230"]; start -> z3 [lhead=cluster_z];
+  tab [label=<<B>2  tables</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">mⱼₖ from the transition counts nⱼₖ</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(Chinese restaurant franchise)</FONT>>];
+  ovr [fillcolor="#efecfc", color="#6a4ce2", label=<<B>sticky only: overrides</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">tables that owe their dish</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">to the self-transition bias</FONT>>];
+  hyp [label=<<B>3  concentrations</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">S, γ by auxiliary variables;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">sticky: ρ ~ Beta</FONT>>];
+  z2 -> tab [ltail=cluster_z]; tab -> ovr [constraint=false]; tab -> hyp; ovr -> hyp;
+  z4 -> ovr [style=invis];
+  { rank=same; tab; ovr; }
+  beta [label=<<B>4  global weights β</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">weak limit: Dir(γ/K + mₖ)</FONT>>];
+  bet2 [fillcolor="#efecfc", color="#6a4ce2", label=<<B>direct, beam: exact HDP</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Dir(m₁, m₂, …, γ), the rest</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">broken off when it is needed</FONT>>];
+  row [label=<<B>5  transition rows</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Πⱼ ~ Dir(S((1−ρ)β + ρδⱼ) + nⱼ)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">finite: Dir(1 + nⱼ), no steps 2–4</FONT>>];
+  emi [label=<<B>6  emissions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">(μₖ, σₖ²) ~ NIG,  leaves (aₖ, sₖ²) ~ NIG</FONT>>];
+  keep [fillcolor="#e7f5ea", color="#008a17", label=<<B>draw kept</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">after burn-in, thinned</FONT>>];
+  hyp -> beta; hyp -> bet2; beta -> row; bet2 -> row;
+  { rank=same; beta; bet2; }
+  { rank=same; row; emi; keep; }
+  row -> emi -> keep;
+  emi -> start [label=" next sweep", constraint=false, color="#257de0", fontcolor="#257de0", style=dashed];
+}

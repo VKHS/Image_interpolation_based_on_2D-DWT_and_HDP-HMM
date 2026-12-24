@@ -1,0 +1,56 @@
+digraph study {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.16; ranksep=0.42; newrank=true;
+  label=<<B>Gibbs sampling and EM as stochastic processes: seven stages, from exact laws to images</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">system → computation → measurement;  chapter 16: stages 0–2,  chapter 17: stages 2–4,  chapter 18: stages 5–6</FONT>>;
+  labelloc=t; fontsize=13;
+  
+  s0 [fillcolor="#e8f1fc", color="#257de0", width=2.35, label=<<B>Stage 0</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Validation</FONT>>];
+  a0 [fillcolor="#f4f4f4", width=2.75, label=<<B>Small forests</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">7 nodes, 877 partitions;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">30 and 42 nodes, drawn from the prior</FONT>>];
+  b0 [width=2.95, label=<<B>5 samplers against exact laws</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">4 × 250,000 sweeps on every forest;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">2,000 prior draws per sampler and forest</FONT>>];
+  c0 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<distance to the exact law<BR/>calibration of the ranks>];
+  s0 -> a0 -> b0 -> c0;
+  s1 [fillcolor="#e8f1fc", color="#257de0", width=2.35, label=<<B>Stage 1</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">The sampler as a Markov chain</FONT>>];
+  a1 [fillcolor="#f4f4f4", width=2.75, label=<<B>Filter learner</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">68 galleries and simulated problems;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">two levels at any distance, J = 2 … 500</FONT>>];
+  b1 [width=2.95, label=<<B>877 × 877 transition matrices</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">computed, not simulated;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">powers b = 1/64 … 64 of the likelihood</FONT>>];
+  c1 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<spectrum, mixing and hitting times<BR/>error bars, coexistence of modes>];
+  s1 -> a1 -> b1 -> c1;
+  s2 [fillcolor="#efecfc", color="#6a4ce2", width=2.35, label=<<B>Stage 2</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Gibbs and EM on one recursion</FONT>>];
+  a2 [fillcolor="#f4f4f4", width=2.75, label=<<B>Known sequences</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">24 two-state problems;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">four and eight states</FONT>>];
+  b2 [width=2.95, label=<<B>EM rate matrix, Gibbs autocorrelation</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">400 starts × 5 algorithms;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">escape from one state, 8 schemes</FONT>>];
+  c2 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<speed near the solution<BR/>share of starts that reach it>];
+  s2 -> a2 -> b2 -> c2;
+  s3 [fillcolor="#fdeee5", color="#f47230", width=2.35, label=<<B>Stage 3</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Twelve synthetic processes</FONT>>];
+  a3 [fillcolor="#f4f4f4", width=2.75, label=<<B>Inside and outside the model</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">20 data sets of each process,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">exact likelihood known</FONT>>];
+  b3 [width=2.95, label=<<B>7 Gibbs learners, 7 EM learners</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">same data, same prior,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">new sequences for the test</FONT>>];
+  c3 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<excess predictive loss, states,<BR/>memory of the process, cost>];
+  s3 -> a3 -> b3 -> c3;
+  s4 [fillcolor="#fdeee5", color="#f47230", width=2.35, label=<<B>Stage 4</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Regimes</FONT>>];
+  a4 [fillcolor="#f4f4f4", width=2.75, label=<<B>One factor at a time</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">n = 100 … 10,000;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">persistence × distance of the states</FONT>>];
+  b4 [width=2.95, label=<<B>Gibbs and EM along the axes</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">intervals: credible against Wald,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">2,700 data sets</FONT>>];
+  c4 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<learning curves, phase maps,<BR/>coverage of the intervals>];
+  s4 -> a4 -> b4 -> c4;
+  s5 [fillcolor="#e7f5ea", color="#008a17", width=2.35, label=<<B>Stage 5</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Synthetic wavelet trees</FONT>>];
+  a5 [fillcolor="#f4f4f4", width=2.75, label=<<B>Hidden Markov trees</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">known states and gains,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">J = 1 … 16 training pairs</FONT>>];
+  b5 [width=2.95, label=<<B>trees and chains, Gibbs and EM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">against the Bayes estimator</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">with the true parameters</FONT>>];
+  c5 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<PSNR, gains, loss of the<BR/>level-0 coefficients>];
+  s5 -> a5 -> b5 -> c5;
+  s6 [fillcolor="#e7f5ea", color="#008a17", width=2.35, label=<<B>Stage 6</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">Images</FONT>>];
+  a6 [fillcolor="#f4f4f4", width=2.75, label=<<B>Photographs and synthetic images</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">10 folds, 42 test images;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">100 galleries of 1 … 16 pairs</FONT>>];
+  b6 [width=2.95, label=<<B>the complete method</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">filter and details learned</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">by Gibbs or by EM</FONT>>];
+  c6 [fillcolor="#e7f5ea", color="#008a17", width=2.55, label=<PSNR, predicted error maps,<BR/>regret of small galleries>];
+  s6 -> a6 -> b6 -> c6;
+  
+  s0 -> s1 [color="#666666", style=dashed, constraint=false];
+  s1 -> s2 [color="#666666", style=dashed, constraint=false];
+  s2 -> s3 [color="#666666", style=dashed, constraint=false];
+  s3 -> s4 [color="#666666", style=dashed, constraint=false];
+  s4 -> s5 [color="#666666", style=dashed, constraint=false];
+  s5 -> s6 [color="#666666", style=dashed, constraint=false];
+  { rank=same; s0; s1; s2; s3; s4; s5; s6; } { rank=same; a0; a1; a2; a3; a4; a5; a6; } { rank=same; b0; b1; b2; b3; b4; b5; b6; } { rank=same; c0; c1; c2; c3; c4; c5; c6; }
+}

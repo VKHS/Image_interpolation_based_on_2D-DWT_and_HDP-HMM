@@ -1,0 +1,1201 @@
+process,rep,learner,states,excess_loss
+persistent,0,"EM, true K",4,15.28891
+persistent,0,"EM, true K, initial counts + 1",4,4.11121
+persistent,0,"EM, true K, counts + 1",4,2.427796
+persistent,0,EM + BIC,4,15.28879
+persistent,0,"EM + BIC, counts + 1",4,2.427796
+persistent,1,"EM, true K",4,25.39513
+persistent,1,"EM, true K, initial counts + 1",4,11.3866
+persistent,1,"EM, true K, counts + 1",4,11.77353
+persistent,1,EM + BIC,4,25.39677
+persistent,1,"EM + BIC, counts + 1",4,11.77354
+persistent,2,"EM, true K",4,8.671678
+persistent,2,"EM, true K, initial counts + 1",4,7.10301
+persistent,2,"EM, true K, counts + 1",4,8.084466
+persistent,2,EM + BIC,4,8.671118
+persistent,2,"EM + BIC, counts + 1",4,8.08446
+persistent,3,"EM, true K",4,6.455883
+persistent,3,"EM, true K, initial counts + 1",4,2.027239
+persistent,3,"EM, true K, counts + 1",4,2.545539
+persistent,3,EM + BIC,4,6.454942
+persistent,3,"EM + BIC, counts + 1",4,2.545539
+persistent,4,"EM, true K",4,10.56716
+persistent,4,"EM, true K, initial counts + 1",4,10.58774
+persistent,4,"EM, true K, counts + 1",4,12.37981
+persistent,4,EM + BIC,4,10.56851
+persistent,4,"EM + BIC, counts + 1",4,12.37982
+persistent,5,"EM, true K",4,7.86156
+persistent,5,"EM, true K, initial counts + 1",4,7.587244
+persistent,5,"EM, true K, counts + 1",4,8.140741
+persistent,5,EM + BIC,4,7.861531
+persistent,5,"EM + BIC, counts + 1",4,8.14074
+persistent,6,"EM, true K",4,14.80971
+persistent,6,"EM, true K, initial counts + 1",4,6.911114
+persistent,6,"EM, true K, counts + 1",4,6.615226
+persistent,6,EM + BIC,4,14.80996
+persistent,6,"EM + BIC, counts + 1",4,6.615227
+persistent,7,"EM, true K",4,5.968206
+persistent,7,"EM, true K, initial counts + 1",4,5.967731
+persistent,7,"EM, true K, counts + 1",4,5.672977
+persistent,7,EM + BIC,4,5.970836
+persistent,7,"EM + BIC, counts + 1",4,5.673026
+persistent,8,"EM, true K",4,3.470876
+persistent,8,"EM, true K, initial counts + 1",4,3.483557
+persistent,8,"EM, true K, counts + 1",4,3.265935
+persistent,8,EM + BIC,4,3.471334
+persistent,8,"EM + BIC, counts + 1",4,3.265937
+persistent,9,"EM, true K",4,0.6985166
+persistent,9,"EM, true K, initial counts + 1",4,0.9185265
+persistent,9,"EM, true K, counts + 1",4,0.4430241
+persistent,9,EM + BIC,4,0.6979571
+persistent,9,"EM + BIC, counts + 1",4,0.4430232
+persistent,10,"EM, true K",4,14.61614
+persistent,10,"EM, true K, initial counts + 1",4,9.753708
+persistent,10,"EM, true K, counts + 1",4,8.991037
+persistent,10,EM + BIC,4,14.61615
+persistent,10,"EM + BIC, counts + 1",4,8.991036
+persistent,11,"EM, true K",4,20.05231
+persistent,11,"EM, true K, initial counts + 1",4,15.30936
+persistent,11,"EM, true K, counts + 1",4,12.56129
+persistent,11,EM + BIC,4,20.05388
+persistent,11,"EM + BIC, counts + 1",4,12.56134
+persistent,12,"EM, true K",4,18.26894
+persistent,12,"EM, true K, initial counts + 1",4,12.01068
+persistent,12,"EM, true K, counts + 1",4,12.24607
+persistent,12,EM + BIC,4,18.26801
+persistent,12,"EM + BIC, counts + 1",4,12.24607
+persistent,13,"EM, true K",4,11.46714
+persistent,13,"EM, true K, initial counts + 1",4,10.16079
+persistent,13,"EM, true K, counts + 1",4,11.49633
+persistent,13,EM + BIC,4,11.46752
+persistent,13,"EM + BIC, counts + 1",4,11.49634
+persistent,14,"EM, true K",4,13.71256
+persistent,14,"EM, true K, initial counts + 1",4,2.933369
+persistent,14,"EM, true K, counts + 1",4,2.450915
+persistent,14,EM + BIC,4,13.71231
+persistent,14,"EM + BIC, counts + 1",4,2.450913
+persistent,15,"EM, true K",4,6.857657
+persistent,15,"EM, true K, initial counts + 1",4,4.864952
+persistent,15,"EM, true K, counts + 1",4,6.086753
+persistent,15,EM + BIC,4,6.85676
+persistent,15,"EM + BIC, counts + 1",4,6.086747
+persistent,16,"EM, true K",4,3.38231
+persistent,16,"EM, true K, initial counts + 1",4,2.736967
+persistent,16,"EM, true K, counts + 1",4,2.441816
+persistent,16,EM + BIC,4,3.382401
+persistent,16,"EM + BIC, counts + 1",4,2.441816
+persistent,17,"EM, true K",4,11.73312
+persistent,17,"EM, true K, initial counts + 1",4,6.253727
+persistent,17,"EM, true K, counts + 1",4,6.814607
+persistent,17,EM + BIC,4,11.74145
+persistent,17,"EM + BIC, counts + 1",4,6.814592
+persistent,18,"EM, true K",4,12.85093
+persistent,18,"EM, true K, initial counts + 1",4,4.903122
+persistent,18,"EM, true K, counts + 1",4,6.367494
+persistent,18,EM + BIC,4,12.85081
+persistent,18,"EM + BIC, counts + 1",4,6.367491
+persistent,19,"EM, true K",4,17.28506
+persistent,19,"EM, true K, initial counts + 1",4,7.418614
+persistent,19,"EM, true K, counts + 1",4,7.537479
+persistent,19,EM + BIC,4,17.28577
+persistent,19,"EM + BIC, counts + 1",4,7.537484
+switching,0,"EM, true K",4,14.79029
+switching,0,"EM, true K, initial counts + 1",4,9.241216
+switching,0,"EM, true K, counts + 1",4,9.161987
+switching,0,EM + BIC,3,15.9464
+switching,0,"EM + BIC, counts + 1",3,14.98995
+switching,1,"EM, true K",4,7.205724
+switching,1,"EM, true K, initial counts + 1",4,5.952415
+switching,1,"EM, true K, counts + 1",4,5.909502
+switching,1,EM + BIC,3,13.98051
+switching,1,"EM + BIC, counts + 1",3,13.93026
+switching,2,"EM, true K",4,7.194036
+switching,2,"EM, true K, initial counts + 1",4,4.65739
+switching,2,"EM, true K, counts + 1",4,4.613765
+switching,2,EM + BIC,4,7.190781
+switching,2,"EM + BIC, counts + 1",4,4.611666
+switching,3,"EM, true K",4,7.332927
+switching,3,"EM, true K, initial counts + 1",4,5.633176
+switching,3,"EM, true K, counts + 1",4,5.598263
+switching,3,EM + BIC,3,15.67832
+switching,3,"EM + BIC, counts + 1",3,15.86011
+switching,4,"EM, true K",4,5.151989
+switching,4,"EM, true K, initial counts + 1",4,3.611702
+switching,4,"EM, true K, counts + 1",4,3.544913
+switching,4,EM + BIC,3,13.55552
+switching,4,"EM + BIC, counts + 1",3,13.09652
+switching,5,"EM, true K",4,5.286168
+switching,5,"EM, true K, initial counts + 1",4,4.119314
+switching,5,"EM, true K, counts + 1",4,4.080751
+switching,5,EM + BIC,4,5.299685
+switching,5,"EM + BIC, counts + 1",4,4.094411
+switching,6,"EM, true K",4,9.360612
+switching,6,"EM, true K, initial counts + 1",4,6.771451
+switching,6,"EM, true K, counts + 1",4,6.706182
+switching,6,EM + BIC,4,9.398542
+switching,6,"EM + BIC, counts + 1",4,6.747442
+switching,7,"EM, true K",4,1.558287
+switching,7,"EM, true K, initial counts + 1",4,1.435972
+switching,7,"EM, true K, counts + 1",4,1.416136
+switching,7,EM + BIC,3,13.95464
+switching,7,"EM + BIC, counts + 1",3,13.95514
+switching,8,"EM, true K",4,13.47981
+switching,8,"EM, true K, initial counts + 1",4,9.059427
+switching,8,"EM, true K, counts + 1",4,8.896893
+switching,8,EM + BIC,3,17.64624
+switching,8,"EM + BIC, counts + 1",3,17.2878
+switching,9,"EM, true K",4,12.118
+switching,9,"EM, true K, initial counts + 1",4,7.889305
+switching,9,"EM, true K, counts + 1",4,7.838507
+switching,9,EM + BIC,3,15.17636
+switching,9,"EM + BIC, counts + 1",3,14.23989
+switching,10,"EM, true K",4,7.55344
+switching,10,"EM, true K, initial counts + 1",4,7.192874
+switching,10,"EM, true K, counts + 1",4,7.207235
+switching,10,EM + BIC,3,17.1377
+switching,10,"EM + BIC, counts + 1",3,17.25524
+switching,11,"EM, true K",4,9.211839
+switching,11,"EM, true K, initial counts + 1",4,9.122745
+switching,11,"EM, true K, counts + 1",4,8.60273
+switching,11,EM + BIC,3,18.74281
+switching,11,"EM + BIC, counts + 1",3,18.41882
+switching,12,"EM, true K",4,9.726755
+switching,12,"EM, true K, initial counts + 1",4,9.699259
+switching,12,"EM, true K, counts + 1",4,9.515903
+switching,12,EM + BIC,3,14.89469
+switching,12,"EM + BIC, counts + 1",3,15.08371
+switching,13,"EM, true K",4,4.885525
+switching,13,"EM, true K, initial counts + 1",4,3.399006
+switching,13,"EM, true K, counts + 1",4,3.352013
+switching,13,EM + BIC,3,14.10046
+switching,13,"EM + BIC, counts + 1",3,13.76938
+switching,14,"EM, true K",4,4.194949
+switching,14,"EM, true K, initial counts + 1",4,3.830723
+switching,14,"EM, true K, counts + 1",4,3.687978
+switching,14,EM + BIC,3,11.45962
+switching,14,"EM + BIC, counts + 1",3,12.23167
+switching,15,"EM, true K",4,2.611948
+switching,15,"EM, true K, initial counts + 1",4,2.085253
+switching,15,"EM, true K, counts + 1",4,2.039608
+switching,15,EM + BIC,3,12.54299
+switching,15,"EM + BIC, counts + 1",3,12.61878
+switching,16,"EM, true K",4,5.671104
+switching,16,"EM, true K, initial counts + 1",4,2.141519
+switching,16,"EM, true K, counts + 1",4,2.076055
+switching,16,EM + BIC,3,16.66226
+switching,16,"EM + BIC, counts + 1",3,13.00595
+switching,17,"EM, true K",4,5.243682
+switching,17,"EM, true K, initial counts + 1",4,5.266244
+switching,17,"EM, true K, counts + 1",4,5.257881
+switching,17,EM + BIC,3,19.48323
+switching,17,"EM + BIC, counts + 1",3,19.70124
+switching,18,"EM, true K",4,8.578063
+switching,18,"EM, true K, initial counts + 1",4,5.807315
+switching,18,"EM, true K, counts + 1",4,5.726439
+switching,18,EM + BIC,3,15.87678
+switching,18,"EM + BIC, counts + 1",3,15.26366
+switching,19,"EM, true K",4,11.71879
+switching,19,"EM, true K, initial counts + 1",4,7.927605
+switching,19,"EM, true K, counts + 1",4,7.826613
+switching,19,EM + BIC,3,20.14192
+switching,19,"EM + BIC, counts + 1",3,16.52828
+cyclic,0,"EM, true K",4,2.420104
+cyclic,0,"EM, true K, initial counts + 1",4,2.24829
+cyclic,0,"EM, true K, counts + 1",4,4.174215
+cyclic,0,EM + BIC,4,2.418813
+cyclic,0,"EM + BIC, counts + 1",4,4.174176
+cyclic,1,"EM, true K",4,4.92441
+cyclic,1,"EM, true K, initial counts + 1",4,1.658519
+cyclic,1,"EM, true K, counts + 1",4,3.092624
+cyclic,1,EM + BIC,4,4.927373
+cyclic,1,"EM + BIC, counts + 1",4,3.0926
+cyclic,2,"EM, true K",4,9.110461
+cyclic,2,"EM, true K, initial counts + 1",4,5.346663
+cyclic,2,"EM, true K, counts + 1",4,4.443624
+cyclic,2,EM + BIC,4,9.123645
+cyclic,2,"EM + BIC, counts + 1",4,4.443659
+cyclic,3,"EM, true K",4,8.120414
+cyclic,3,"EM, true K, initial counts + 1",4,6.527916
+cyclic,3,"EM, true K, counts + 1",4,7.134103
+cyclic,3,EM + BIC,4,8.127646
+cyclic,3,"EM + BIC, counts + 1",4,7.134185
+cyclic,4,"EM, true K",4,5.707653
+cyclic,4,"EM, true K, initial counts + 1",4,4.644111
+cyclic,4,"EM, true K, counts + 1",4,5.468604
+cyclic,4,EM + BIC,4,5.708182
+cyclic,4,"EM + BIC, counts + 1",4,5.46841
+cyclic,5,"EM, true K",4,5.775814
+cyclic,5,"EM, true K, initial counts + 1",4,4.118687
+cyclic,5,"EM, true K, counts + 1",4,4.722827
+cyclic,5,EM + BIC,4,5.785434
+cyclic,5,"EM + BIC, counts + 1",4,4.723342
+cyclic,6,"EM, true K",4,3.88944
+cyclic,6,"EM, true K, initial counts + 1",4,3.454836
+cyclic,6,"EM, true K, counts + 1",4,4.567162
+cyclic,6,EM + BIC,4,3.89
+cyclic,6,"EM + BIC, counts + 1",4,4.567183
+cyclic,7,"EM, true K",4,11.0548
+cyclic,7,"EM, true K, initial counts + 1",4,7.037601
+cyclic,7,"EM, true K, counts + 1",4,8.247217
+cyclic,7,EM + BIC,4,11.04888
+cyclic,7,"EM + BIC, counts + 1",4,8.246647
+cyclic,8,"EM, true K",4,3.359214
+cyclic,8,"EM, true K, initial counts + 1",4,3.457242
+cyclic,8,"EM, true K, counts + 1",4,5.173416
+cyclic,8,EM + BIC,4,3.364155
+cyclic,8,"EM + BIC, counts + 1",4,5.173534
+cyclic,9,"EM, true K",4,5.137236
+cyclic,9,"EM, true K, initial counts + 1",4,3.868343
+cyclic,9,"EM, true K, counts + 1",4,5.236057
+cyclic,9,EM + BIC,4,5.137235
+cyclic,9,"EM + BIC, counts + 1",4,5.236058
+cyclic,10,"EM, true K",4,3.780076
+cyclic,10,"EM, true K, initial counts + 1",4,2.364484
+cyclic,10,"EM, true K, counts + 1",4,2.393115
+cyclic,10,EM + BIC,4,3.781431
+cyclic,10,"EM + BIC, counts + 1",4,2.393131
+cyclic,11,"EM, true K",4,5.94156
+cyclic,11,"EM, true K, initial counts + 1",4,4.187387
+cyclic,11,"EM, true K, counts + 1",4,3.496827
+cyclic,11,EM + BIC,4,5.939575
+cyclic,11,"EM + BIC, counts + 1",4,3.496746
+cyclic,12,"EM, true K",4,11.66278
+cyclic,12,"EM, true K, initial counts + 1",4,5.490707
+cyclic,12,"EM, true K, counts + 1",4,6.910054
+cyclic,12,EM + BIC,4,11.66295
+cyclic,12,"EM + BIC, counts + 1",4,6.910048
+cyclic,13,"EM, true K",4,2.218611
+cyclic,13,"EM, true K, initial counts + 1",4,2.215372
+cyclic,13,"EM, true K, counts + 1",4,3.421754
+cyclic,13,EM + BIC,4,2.205121
+cyclic,13,"EM + BIC, counts + 1",4,3.421302
+cyclic,14,"EM, true K",4,4.952681
+cyclic,14,"EM, true K, initial counts + 1",4,2.119575
+cyclic,14,"EM, true K, counts + 1",4,2.18233
+cyclic,14,EM + BIC,4,4.941918
+cyclic,14,"EM + BIC, counts + 1",4,2.182382
+cyclic,15,"EM, true K",4,5.584239
+cyclic,15,"EM, true K, initial counts + 1",4,4.490145
+cyclic,15,"EM, true K, counts + 1",4,5.541848
+cyclic,15,EM + BIC,4,5.584485
+cyclic,15,"EM + BIC, counts + 1",4,5.54185
+cyclic,16,"EM, true K",4,11.76425
+cyclic,16,"EM, true K, initial counts + 1",4,7.569527
+cyclic,16,"EM, true K, counts + 1",4,7.550422
+cyclic,16,EM + BIC,4,11.70373
+cyclic,16,"EM + BIC, counts + 1",4,7.550068
+cyclic,17,"EM, true K",4,14.86914
+cyclic,17,"EM, true K, initial counts + 1",4,10.91903
+cyclic,17,"EM, true K, counts + 1",4,12.3144
+cyclic,17,EM + BIC,4,14.86403
+cyclic,17,"EM + BIC, counts + 1",4,12.31433
+cyclic,18,"EM, true K",4,11.10656
+cyclic,18,"EM, true K, initial counts + 1",4,8.238
+cyclic,18,"EM, true K, counts + 1",4,8.590255
+cyclic,18,EM + BIC,4,11.07841
+cyclic,18,"EM + BIC, counts + 1",4,8.590029
+cyclic,19,"EM, true K",4,10.24193
+cyclic,19,"EM, true K, initial counts + 1",4,4.727892
+cyclic,19,"EM, true K, counts + 1",4,6.803803
+cyclic,19,EM + BIC,4,10.24179
+cyclic,19,"EM + BIC, counts + 1",4,6.803796
+rare,0,"EM, true K",3,3.593646
+rare,0,"EM, true K, initial counts + 1",3,3.712042
+rare,0,"EM, true K, counts + 1",3,3.84311
+rare,0,EM + BIC,3,3.59363
+rare,0,"EM + BIC, counts + 1",3,3.843087
+rare,1,"EM, true K",3,4.495612
+rare,1,"EM, true K, initial counts + 1",3,3.85317
+rare,1,"EM, true K, counts + 1",3,4.048129
+rare,1,EM + BIC,3,4.49557
+rare,1,"EM + BIC, counts + 1",3,4.048123
+rare,2,"EM, true K",3,15.84179
+rare,2,"EM, true K, initial counts + 1",3,15.90611
+rare,2,"EM, true K, counts + 1",3,15.77853
+rare,2,EM + BIC,2,14.9011
+rare,2,"EM + BIC, counts + 1",2,14.81032
+rare,3,"EM, true K",3,1.880874
+rare,3,"EM, true K, initial counts + 1",3,1.917481
+rare,3,"EM, true K, counts + 1",3,2.085959
+rare,3,EM + BIC,3,1.881438
+rare,3,"EM + BIC, counts + 1",3,2.085955
+rare,4,"EM, true K",3,14.63571
+rare,4,"EM, true K, initial counts + 1",3,14.94693
+rare,4,"EM, true K, counts + 1",3,5.068212
+rare,4,EM + BIC,3,14.6496
+rare,4,"EM + BIC, counts + 1",3,5.068212
+rare,5,"EM, true K",3,12.15855
+rare,5,"EM, true K, initial counts + 1",3,3.510406
+rare,5,"EM, true K, counts + 1",3,3.522468
+rare,5,EM + BIC,3,12.15856
+rare,5,"EM + BIC, counts + 1",3,3.522468
+rare,6,"EM, true K",3,0.5186519
+rare,6,"EM, true K, initial counts + 1",3,0.7521389
+rare,6,"EM, true K, counts + 1",3,0.7355253
+rare,6,EM + BIC,3,0.5184237
+rare,6,"EM + BIC, counts + 1",3,0.7355244
+rare,7,"EM, true K",3,10.21102
+rare,7,"EM, true K, initial counts + 1",3,10.03827
+rare,7,"EM, true K, counts + 1",3,8.072224
+rare,7,EM + BIC,2,5.356779
+rare,7,"EM + BIC, counts + 1",2,5.129602
+rare,8,"EM, true K",3,11.35773
+rare,8,"EM, true K, initial counts + 1",3,4.789169
+rare,8,"EM, true K, counts + 1",3,5.25855
+rare,8,EM + BIC,3,11.35815
+rare,8,"EM + BIC, counts + 1",3,5.258537
+rare,9,"EM, true K",3,5.34092
+rare,9,"EM, true K, initial counts + 1",3,5.591732
+rare,9,"EM, true K, counts + 1",3,5.254788
+rare,9,EM + BIC,3,5.32949
+rare,9,"EM + BIC, counts + 1",3,5.25468
+rare,10,"EM, true K",3,16.16172
+rare,10,"EM, true K, initial counts + 1",3,16.38404
+rare,10,"EM, true K, counts + 1",3,6.084002
+rare,10,EM + BIC,2,33.61008
+rare,10,"EM + BIC, counts + 1",2,33.32098
+rare,11,"EM, true K",3,7.106295
+rare,11,"EM, true K, initial counts + 1",3,0.588558
+rare,11,"EM, true K, counts + 1",3,0.8023457
+rare,11,EM + BIC,3,7.106459
+rare,11,"EM + BIC, counts + 1",3,0.8023349
+rare,12,"EM, true K",3,20.24247
+rare,12,"EM, true K, initial counts + 1",3,20.53363
+rare,12,"EM, true K, counts + 1",3,20.33537
+rare,12,EM + BIC,2,23.18976
+rare,12,"EM + BIC, counts + 1",2,23.12016
+rare,13,"EM, true K",3,24.83604
+rare,13,"EM, true K, initial counts + 1",3,24.53905
+rare,13,"EM, true K, counts + 1",3,25.1188
+rare,13,EM + BIC,2,23.26562
+rare,13,"EM + BIC, counts + 1",2,22.96866
+rare,14,"EM, true K",3,0.8191416
+rare,14,"EM, true K, initial counts + 1",3,0.8861018
+rare,14,"EM, true K, counts + 1",3,0.7334028
+rare,14,EM + BIC,3,0.8212003
+rare,14,"EM + BIC, counts + 1",3,0.7334081
+rare,15,"EM, true K",3,3.464186
+rare,15,"EM, true K, initial counts + 1",3,2.255906
+rare,15,"EM, true K, counts + 1",3,1.247664
+rare,15,EM + BIC,2,15.14029
+rare,15,"EM + BIC, counts + 1",2,13.75387
+rare,16,"EM, true K",3,3.849605
+rare,16,"EM, true K, initial counts + 1",3,3.900263
+rare,16,"EM, true K, counts + 1",3,4.246323
+rare,16,EM + BIC,2,15.84073
+rare,16,"EM + BIC, counts + 1",2,15.62359
+rare,17,"EM, true K",3,9.207757
+rare,17,"EM, true K, initial counts + 1",3,9.515266
+rare,17,"EM, true K, counts + 1",3,1.735752
+rare,17,EM + BIC,2,14.49409
+rare,17,"EM + BIC, counts + 1",2,14.4905
+rare,18,"EM, true K",3,4.434707
+rare,18,"EM, true K, initial counts + 1",3,4.607222
+rare,18,"EM, true K, counts + 1",3,3.177519
+rare,18,EM + BIC,3,4.433136
+rare,18,"EM + BIC, counts + 1",3,3.177511
+rare,19,"EM, true K",3,2.898631
+rare,19,"EM, true K, initial counts + 1",3,3.04276
+rare,19,"EM, true K, counts + 1",3,3.141077
+rare,19,EM + BIC,3,2.897686
+rare,19,"EM + BIC, counts + 1",3,3.141061
+overlap,0,"EM, true K",3,4.631285
+overlap,0,"EM, true K, initial counts + 1",3,2.15705
+overlap,0,"EM, true K, counts + 1",3,2.35497
+overlap,0,EM + BIC,3,4.633686
+overlap,0,"EM + BIC, counts + 1",3,2.355075
+overlap,1,"EM, true K",3,4.66824
+overlap,1,"EM, true K, initial counts + 1",3,3.832087
+overlap,1,"EM, true K, counts + 1",3,4.23712
+overlap,1,EM + BIC,3,4.659194
+overlap,1,"EM + BIC, counts + 1",3,4.236941
+overlap,2,"EM, true K",3,4.669969
+overlap,2,"EM, true K, initial counts + 1",3,3.331591
+overlap,2,"EM, true K, counts + 1",3,3.303062
+overlap,2,EM + BIC,3,4.670536
+overlap,2,"EM + BIC, counts + 1",3,3.303085
+overlap,3,"EM, true K",3,5.174228
+overlap,3,"EM, true K, initial counts + 1",3,3.89892
+overlap,3,"EM, true K, counts + 1",3,3.750824
+overlap,3,EM + BIC,3,5.1425
+overlap,3,"EM + BIC, counts + 1",3,3.751203
+overlap,4,"EM, true K",3,-0.2195561
+overlap,4,"EM, true K, initial counts + 1",3,-0.2423592
+overlap,4,"EM, true K, counts + 1",3,-0.3589373
+overlap,4,EM + BIC,3,-0.2189696
+overlap,4,"EM + BIC, counts + 1",3,-0.3589398
+overlap,5,"EM, true K",3,1.137321
+overlap,5,"EM, true K, initial counts + 1",3,1.353131
+overlap,5,"EM, true K, counts + 1",3,1.101607
+overlap,5,EM + BIC,3,1.135283
+overlap,5,"EM + BIC, counts + 1",3,1.101513
+overlap,6,"EM, true K",3,3.637793
+overlap,6,"EM, true K, initial counts + 1",3,2.66755
+overlap,6,"EM, true K, counts + 1",3,3.005039
+overlap,6,EM + BIC,3,3.637044
+overlap,6,"EM + BIC, counts + 1",3,3.005082
+overlap,7,"EM, true K",3,5.589599
+overlap,7,"EM, true K, initial counts + 1",3,4.529567
+overlap,7,"EM, true K, counts + 1",3,4.468793
+overlap,7,EM + BIC,3,5.586527
+overlap,7,"EM + BIC, counts + 1",3,4.468762
+overlap,8,"EM, true K",3,3.680405
+overlap,8,"EM, true K, initial counts + 1",3,3.613806
+overlap,8,"EM, true K, counts + 1",3,2.204778
+overlap,8,EM + BIC,3,3.680117
+overlap,8,"EM + BIC, counts + 1",3,2.204789
+overlap,9,"EM, true K",3,5.683781
+overlap,9,"EM, true K, initial counts + 1",3,5.120096
+overlap,9,"EM, true K, counts + 1",3,4.491415
+overlap,9,EM + BIC,3,5.683985
+overlap,9,"EM + BIC, counts + 1",3,4.491412
+overlap,10,"EM, true K",3,2.98918
+overlap,10,"EM, true K, initial counts + 1",3,2.0561
+overlap,10,"EM, true K, counts + 1",3,2.348353
+overlap,10,EM + BIC,3,2.987551
+overlap,10,"EM + BIC, counts + 1",3,2.348317
+overlap,11,"EM, true K",3,4.834338
+overlap,11,"EM, true K, initial counts + 1",3,2.79332
+overlap,11,"EM, true K, counts + 1",3,2.732838
+overlap,11,EM + BIC,3,4.833922
+overlap,11,"EM + BIC, counts + 1",3,2.732822
+overlap,12,"EM, true K",3,6.937482
+overlap,12,"EM, true K, initial counts + 1",3,6.746493
+overlap,12,"EM, true K, counts + 1",3,6.95149
+overlap,12,EM + BIC,3,6.956976
+overlap,12,"EM + BIC, counts + 1",3,6.950934
+overlap,13,"EM, true K",3,6.451873
+overlap,13,"EM, true K, initial counts + 1",3,3.225601
+overlap,13,"EM, true K, counts + 1",3,1.774525
+overlap,13,EM + BIC,3,6.447394
+overlap,13,"EM + BIC, counts + 1",3,1.774433
+overlap,14,"EM, true K",3,9.290639
+overlap,14,"EM, true K, initial counts + 1",3,6.762373
+overlap,14,"EM, true K, counts + 1",3,6.904006
+overlap,14,EM + BIC,3,9.291612
+overlap,14,"EM + BIC, counts + 1",3,6.904035
+overlap,15,"EM, true K",3,2.325622
+overlap,15,"EM, true K, initial counts + 1",3,2.139681
+overlap,15,"EM, true K, counts + 1",3,2.361069
+overlap,15,EM + BIC,3,2.342401
+overlap,15,"EM + BIC, counts + 1",3,2.362305
+overlap,16,"EM, true K",3,4.60152
+overlap,16,"EM, true K, initial counts + 1",3,4.649105
+overlap,16,"EM, true K, counts + 1",3,4.559435
+overlap,16,EM + BIC,3,4.578452
+overlap,16,"EM + BIC, counts + 1",3,4.558887
+overlap,17,"EM, true K",3,10.70248
+overlap,17,"EM, true K, initial counts + 1",3,10.10942
+overlap,17,"EM, true K, counts + 1",3,6.569978
+overlap,17,EM + BIC,3,10.69934
+overlap,17,"EM + BIC, counts + 1",3,6.569999
+overlap,18,"EM, true K",3,4.161839
+overlap,18,"EM, true K, initial counts + 1",3,2.627919
+overlap,18,"EM, true K, counts + 1",3,3.310922
+overlap,18,EM + BIC,3,4.165747
+overlap,18,"EM + BIC, counts + 1",3,3.310996
+overlap,19,"EM, true K",3,2.662331
+overlap,19,"EM, true K, initial counts + 1",3,1.705599
+overlap,19,"EM, true K, counts + 1",3,2.067376
+overlap,19,EM + BIC,3,2.661213
+overlap,19,"EM + BIC, counts + 1",3,2.067399
+many,0,"EM, true K",8,48.07713
+many,0,"EM, true K, initial counts + 1",8,31.69113
+many,0,"EM, true K, counts + 1",8,33.76319
+many,0,EM + BIC,8,48.17251
+many,0,"EM + BIC, counts + 1",8,33.76319
+many,1,"EM, true K",8,31.83035
+many,1,"EM, true K, initial counts + 1",8,14.57558
+many,1,"EM, true K, counts + 1",8,16.11084
+many,1,EM + BIC,8,31.92537
+many,1,"EM + BIC, counts + 1",8,16.11084
+many,2,"EM, true K",8,144.6126
+many,2,"EM, true K, initial counts + 1",8,91.54654
+many,2,"EM, true K, counts + 1",8,23.01612
+many,2,EM + BIC,8,144.6129
+many,2,"EM + BIC, counts + 1",8,23.01611
+many,3,"EM, true K",8,19.7573
+many,3,"EM, true K, initial counts + 1",8,15.24746
+many,3,"EM, true K, counts + 1",8,22.78309
+many,3,EM + BIC,8,19.79649
+many,3,"EM + BIC, counts + 1",8,22.78342
+many,4,"EM, true K",8,23.38644
+many,4,"EM, true K, initial counts + 1",8,15.39778
+many,4,"EM, true K, counts + 1",8,16.37757
+many,4,EM + BIC,8,23.38356
+many,4,"EM + BIC, counts + 1",8,16.37756
+many,5,"EM, true K",8,22.43478
+many,5,"EM, true K, initial counts + 1",8,17.9055
+many,5,"EM, true K, counts + 1",8,18.60119
+many,5,EM + BIC,8,22.44539
+many,5,"EM + BIC, counts + 1",8,18.60118
+many,6,"EM, true K",8,32.52599
+many,6,"EM, true K, initial counts + 1",8,19.64751
+many,6,"EM, true K, counts + 1",8,23.20303
+many,6,EM + BIC,8,32.53008
+many,6,"EM + BIC, counts + 1",8,23.20302
+many,7,"EM, true K",8,21.81045
+many,7,"EM, true K, initial counts + 1",8,16.57779
+many,7,"EM, true K, counts + 1",8,28.57733
+many,7,EM + BIC,7,80.94365
+many,7,"EM + BIC, counts + 1",7,80.35523
+many,8,"EM, true K",8,19.90628
+many,8,"EM, true K, initial counts + 1",8,16.56414
+many,8,"EM, true K, counts + 1",8,21.11378
+many,8,EM + BIC,8,19.9048
+many,8,"EM + BIC, counts + 1",8,21.11385
+many,9,"EM, true K",8,45.11566
+many,9,"EM, true K, initial counts + 1",8,11.07263
+many,9,"EM, true K, counts + 1",8,21.64455
+many,9,EM + BIC,7,71.07924
+many,9,"EM + BIC, counts + 1",7,46.81093
+many,10,"EM, true K",8,50.22472
+many,10,"EM, true K, initial counts + 1",8,43.30344
+many,10,"EM, true K, counts + 1",8,19.21506
+many,10,EM + BIC,7,110.2691
+many,10,"EM + BIC, counts + 1",7,62.80905
+many,11,"EM, true K",8,45.16709
+many,11,"EM, true K, initial counts + 1",8,27.59216
+many,11,"EM, true K, counts + 1",8,21.33972
+many,11,EM + BIC,8,44.93014
+many,11,"EM + BIC, counts + 1",8,21.33991
+many,12,"EM, true K",8,59.51346
+many,12,"EM, true K, initial counts + 1",8,42.02042
+many,12,"EM, true K, counts + 1",8,22.35566
+many,12,EM + BIC,8,59.4958
+many,12,"EM + BIC, counts + 1",8,22.35566
+many,13,"EM, true K",8,29.92419
+many,13,"EM, true K, initial counts + 1",8,21.40545
+many,13,"EM, true K, counts + 1",8,19.20069
+many,13,EM + BIC,8,29.92782
+many,13,"EM + BIC, counts + 1",8,19.20073
+many,14,"EM, true K",8,21.6119
+many,14,"EM, true K, initial counts + 1",8,11.94865
+many,14,"EM, true K, counts + 1",8,14.81086
+many,14,EM + BIC,8,21.70627
+many,14,"EM + BIC, counts + 1",8,14.81089
+many,15,"EM, true K",8,35.76664
+many,15,"EM, true K, initial counts + 1",8,26.822
+many,15,"EM, true K, counts + 1",8,29.26026
+many,15,EM + BIC,7,49.33973
+many,15,"EM + BIC, counts + 1",7,46.7125
+many,16,"EM, true K",8,26.5831
+many,16,"EM, true K, initial counts + 1",8,19.67699
+many,16,"EM, true K, counts + 1",8,16.93019
+many,16,EM + BIC,8,26.58311
+many,16,"EM + BIC, counts + 1",8,16.93019
+many,17,"EM, true K",8,30.15384
+many,17,"EM, true K, initial counts + 1",8,7.54419
+many,17,"EM, true K, counts + 1",8,14.62204
+many,17,EM + BIC,7,39.87057
+many,17,"EM + BIC, counts + 1",7,22.6083
+many,18,"EM, true K",8,23.17999
+many,18,"EM, true K, initial counts + 1",8,19.98914
+many,18,"EM, true K, counts + 1",8,24.17743
+many,18,EM + BIC,7,46.81198
+many,18,"EM + BIC, counts + 1",7,48.33376
+many,19,"EM, true K",8,32.35032
+many,19,"EM, true K, initial counts + 1",8,22.44087
+many,19,"EM, true K, counts + 1",8,19.16173
+many,19,EM + BIC,7,58.84437
+many,19,"EM + BIC, counts + 1",7,57.94859
+transient,0,"EM, true K",5,1.876778
+transient,0,"EM, true K, initial counts + 1",5,3.619959
+transient,0,"EM, true K, counts + 1",5,12.47289
+transient,0,EM + BIC,5,1.876782
+transient,0,"EM + BIC, counts + 1",5,12.47289
+transient,1,"EM, true K",5,5.381565
+transient,1,"EM, true K, initial counts + 1",5,7.109393
+transient,1,"EM, true K, counts + 1",5,14.52643
+transient,1,EM + BIC,5,5.381974
+transient,1,"EM + BIC, counts + 1",5,14.52643
+transient,2,"EM, true K",5,10.08638
+transient,2,"EM, true K, initial counts + 1",5,11.80928
+transient,2,"EM, true K, counts + 1",5,21.69088
+transient,2,EM + BIC,5,10.08628
+transient,2,"EM + BIC, counts + 1",5,21.69088
+transient,3,"EM, true K",5,4.258624
+transient,3,"EM, true K, initial counts + 1",5,6.001498
+transient,3,"EM, true K, counts + 1",5,14.64303
+transient,3,EM + BIC,5,4.258627
+transient,3,"EM + BIC, counts + 1",5,14.64303
+transient,4,"EM, true K",5,1.542798
+transient,4,"EM, true K, initial counts + 1",5,3.14315
+transient,4,"EM, true K, counts + 1",5,10.76007
+transient,4,EM + BIC,5,1.538641
+transient,4,"EM + BIC, counts + 1",5,10.76007
+transient,5,"EM, true K",5,3.659138
+transient,5,"EM, true K, initial counts + 1",5,5.402631
+transient,5,"EM, true K, counts + 1",5,12.9526
+transient,5,EM + BIC,5,3.659136
+transient,5,"EM + BIC, counts + 1",5,12.9526
+transient,6,"EM, true K",5,8.033716
+transient,6,"EM, true K, initial counts + 1",5,9.774447
+transient,6,"EM, true K, counts + 1",5,17.99068
+transient,6,EM + BIC,5,8.033717
+transient,6,"EM + BIC, counts + 1",5,17.99068
+transient,7,"EM, true K",5,3.919325
+transient,7,"EM, true K, initial counts + 1",5,5.594911
+transient,7,"EM, true K, counts + 1",5,14.03633
+transient,7,EM + BIC,5,3.921071
+transient,7,"EM + BIC, counts + 1",5,14.03634
+transient,8,"EM, true K",5,6.926993
+transient,8,"EM, true K, initial counts + 1",5,8.665094
+transient,8,"EM, true K, counts + 1",5,19.72366
+transient,8,EM + BIC,5,6.920023
+transient,8,"EM + BIC, counts + 1",5,19.72352
+transient,9,"EM, true K",5,2.873093
+transient,9,"EM, true K, initial counts + 1",5,4.616238
+transient,9,"EM, true K, counts + 1",5,15.62612
+transient,9,EM + BIC,5,2.873216
+transient,9,"EM + BIC, counts + 1",5,15.62612
+transient,10,"EM, true K",5,5.967065
+transient,10,"EM, true K, initial counts + 1",5,7.647882
+transient,10,"EM, true K, counts + 1",5,15.39802
+transient,10,EM + BIC,5,5.966937
+transient,10,"EM + BIC, counts + 1",5,15.39802
+transient,11,"EM, true K",5,2.354497
+transient,11,"EM, true K, initial counts + 1",5,3.910718
+transient,11,"EM, true K, counts + 1",5,11.83847
+transient,11,EM + BIC,5,2.354491
+transient,11,"EM + BIC, counts + 1",5,11.83847
+transient,12,"EM, true K",5,5.293851
+transient,12,"EM, true K, initial counts + 1",5,7.005282
+transient,12,"EM, true K, counts + 1",5,15.27596
+transient,12,EM + BIC,5,5.293848
+transient,12,"EM + BIC, counts + 1",5,15.27596
+transient,13,"EM, true K",5,9.144956
+transient,13,"EM, true K, initial counts + 1",5,10.88418
+transient,13,"EM, true K, counts + 1",5,22.02116
+transient,13,EM + BIC,5,9.144904
+transient,13,"EM + BIC, counts + 1",5,22.02116
+transient,14,"EM, true K",5,1.57197
+transient,14,"EM, true K, initial counts + 1",5,3.314623
+transient,14,"EM, true K, counts + 1",5,11.1886
+transient,14,EM + BIC,5,1.571979
+transient,14,"EM + BIC, counts + 1",5,11.1886
+transient,15,"EM, true K",5,1.717523
+transient,15,"EM, true K, initial counts + 1",5,3.262129
+transient,15,"EM, true K, counts + 1",5,11.24603
+transient,15,EM + BIC,5,1.717524
+transient,15,"EM + BIC, counts + 1",5,11.24603
+transient,16,"EM, true K",5,14.01876
+transient,16,"EM, true K, initial counts + 1",5,15.57954
+transient,16,"EM, true K, counts + 1",5,25.35969
+transient,16,EM + BIC,5,14.0204
+transient,16,"EM + BIC, counts + 1",5,25.35976
+transient,17,"EM, true K",5,1.237223
+transient,17,"EM, true K, initial counts + 1",5,2.96186
+transient,17,"EM, true K, counts + 1",5,11.37724
+transient,17,EM + BIC,5,1.237221
+transient,17,"EM + BIC, counts + 1",5,11.37724
+transient,18,"EM, true K",5,4.8845
+transient,18,"EM, true K, initial counts + 1",5,6.601828
+transient,18,"EM, true K, counts + 1",5,15.17008
+transient,18,EM + BIC,5,4.88453
+transient,18,"EM + BIC, counts + 1",5,15.17008
+transient,19,"EM, true K",5,0.7936087
+transient,19,"EM, true K, initial counts + 1",5,2.528895
+transient,19,"EM, true K, counts + 1",5,10.47272
+transient,19,EM + BIC,5,0.793609
+transient,19,"EM + BIC, counts + 1",5,10.47272
+drift,0,"EM, true K",3,31.39289
+drift,0,"EM, true K, initial counts + 1",3,31.58977
+drift,0,"EM, true K, counts + 1",3,31.51054
+drift,0,EM + BIC,3,31.39444
+drift,0,"EM + BIC, counts + 1",3,31.51068
+drift,1,"EM, true K",3,35.13811
+drift,1,"EM, true K, initial counts + 1",3,35.05347
+drift,1,"EM, true K, counts + 1",3,34.70462
+drift,1,EM + BIC,3,35.13621
+drift,1,"EM + BIC, counts + 1",3,34.69911
+drift,2,"EM, true K",3,27.84146
+drift,2,"EM, true K, initial counts + 1",3,26.74756
+drift,2,"EM, true K, counts + 1",3,26.5294
+drift,2,EM + BIC,3,27.81504
+drift,2,"EM + BIC, counts + 1",3,26.52853
+drift,3,"EM, true K",3,29.88964
+drift,3,"EM, true K, initial counts + 1",3,29.79652
+drift,3,"EM, true K, counts + 1",3,29.58987
+drift,3,EM + BIC,3,29.88955
+drift,3,"EM + BIC, counts + 1",3,29.58987
+drift,4,"EM, true K",3,26.06263
+drift,4,"EM, true K, initial counts + 1",3,25.91007
+drift,4,"EM, true K, counts + 1",3,25.97805
+drift,4,EM + BIC,3,26.06128
+drift,4,"EM + BIC, counts + 1",3,25.97797
+drift,5,"EM, true K",3,26.79301
+drift,5,"EM, true K, initial counts + 1",3,25.50908
+drift,5,"EM, true K, counts + 1",3,25.4658
+drift,5,EM + BIC,3,26.81252
+drift,5,"EM + BIC, counts + 1",3,25.46702
+drift,6,"EM, true K",3,35.65889
+drift,6,"EM, true K, initial counts + 1",3,33.28869
+drift,6,"EM, true K, counts + 1",3,33.39215
+drift,6,EM + BIC,3,35.66626
+drift,6,"EM + BIC, counts + 1",3,33.39255
+drift,7,"EM, true K",3,35.631
+drift,7,"EM, true K, initial counts + 1",3,34.61979
+drift,7,"EM, true K, counts + 1",3,35.12612
+drift,7,EM + BIC,3,35.66444
+drift,7,"EM + BIC, counts + 1",3,35.13236
+drift,8,"EM, true K",3,28.49617
+drift,8,"EM, true K, initial counts + 1",3,28.41761
+drift,8,"EM, true K, counts + 1",3,28.50782
+drift,8,EM + BIC,3,28.47261
+drift,8,"EM + BIC, counts + 1",3,28.5052
+drift,9,"EM, true K",3,34.14416
+drift,9,"EM, true K, initial counts + 1",3,33.92849
+drift,9,"EM, true K, counts + 1",3,33.25503
+drift,9,EM + BIC,3,34.15083
+drift,9,"EM + BIC, counts + 1",3,33.25549
+drift,10,"EM, true K",3,32.395
+drift,10,"EM, true K, initial counts + 1",3,32.05637
+drift,10,"EM, true K, counts + 1",3,32.62784
+drift,10,EM + BIC,3,32.38087
+drift,10,"EM + BIC, counts + 1",3,32.63741
+drift,11,"EM, true K",3,22.20199
+drift,11,"EM, true K, initial counts + 1",3,22.04018
+drift,11,"EM, true K, counts + 1",3,22.06215
+drift,11,EM + BIC,3,22.20188
+drift,11,"EM + BIC, counts + 1",3,22.06214
+drift,12,"EM, true K",3,28.96455
+drift,12,"EM, true K, initial counts + 1",3,28.71241
+drift,12,"EM, true K, counts + 1",3,28.61677
+drift,12,EM + BIC,3,28.96298
+drift,12,"EM + BIC, counts + 1",3,28.61658
+drift,13,"EM, true K",3,36.58158
+drift,13,"EM, true K, initial counts + 1",3,35.78325
+drift,13,"EM, true K, counts + 1",3,35.57827
+drift,13,EM + BIC,3,36.466
+drift,13,"EM + BIC, counts + 1",3,35.57137
+drift,14,"EM, true K",3,25.92181
+drift,14,"EM, true K, initial counts + 1",3,25.68692
+drift,14,"EM, true K, counts + 1",3,25.74683
+drift,14,EM + BIC,3,25.92131
+drift,14,"EM + BIC, counts + 1",3,25.74678
+drift,15,"EM, true K",3,34.97157
+drift,15,"EM, true K, initial counts + 1",3,29.81471
+drift,15,"EM, true K, counts + 1",3,29.46188
+drift,15,EM + BIC,3,34.9707
+drift,15,"EM + BIC, counts + 1",3,29.46183
+drift,16,"EM, true K",3,40.16859
+drift,16,"EM, true K, initial counts + 1",3,39.24189
+drift,16,"EM, true K, counts + 1",3,38.64764
+drift,16,EM + BIC,3,40.07892
+drift,16,"EM + BIC, counts + 1",3,38.65077
+drift,17,"EM, true K",3,26.01693
+drift,17,"EM, true K, initial counts + 1",3,25.84449
+drift,17,"EM, true K, counts + 1",3,25.53113
+drift,17,EM + BIC,3,26.01993
+drift,17,"EM + BIC, counts + 1",3,25.53142
+drift,18,"EM, true K",3,24.46205
+drift,18,"EM, true K, initial counts + 1",3,23.26083
+drift,18,"EM, true K, counts + 1",3,23.5476
+drift,18,EM + BIC,3,24.46225
+drift,18,"EM + BIC, counts + 1",3,23.54761
+drift,19,"EM, true K",3,28.30796
+drift,19,"EM, true K, initial counts + 1",3,27.2186
+drift,19,"EM, true K, counts + 1",3,27.08315
+drift,19,EM + BIC,3,28.30724
+drift,19,"EM + BIC, counts + 1",3,27.08315
+semimarkov,0,"EM, true K",3,47.72466
+semimarkov,0,"EM, true K, initial counts + 1",3,45.25145
+semimarkov,0,"EM, true K, counts + 1",3,45.24966
+semimarkov,0,EM + BIC,3,47.7243
+semimarkov,0,"EM + BIC, counts + 1",3,45.24966
+semimarkov,1,"EM, true K",3,48.49477
+semimarkov,1,"EM, true K, initial counts + 1",3,47.66699
+semimarkov,1,"EM, true K, counts + 1",3,47.57829
+semimarkov,1,EM + BIC,3,48.49449
+semimarkov,1,"EM + BIC, counts + 1",3,47.57829
+semimarkov,2,"EM, true K",3,50.60423
+semimarkov,2,"EM, true K, initial counts + 1",3,50.4188
+semimarkov,2,"EM, true K, counts + 1",3,50.51522
+semimarkov,2,EM + BIC,3,50.60384
+semimarkov,2,"EM + BIC, counts + 1",3,50.5152
+semimarkov,3,"EM, true K",3,51.76417
+semimarkov,3,"EM, true K, initial counts + 1",3,51.75498
+semimarkov,3,"EM, true K, counts + 1",3,51.92163
+semimarkov,3,EM + BIC,3,51.76489
+semimarkov,3,"EM + BIC, counts + 1",3,51.92167
+semimarkov,4,"EM, true K",3,49.66992
+semimarkov,4,"EM, true K, initial counts + 1",3,48.66326
+semimarkov,4,"EM, true K, counts + 1",3,48.62427
+semimarkov,4,EM + BIC,3,49.66911
+semimarkov,4,"EM + BIC, counts + 1",3,48.62428
+semimarkov,5,"EM, true K",3,55.04357
+semimarkov,5,"EM, true K, initial counts + 1",3,50.89448
+semimarkov,5,"EM, true K, counts + 1",3,50.82327
+semimarkov,5,EM + BIC,3,55.04347
+semimarkov,5,"EM + BIC, counts + 1",3,50.82328
+semimarkov,6,"EM, true K",3,47.47202
+semimarkov,6,"EM, true K, initial counts + 1",3,46.91384
+semimarkov,6,"EM, true K, counts + 1",3,46.94647
+semimarkov,6,EM + BIC,3,47.46113
+semimarkov,6,"EM + BIC, counts + 1",3,46.9459
+semimarkov,7,"EM, true K",3,45.01599
+semimarkov,7,"EM, true K, initial counts + 1",3,44.61558
+semimarkov,7,"EM, true K, counts + 1",3,44.81152
+semimarkov,7,EM + BIC,3,45.01626
+semimarkov,7,"EM + BIC, counts + 1",3,44.81152
+semimarkov,8,"EM, true K",3,49.7025
+semimarkov,8,"EM, true K, initial counts + 1",3,46.36468
+semimarkov,8,"EM, true K, counts + 1",3,46.52307
+semimarkov,8,EM + BIC,3,49.70338
+semimarkov,8,"EM + BIC, counts + 1",3,46.52309
+semimarkov,9,"EM, true K",3,44.25851
+semimarkov,9,"EM, true K, initial counts + 1",3,43.96283
+semimarkov,9,"EM, true K, counts + 1",3,44.31348
+semimarkov,9,EM + BIC,3,44.25901
+semimarkov,9,"EM + BIC, counts + 1",3,44.3135
+semimarkov,10,"EM, true K",3,45.8408
+semimarkov,10,"EM, true K, initial counts + 1",3,45.78762
+semimarkov,10,"EM, true K, counts + 1",3,45.78646
+semimarkov,10,EM + BIC,3,45.8409
+semimarkov,10,"EM + BIC, counts + 1",3,45.78647
+semimarkov,11,"EM, true K",3,51.29229
+semimarkov,11,"EM, true K, initial counts + 1",3,51.04943
+semimarkov,11,"EM, true K, counts + 1",3,50.97798
+semimarkov,11,EM + BIC,3,51.28785
+semimarkov,11,"EM + BIC, counts + 1",3,50.97792
+semimarkov,12,"EM, true K",3,53.73162
+semimarkov,12,"EM, true K, initial counts + 1",3,50.84948
+semimarkov,12,"EM, true K, counts + 1",3,50.9488
+semimarkov,12,EM + BIC,3,53.73187
+semimarkov,12,"EM + BIC, counts + 1",3,50.9488
+semimarkov,13,"EM, true K",3,44.20522
+semimarkov,13,"EM, true K, initial counts + 1",3,44.05005
+semimarkov,13,"EM, true K, counts + 1",3,44.06485
+semimarkov,13,EM + BIC,3,44.20508
+semimarkov,13,"EM + BIC, counts + 1",3,44.06485
+semimarkov,14,"EM, true K",3,45.37004
+semimarkov,14,"EM, true K, initial counts + 1",3,44.90434
+semimarkov,14,"EM, true K, counts + 1",3,45.08302
+semimarkov,14,EM + BIC,3,45.37349
+semimarkov,14,"EM + BIC, counts + 1",3,45.08307
+semimarkov,15,"EM, true K",3,48.91438
+semimarkov,15,"EM, true K, initial counts + 1",3,48.93901
+semimarkov,15,"EM, true K, counts + 1",3,48.98287
+semimarkov,15,EM + BIC,3,48.91459
+semimarkov,15,"EM + BIC, counts + 1",3,48.98288
+semimarkov,16,"EM, true K",3,52.52136
+semimarkov,16,"EM, true K, initial counts + 1",3,50.98858
+semimarkov,16,"EM, true K, counts + 1",3,50.94038
+semimarkov,16,EM + BIC,3,52.52111
+semimarkov,16,"EM + BIC, counts + 1",3,50.94038
+semimarkov,17,"EM, true K",3,46.53822
+semimarkov,17,"EM, true K, initial counts + 1",3,46.43123
+semimarkov,17,"EM, true K, counts + 1",3,46.58188
+semimarkov,17,EM + BIC,3,46.53824
+semimarkov,17,"EM + BIC, counts + 1",3,46.58187
+semimarkov,18,"EM, true K",3,50.92264
+semimarkov,18,"EM, true K, initial counts + 1",3,50.01111
+semimarkov,18,"EM, true K, counts + 1",3,49.90246
+semimarkov,18,EM + BIC,3,50.92288
+semimarkov,18,"EM + BIC, counts + 1",3,49.90247
+semimarkov,19,"EM, true K",3,57.81705
+semimarkov,19,"EM, true K, initial counts + 1",3,54.1341
+semimarkov,19,"EM, true K, counts + 1",3,53.63953
+semimarkov,19,EM + BIC,3,57.81786
+semimarkov,19,"EM + BIC, counts + 1",3,53.63954
+heavytail,0,"EM, true K",3,115.543
+heavytail,0,"EM, true K, initial counts + 1",3,107.7696
+heavytail,0,"EM, true K, counts + 1",3,107.8912
+heavytail,0,EM + BIC,4,51.70126
+heavytail,0,"EM + BIC, counts + 1",4,44.00758
+heavytail,1,"EM, true K",3,83.29054
+heavytail,1,"EM, true K, initial counts + 1",3,83.23991
+heavytail,1,"EM, true K, counts + 1",3,83.50794
+heavytail,1,EM + BIC,5,25.00481
+heavytail,1,"EM + BIC, counts + 1",5,26.09348
+heavytail,2,"EM, true K",3,151.4066
+heavytail,2,"EM, true K, initial counts + 1",3,151.1471
+heavytail,2,"EM, true K, counts + 1",3,151.0819
+heavytail,2,EM + BIC,5,63.12092
+heavytail,2,"EM + BIC, counts + 1",5,38.32637
+heavytail,3,"EM, true K",3,195.6385
+heavytail,3,"EM, true K, initial counts + 1",3,195.4407
+heavytail,3,"EM, true K, counts + 1",3,195.6014
+heavytail,3,EM + BIC,5,37.18224
+heavytail,3,"EM + BIC, counts + 1",5,35.60055
+heavytail,4,"EM, true K",3,107.2869
+heavytail,4,"EM, true K, initial counts + 1",3,107.1636
+heavytail,4,"EM, true K, counts + 1",3,106.5702
+heavytail,4,EM + BIC,5,36.87034
+heavytail,4,"EM + BIC, counts + 1",5,30.01977
+heavytail,5,"EM, true K",3,145.5747
+heavytail,5,"EM, true K, initial counts + 1",3,141.77
+heavytail,5,"EM, true K, counts + 1",3,141.7383
+heavytail,5,EM + BIC,4,52.21095
+heavytail,5,"EM + BIC, counts + 1",4,46.21614
+heavytail,6,"EM, true K",3,118.3707
+heavytail,6,"EM, true K, initial counts + 1",3,114.9571
+heavytail,6,"EM, true K, counts + 1",3,114.91
+heavytail,6,EM + BIC,4,47.39749
+heavytail,6,"EM + BIC, counts + 1",4,41.01776
+heavytail,7,"EM, true K",3,125.4204
+heavytail,7,"EM, true K, initial counts + 1",3,123.1071
+heavytail,7,"EM, true K, counts + 1",3,122.737
+heavytail,7,EM + BIC,4,36.32066
+heavytail,7,"EM + BIC, counts + 1",4,31.62535
+heavytail,8,"EM, true K",3,108.6576
+heavytail,8,"EM, true K, initial counts + 1",3,108.5356
+heavytail,8,"EM, true K, counts + 1",3,108.4842
+heavytail,8,EM + BIC,4,45.09315
+heavytail,8,"EM + BIC, counts + 1",4,44.57519
+heavytail,9,"EM, true K",3,109.6584
+heavytail,9,"EM, true K, initial counts + 1",3,108.025
+heavytail,9,"EM, true K, counts + 1",3,108.7073
+heavytail,9,EM + BIC,5,30.28556
+heavytail,9,"EM + BIC, counts + 1",5,29.10577
+heavytail,10,"EM, true K",3,113.8518
+heavytail,10,"EM, true K, initial counts + 1",3,108.7927
+heavytail,10,"EM, true K, counts + 1",3,108.9054
+heavytail,10,EM + BIC,4,51.23165
+heavytail,10,"EM + BIC, counts + 1",4,43.44096
+heavytail,11,"EM, true K",3,104.5162
+heavytail,11,"EM, true K, initial counts + 1",3,104.5301
+heavytail,11,"EM, true K, counts + 1",3,104.0914
+heavytail,11,EM + BIC,4,39.6423
+heavytail,11,"EM + BIC, counts + 1",4,40.1166
+heavytail,12,"EM, true K",3,111.1269
+heavytail,12,"EM, true K, initial counts + 1",3,110.8609
+heavytail,12,"EM, true K, counts + 1",3,110.3242
+heavytail,12,EM + BIC,5,40.73807
+heavytail,12,"EM + BIC, counts + 1",5,36.90858
+heavytail,13,"EM, true K",3,127.1646
+heavytail,13,"EM, true K, initial counts + 1",3,126.7956
+heavytail,13,"EM, true K, counts + 1",3,126.0672
+heavytail,13,EM + BIC,4,58.81295
+heavytail,13,"EM + BIC, counts + 1",4,50.36773
+heavytail,14,"EM, true K",3,108.8679
+heavytail,14,"EM, true K, initial counts + 1",3,108.7393
+heavytail,14,"EM, true K, counts + 1",3,108.765
+heavytail,14,EM + BIC,4,52.67077
+heavytail,14,"EM + BIC, counts + 1",4,51.68782
+heavytail,15,"EM, true K",3,203.0354
+heavytail,15,"EM, true K, initial counts + 1",3,196.6251
+heavytail,15,"EM, true K, counts + 1",3,197.4028
+heavytail,15,EM + BIC,4,56.913
+heavytail,15,"EM + BIC, counts + 1",4,49.49795
+heavytail,16,"EM, true K",3,102.3081
+heavytail,16,"EM, true K, initial counts + 1",3,98.83027
+heavytail,16,"EM, true K, counts + 1",3,99.04032
+heavytail,16,EM + BIC,4,33.39703
+heavytail,16,"EM + BIC, counts + 1",4,29.44206
+heavytail,17,"EM, true K",3,138.9469
+heavytail,17,"EM, true K, initial counts + 1",3,138.907
+heavytail,17,"EM, true K, counts + 1",3,138.8825
+heavytail,17,EM + BIC,4,36.79376
+heavytail,17,"EM + BIC, counts + 1",4,34.6726
+heavytail,18,"EM, true K",3,92.33
+heavytail,18,"EM, true K, initial counts + 1",3,92.28074
+heavytail,18,"EM, true K, counts + 1",3,91.98664
+heavytail,18,EM + BIC,4,66.76414
+heavytail,18,"EM + BIC, counts + 1",4,61.12449
+heavytail,19,"EM, true K",3,122.2385
+heavytail,19,"EM, true K, initial counts + 1",3,121.5827
+heavytail,19,"EM, true K, counts + 1",3,121.1074
+heavytail,19,EM + BIC,5,22.80809
+heavytail,19,"EM + BIC, counts + 1",5,18.2473
+arnoise,0,"EM, true K",3,311.92
+arnoise,0,"EM, true K, initial counts + 1",3,305.243
+arnoise,0,"EM, true K, counts + 1",3,305.9477
+arnoise,0,EM + BIC,7,147.466
+arnoise,0,"EM + BIC, counts + 1",7,124.4344
+arnoise,1,"EM, true K",3,344.621
+arnoise,1,"EM, true K, initial counts + 1",3,324.3313
+arnoise,1,"EM, true K, counts + 1",3,324.775
+arnoise,1,EM + BIC,7,185.7366
+arnoise,1,"EM + BIC, counts + 1",7,118.7523
+arnoise,2,"EM, true K",3,305.8336
+arnoise,2,"EM, true K, initial counts + 1",3,299.7202
+arnoise,2,"EM, true K, counts + 1",3,298.841
+arnoise,2,EM + BIC,7,134.3274
+arnoise,2,"EM + BIC, counts + 1",7,113.7886
+arnoise,3,"EM, true K",3,346.5081
+arnoise,3,"EM, true K, initial counts + 1",3,346.3984
+arnoise,3,"EM, true K, counts + 1",3,346.084
+arnoise,3,EM + BIC,7,141.6636
+arnoise,3,"EM + BIC, counts + 1",7,140.4458
+arnoise,4,"EM, true K",3,322.5293
+arnoise,4,"EM, true K, initial counts + 1",3,322.3996
+arnoise,4,"EM, true K, counts + 1",3,323.0805
+arnoise,4,EM + BIC,7,148.3351
+arnoise,4,"EM + BIC, counts + 1",7,137.0489
+arnoise,5,"EM, true K",3,317.1772
+arnoise,5,"EM, true K, initial counts + 1",3,312.4323
+arnoise,5,"EM, true K, counts + 1",3,311.238
+arnoise,5,EM + BIC,7,141.1932
+arnoise,5,"EM + BIC, counts + 1",7,131.0336
+arnoise,6,"EM, true K",3,359.8054
+arnoise,6,"EM, true K, initial counts + 1",3,353.3998
+arnoise,6,"EM, true K, counts + 1",3,353.0613
+arnoise,6,EM + BIC,7,163.5006
+arnoise,6,"EM + BIC, counts + 1",7,142.3692
+arnoise,7,"EM, true K",3,300.2741
+arnoise,7,"EM, true K, initial counts + 1",3,300.2085
+arnoise,7,"EM, true K, counts + 1",3,300.3662
+arnoise,7,EM + BIC,7,144.7515
+arnoise,7,"EM + BIC, counts + 1",7,135.0368
+arnoise,8,"EM, true K",3,322.4223
+arnoise,8,"EM, true K, initial counts + 1",3,322.2976
+arnoise,8,"EM, true K, counts + 1",3,322.4263
+arnoise,8,EM + BIC,6,185.3335
+arnoise,8,"EM + BIC, counts + 1",6,178.11
+arnoise,9,"EM, true K",3,323.24
+arnoise,9,"EM, true K, initial counts + 1",3,313.9267
+arnoise,9,"EM, true K, counts + 1",3,313.3791
+arnoise,9,EM + BIC,7,161.1507
+arnoise,9,"EM + BIC, counts + 1",7,134.8743
+arnoise,10,"EM, true K",3,322.2294
+arnoise,10,"EM, true K, initial counts + 1",3,322.0301
+arnoise,10,"EM, true K, counts + 1",3,321.7675
+arnoise,10,EM + BIC,7,131.2404
+arnoise,10,"EM + BIC, counts + 1",7,128.3933
+arnoise,11,"EM, true K",3,323.7862
+arnoise,11,"EM, true K, initial counts + 1",3,314.1146
+arnoise,11,"EM, true K, counts + 1",3,311.9143
+arnoise,11,EM + BIC,7,221.1963
+arnoise,11,"EM + BIC, counts + 1",7,176.0027
+arnoise,12,"EM, true K",3,296.1778
+arnoise,12,"EM, true K, initial counts + 1",3,295.9749
+arnoise,12,"EM, true K, counts + 1",3,296.3506
+arnoise,12,EM + BIC,8,108.9472
+arnoise,12,"EM + BIC, counts + 1",8,101.5723
+arnoise,13,"EM, true K",3,318.8671
+arnoise,13,"EM, true K, initial counts + 1",3,313.6662
+arnoise,13,"EM, true K, counts + 1",3,313.6966
+arnoise,13,EM + BIC,7,143.82
+arnoise,13,"EM + BIC, counts + 1",7,135.5776
+arnoise,14,"EM, true K",3,325.7362
+arnoise,14,"EM, true K, initial counts + 1",3,325.682
+arnoise,14,"EM, true K, counts + 1",3,325.1091
+arnoise,14,EM + BIC,7,136.8956
+arnoise,14,"EM + BIC, counts + 1",7,130.8353
+arnoise,15,"EM, true K",3,344.8915
+arnoise,15,"EM, true K, initial counts + 1",3,344.7726
+arnoise,15,"EM, true K, counts + 1",3,344.6465
+arnoise,15,EM + BIC,7,170.8141
+arnoise,15,"EM + BIC, counts + 1",7,163.4428
+arnoise,16,"EM, true K",3,318.7705
+arnoise,16,"EM, true K, initial counts + 1",3,318.8157
+arnoise,16,"EM, true K, counts + 1",3,319.2486
+arnoise,16,EM + BIC,7,119.1983
+arnoise,16,"EM + BIC, counts + 1",7,117.2034
+arnoise,17,"EM, true K",3,306.8082
+arnoise,17,"EM, true K, initial counts + 1",3,306.6395
+arnoise,17,"EM, true K, counts + 1",3,306.4958
+arnoise,17,EM + BIC,7,132.2912
+arnoise,17,"EM + BIC, counts + 1",7,132.0202
+arnoise,18,"EM, true K",3,304.2777
+arnoise,18,"EM, true K, initial counts + 1",3,297.6824
+arnoise,18,"EM, true K, counts + 1",3,298.1218
+arnoise,18,EM + BIC,8,122.1277
+arnoise,18,"EM + BIC, counts + 1",8,100.5335
+arnoise,19,"EM, true K",3,327.4023
+arnoise,19,"EM, true K, initial counts + 1",3,318.494
+arnoise,19,"EM, true K, counts + 1",3,318.9541
+arnoise,19,EM + BIC,6,162.2583
+arnoise,19,"EM + BIC, counts + 1",6,151.455
+hdp,0,"EM, true K",15,89.5247
+hdp,0,"EM, true K, initial counts + 1",15,86.18493
+hdp,0,"EM, true K, counts + 1",15,39.35834
+hdp,0,EM + BIC,4,24.77537
+hdp,0,"EM + BIC, counts + 1",4,24.83511
+hdp,1,"EM, true K",13,68.52981
+hdp,1,"EM, true K, initial counts + 1",13,59.22723
+hdp,1,"EM, true K, counts + 1",13,42.22756
+hdp,1,EM + BIC,4,49.94087
+hdp,1,"EM + BIC, counts + 1",4,46.00537
+hdp,2,"EM, true K",13,79.57877
+hdp,2,"EM, true K, initial counts + 1",13,67.93648
+hdp,2,"EM, true K, counts + 1",13,33.1781
+hdp,2,EM + BIC,2,25.73177
+hdp,2,"EM + BIC, counts + 1",2,25.76046
+hdp,3,"EM, true K",13,46.13355
+hdp,3,"EM, true K, initial counts + 1",13,45.24569
+hdp,3,"EM, true K, counts + 1",13,25.18748
+hdp,3,EM + BIC,6,20.20863
+hdp,3,"EM + BIC, counts + 1",6,18.62683
+hdp,4,"EM, true K",18,151.2434
+hdp,4,"EM, true K, initial counts + 1",18,122.8026
+hdp,4,"EM, true K, counts + 1",18,33.87794
+hdp,4,EM + BIC,4,49.87128
+hdp,4,"EM + BIC, counts + 1",4,39.33646
+hdp,5,"EM, true K",16,75.02492
+hdp,5,"EM, true K, initial counts + 1",16,70.47497
+hdp,5,"EM, true K, counts + 1",16,34.34827
+hdp,5,EM + BIC,3,6.490288
+hdp,5,"EM + BIC, counts + 1",3,7.801174
+hdp,6,"EM, true K",11,66.14854
+hdp,6,"EM, true K, initial counts + 1",11,55.99238
+hdp,6,"EM, true K, counts + 1",11,25.90017
+hdp,6,EM + BIC,4,14.5688
+hdp,6,"EM + BIC, counts + 1",4,9.658668
+hdp,7,"EM, true K",15,83.52938
+hdp,7,"EM, true K, initial counts + 1",15,80.96398
+hdp,7,"EM, true K, counts + 1",15,47.21711
+hdp,7,EM + BIC,6,60.36354
+hdp,7,"EM + BIC, counts + 1",6,59.29773
+hdp,8,"EM, true K",13,71.15855
+hdp,8,"EM, true K, initial counts + 1",13,52.11974
+hdp,8,"EM, true K, counts + 1",13,33.15236
+hdp,8,EM + BIC,6,46.11349
+hdp,8,"EM + BIC, counts + 1",6,28.77871
+hdp,9,"EM, true K",14,99.92843
+hdp,9,"EM, true K, initial counts + 1",14,93.2704
+hdp,9,"EM, true K, counts + 1",14,30.76841
+hdp,9,EM + BIC,5,36.89842
+hdp,9,"EM + BIC, counts + 1",5,23.51851
+hdp,10,"EM, true K",11,53.17644
+hdp,10,"EM, true K, initial counts + 1",11,48.94425
+hdp,10,"EM, true K, counts + 1",11,29.97994
+hdp,10,EM + BIC,4,22.43919
+hdp,10,"EM + BIC, counts + 1",4,23.09739
+hdp,11,"EM, true K",9,34.26623
+hdp,11,"EM, true K, initial counts + 1",9,35.05176
+hdp,11,"EM, true K, counts + 1",9,28.69203
+hdp,11,EM + BIC,3,28.94234
+hdp,11,"EM + BIC, counts + 1",3,29.62723
+hdp,12,"EM, true K",12,52.95437
+hdp,12,"EM, true K, initial counts + 1",12,50.82666
+hdp,12,"EM, true K, counts + 1",12,37.43237
+hdp,12,EM + BIC,5,36.27609
+hdp,12,"EM + BIC, counts + 1",5,35.83555
+hdp,13,"EM, true K",11,65.81452
+hdp,13,"EM, true K, initial counts + 1",11,49.43843
+hdp,13,"EM, true K, counts + 1",11,25.97193
+hdp,13,EM + BIC,3,24.90638
+hdp,13,"EM + BIC, counts + 1",3,22.63307
+hdp,14,"EM, true K",9,36.52886
+hdp,14,"EM, true K, initial counts + 1",9,33.20419
+hdp,14,"EM, true K, counts + 1",9,25.55681
+hdp,14,EM + BIC,5,29.83502
+hdp,14,"EM + BIC, counts + 1",5,22.19531
+hdp,15,"EM, true K",22,139.458
+hdp,15,"EM, true K, initial counts + 1",22,139.8765
+hdp,15,"EM, true K, counts + 1",22,41.14435
+hdp,15,EM + BIC,4,43.68178
+hdp,15,"EM + BIC, counts + 1",4,44.07126
+hdp,16,"EM, true K",14,75.16446
+hdp,16,"EM, true K, initial counts + 1",14,69.0414
+hdp,16,"EM, true K, counts + 1",14,37.84175
+hdp,16,EM + BIC,3,33.16459
+hdp,16,"EM + BIC, counts + 1",3,33.30288
+hdp,17,"EM, true K",19,111.6743
+hdp,17,"EM, true K, initial counts + 1",19,111.3463
+hdp,17,"EM, true K, counts + 1",19,41.20559
+hdp,17,EM + BIC,6,51.54877
+hdp,17,"EM + BIC, counts + 1",6,51.85175
+hdp,18,"EM, true K",12,48.79455
+hdp,18,"EM, true K, initial counts + 1",12,46.80779
+hdp,18,"EM, true K, counts + 1",12,27.90451
+hdp,18,EM + BIC,6,27.94306
+hdp,18,"EM + BIC, counts + 1",6,27.6248
+hdp,19,"EM, true K",13,84.92494
+hdp,19,"EM, true K, initial counts + 1",13,80.5917
+hdp,19,"EM, true K, counts + 1",13,42.08498
+hdp,19,EM + BIC,4,59.13713
+hdp,19,"EM + BIC, counts + 1",4,53.10779

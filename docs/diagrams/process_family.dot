@@ -1,0 +1,41 @@
+digraph pf {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=LR; nodesep=0.14; ranksep=0.50; newrank=true;
+  label=<<B>Twelve synthetic processes and the part of the model that each one stresses</B>>; labelloc=t; fontsize=13;
+  subgraph cluster_model { label=<<B>hidden Markov model assumed by every learner</B>>; style=rounded; color="#666666";
+    m1 [fillcolor="#e8f1fc", color="#257de0", label=<<B>number of states</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">K</FONT>>];
+    m2 [fillcolor="#e8f1fc", color="#257de0", label=<<B>transitions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">zₜ ~ Π[zₜ₋₁, ·], the same at every t</FONT>>];
+    m3 [fillcolor="#e8f1fc", color="#257de0", label=<<B>dwell times</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">geometric</FONT>>];
+    m4 [fillcolor="#e8f1fc", color="#257de0", label=<<B>emissions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">yₜ ~ N(μₖ, σₖ²)</FONT>>];
+    m5 [fillcolor="#e8f1fc", color="#257de0", label=<<B>noise</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">independent given the states</FONT>>];
+    m1 -> m2 -> m3 -> m4 -> m5 [style=invis];
+    { rank=same; m1; m2; m3; m4; m5; }
+  }
+  subgraph cluster_in { label=<<B>inside the model</B>>; style=rounded; color="#008a17"; fontcolor="#008a17";
+    node [fillcolor="#e7f5ea", color="#008a17"];
+    p1 [label=<<B>persistent</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">4 states, self-transition 0.95</FONT>>];
+    p2 [label=<<B>fast switching</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">states drawn independently</FONT>>];
+    p3 [label=<<B>cyclic</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">states 2 and 4 emit the same law</FONT>>];
+    p4 [label=<<B>rare state</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">1 % of the time</FONT>>];
+    p5 [label=<<B>overlapping states</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">neighbours 1.2 s.d. apart</FONT>>];
+    p6 [label=<<B>eight states</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">new sparse matrix each time</FONT>>];
+    p7 [label=<<B>drawn from the HDP</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">parameters from the prior itself</FONT>>];
+    p8 [label=<<B>left to right</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">20 short sequences, absorbing end</FONT>>];
+  }
+  subgraph cluster_out { label=<<B>outside the model</B>>; style=rounded; color="#f47230"; fontcolor="#f47230";
+    node [fillcolor="#fdeee5", color="#f47230"];
+    q1 [label=<<B>drifting transitions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">self-transition 0.99 → 0.60</FONT>>];
+    q2 [label=<<B>semi-Markov dwell times</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">1 + Poisson(19) steps</FONT>>];
+    q3 [label=<<B>heavy-tailed noise</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Student t, 3 degrees of freedom</FONT>>];
+    q4 [label=<<B>autocorrelated noise</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">AR(1), coefficient 0.7</FONT>>];
+  }
+  edge [dir=none];
+  p6 -> m1; p7 -> m1; p1 -> m2; p2 -> m2; p3 -> m2; p8 -> m2; p4 -> m4; p5 -> m4;
+  m2 -> q1; m3 -> q2; m4 -> q3; m5 -> q4;
+}

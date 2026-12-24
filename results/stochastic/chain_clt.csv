@@ -1,0 +1,3 @@
+quantity,chains,sweeps,mean_exact,variance_exact,clt_variance_exact,iat_exact,standardised_mean_sd,ks_p_value,iat_estimate_median,iat_estimate_q05,iat_estimate_q95,coverage_95
+number of states,4000,2000,1.099599,0.1087297,0.4986798,4.586416,0.9995759,0.001747554,4.346973,3.155175,6.502583,0.935
+bins 3 and 4 tied,4000,2000,0.9932009,0.00675285,0.0160226,2.372718,1.014613,8.437516e-17,1.942663,1.095111,3.937525,0.8755

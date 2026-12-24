@@ -1,0 +1,31 @@
+digraph ex {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; nodesep=0.26; ranksep=0.38; newrank=true;
+  label=<<B>The sampler written down: from a gallery to every property of its Markov chain</B>>; labelloc=t; fontsize=13;
+  d [fillcolor="#f4f4f4", label=<<B>gallery of J pairs</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">amplitudes Y and precisions W, J × 7 bins</FONT>>];
+  e [label=<<B>evidence of the 127 sets of bins</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">p(Y in one level), NIG closed form</FONT>>];
+  h [label=<<B>prior of the 877 partitions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">weak-limit HDP-HMM, α and γ</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">integrated on a grid</FONT>>];
+  t [fillcolor="#e8f1fc", color="#257de0", label=<<B>posterior π on 877 partitions</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">also with the likelihood</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">raised to a power b</FONT>>];
+  p [fillcolor="#e8f1fc", color="#257de0", label=<<B>seven updates P₁ … P₇</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">bin t redrawn given the other six:</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">projections, sparse, reversible</FONT>>];
+  k [fillcolor="#e8f1fc", color="#257de0", label=<<B>one sweep K = P₁ P₂ … P₇</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">877 × 877, not reversible;</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">random order: reversible</FONT>>];
+  q [fillcolor="#efecfc", color="#6a4ce2", label=<<B>split–merge moves</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">two blocks joined or one</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">divided in a single step</FONT>>];
+  a [fillcolor="#fdeee5", color="#f47230", label=<<B>coordinate ascent</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">limit b → ∞: every update</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">takes the best block</FONT>>];
+  m1 [fillcolor="#e7f5ea", color="#008a17", label=<<B>eigenvalues</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">relaxation time</FONT>>];
+  m2 [fillcolor="#e7f5ea", color="#008a17", label=<<B>powers of K</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">distance to π,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">mixing time</FONT>>];
+  m3 [fillcolor="#e7f5ea", color="#008a17", label=<<B>linear systems</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">hitting times</FONT>>];
+  m4 [fillcolor="#e7f5ea", color="#008a17", label=<<B>Poisson equation</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">variance of a</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">run's average</FONT>>];
+  m5 [fillcolor="#e7f5ea", color="#008a17", label=<<B>local maxima</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">and their basins</FONT>>];
+  r [fillcolor="#f4f4f4", label=<<B>repository's sampler</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">4,000 runs from two starts,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">law after every sweep</FONT>>];
+  { rank=same; e; h; }
+  d -> e -> t; h -> t; t -> p; p -> k; p -> a; t -> q [style=dashed]; q -> k [style=dashed, constraint=false];
+  { rank=same; p; q; } { rank=same; k; a; }
+  k -> m1; k -> m2; k -> m3; k -> m4; a -> m5;
+  { rank=same; m1; m2; m3; m4; m5; }
+  r -> m2 [style=dashed, label=" compared", constraint=false]; m2 -> r [style=invis];
+}

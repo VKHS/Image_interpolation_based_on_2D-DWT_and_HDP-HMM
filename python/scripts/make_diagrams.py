@@ -62,6 +62,15 @@ def render(name: str, src: str) -> None:
     print("wrote", name)
 
 
+def save(fig, name: str, **kw) -> None:
+    """A diagram drawn with Matplotlib, as PNG and SVG; no date and fixed names in the SVG, so that a second run gives the same file."""
+    import matplotlib.pyplot as plt
+    with plt.rc_context({"svg.hashsalt": name}):
+        for ext in ("png", "svg"):
+            fig.savefig(OUT / f"{name}.{ext}", facecolor="white", metadata={"Date": None} if ext == "svg" else None, **kw)
+    plt.close(fig)
+
+
 # ----------------------------------------------------------------------------------- 1
 def pipeline_overview() -> str:
     seed_line = (f"two-state seed: <FONT COLOR='{BLUE}'>blue = passband</FONT>, "
@@ -244,9 +253,7 @@ def graphical_model_png() -> None:
     arrow((3.6, 4.45), (5.8, 2.0), color=BLUE, dashed=True, rad=-0.25)
     arrow((3.3, 1.4), (5.8, 4.3), dashed=True, rad=-0.1)
     arrow((3.3, 1.4), (5.8, 1.0), dashed=True)
-    for ext in ("png", "svg"):
-        fig.savefig(OUT / f"hdp_hmm_graphical_model.{ext}", facecolor="white")
-    plt.close(fig)
+    save(fig, "hdp_hmm_graphical_model")
     print("wrote hdp_hmm_graphical_model")
 
 
@@ -332,9 +339,7 @@ def two_state_png() -> None:
     arrow((a, 2.95), (b, 1.85), color="#b5b5b5", dashed=True)
     ax.text(W / 2, 1.25, "transition rows πⱼ ~ DP(α, β): each state can open new states", ha="center",
             va="center", fontsize=9.5, color=INK2)
-    for ext in ("png", "svg"):
-        fig.savefig(OUT / f"two_state_model.{ext}", facecolor="white")
-    plt.close(fig)
+    save(fig, "two_state_model")
     print("wrote two_state_model")
 
 
@@ -459,6 +464,293 @@ def filter_design_workflow() -> str:
 """
 
 
+# ---------------------------------------------------------------------------------- 10
+ORANGE = "#f47230"
+ORANGE_BG = "#fdeee5"
+VIOLET = "#6a4ce2"
+VIOLET_BG = "#efecfc"
+
+
+def stochastic_study() -> str:
+    """The staged study of chapters 16-18: system, computation and measurement of every stage."""
+    rows = [
+        ("0", "Validation", BLUE, BLUE_BG, ("Small forests", "7 nodes, 877 partitions;", "30 and 42 nodes, drawn from the prior"),
+         ("5 samplers against exact laws", "4 × 250,000 sweeps on every forest;", "2,000 prior draws per sampler and forest"),
+         ("distance to the exact law", "calibration of the ranks")),
+        ("1", "The sampler as a Markov chain", BLUE, BLUE_BG, ("Filter learner", "68 galleries and simulated problems;", "two levels at any distance, J = 2 … 500"),
+         ("877 × 877 transition matrices", "computed, not simulated;", "powers b = 1/64 … 64 of the likelihood"),
+         ("spectrum, mixing and hitting times", "error bars, coexistence of modes")),
+        ("2", "Gibbs and EM on one recursion", VIOLET, VIOLET_BG, ("Known sequences", "24 two-state problems;", "four and eight states"),
+         ("EM rate matrix, Gibbs autocorrelation", "400 starts × 5 algorithms;", "escape from one state, 8 schemes"),
+         ("speed near the solution", "share of starts that reach it")),
+        ("3", "Twelve synthetic processes", ORANGE, ORANGE_BG, ("Inside and outside the model", "20 data sets of each process,", "exact likelihood known"),
+         ("7 Gibbs learners, 7 EM learners", "same data, same prior,", "new sequences for the test"),
+         ("excess predictive loss, states,", "memory of the process, cost")),
+        ("4", "Regimes", ORANGE, ORANGE_BG, ("One factor at a time", "n = 100 … 10,000;", "persistence × distance of the states"),
+         ("Gibbs and EM along the axes", "intervals: credible against Wald,", "2,700 data sets"),
+         ("learning curves, phase maps,", "coverage of the intervals")),
+        ("5", "Synthetic wavelet trees", GREEN, OUT_BG, ("Hidden Markov trees", "known states and gains,", "J = 1 … 16 training pairs"),
+         ("trees and chains, Gibbs and EM", "against the Bayes estimator", "with the true parameters"),
+         ("PSNR, gains, loss of the", "level-0 coefficients")),
+        ("6", "Images", GREEN, OUT_BG, ("Photographs and synthetic images", "10 folds, 42 test images;", "100 galleries of 1 … 16 pairs"),
+         ("the complete method", "filter and details learned", "by Gibbs or by EM"),
+         ("PSNR, predicted error maps,", "regret of small galleries")),
+    ]
+    out = []
+    for i, (n, name, c, bg, a, b, d) in enumerate(rows):
+        out.append(f"""
+  s{i} [fillcolor="{bg}", color="{c}", width=2.35, label={lab(f"Stage {n}", name, size=10)}];
+  a{i} [fillcolor="{DATA_BG}", width=2.75, label={lab(*a)}];
+  b{i} [width=2.95, label={lab(*b)}];
+  c{i} [fillcolor="{OUT_BG}", color="{GREEN}", width=2.55, label=<{'<BR/>'.join(d)}>];
+  s{i} -> a{i} -> b{i} -> c{i};""")
+    down = "".join(f"\n  s{i} -> s{i + 1} [color=\"{INK2}\", style=dashed, constraint=false];" for i in range(len(rows) - 1))
+    order = " ".join(f"{{ rank=same; {'; '.join(f'{k}{i}' for i in range(len(rows)))}; }}" for k in "sabc")
+    return f"""digraph study {{
+{HEADER}
+  rankdir=LR; nodesep=0.16; ranksep=0.42; newrank=true;
+  label=<<B>Gibbs sampling and EM as stochastic processes: seven stages, from exact laws to images</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">system → computation → measurement;  chapter 16: stages 0–2,  chapter 17: stages 2–4,  chapter 18: stages 5–6</FONT>>;
+  labelloc=t; fontsize=13;
+  {''.join(out)}
+  {down}
+  {order}
+}}
+"""
+
+
+# ---------------------------------------------------------------------------------- 11
+def one_pass_four_ways() -> str:
+    """One upward pass, four ways down: Gibbs, stochastic EM, EM and hard EM."""
+    return f"""digraph ways {{
+{HEADER}
+  rankdir=TB; nodesep=0.28; ranksep=0.40; newrank=true;
+  label=<<B>One upward pass, four ways down</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">hidden Markov model on a forest: sequences (one child per node) and wavelet quad-trees (four children)</FONT>>;
+  labelloc=t; fontsize=13;
+  theta [fillcolor="{DATA_BG}", label={lab("parameters θ of pass s", "π₀, Π, (μₖ, σₖ²), leaves (aₖ, sₖ²);", "Gibbs also β, S, ρ, γ")}];
+  data [fillcolor="{DATA_BG}", label={lab("data on a forest", "one observation yᵢ per node,", "leaves of a wavelet tree: pairs (w, t)")}];
+  up [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("upward pass, children to parents", "Bᵢ(k) = p(yᵢ | k) · ∏ over the children j of Σₗ Π[k, l] Bⱼ(l)", "at the roots: log p(y | θ)")}];
+  draw [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("draw", "zᵢ ~ Π[state of the parent, ·] Bᵢ", "one random configuration")}];
+  avg [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("average", "P(zᵢ = k | y),  E[nⱼₖ | y]", "expected counts")}];
+  mx [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("maximise", "most probable configuration", "(Viterbi)")}];
+  g [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("Gibbs sampling", "θ drawn: tables → β → rows ~ Dir,", "(μₖ, σₖ²) ~ NIG, concentrations")}];
+  se [fillcolor="{VIOLET_BG}", color="{VIOLET}", label={lab("stochastic EM", "θ at its mode", "given the drawn z")}];
+  em [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("EM", "θ at the mode of", "E[log p(y, z | θ)]")}];
+  he [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("hard EM", "θ at its mode", "given the best z")}];
+  rg [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("Markov chain on (z, θ)", "stationary law = posterior", "result: average over the draws")}];
+  rs [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("Markov chain on θ", "fluctuates around a mode", "with spread ~ 1/√n")}];
+  re [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("deterministic map", "fixed points = stationary points,", "contraction = missing information")}];
+  rh [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("deterministic, finite", "ends in one configuration,", "biased when states overlap")}];
+  theta -> up; data -> up;
+  {{ rank=same; data -> theta [style=invis]; }}
+  up -> draw; up -> avg; up -> mx;
+  draw -> g; draw -> se; avg -> em; mx -> he;
+  g -> rg; se -> rs; em -> re; he -> rh;
+  {{ rank=same; draw; avg; mx; }} {{ rank=same; g; se; em; he; }} {{ rank=same; rg; rs; re; rh; }}
+  g:e -> theta:e [label=" pass s + 1\\n (all four) ", color="{BLUE}", fontcolor="{BLUE}", constraint=false, style=dashed];
+}}
+"""
+
+
+# ---------------------------------------------------------------------------------- 12
+def sampler_family() -> str:
+    """One sweep of the sampler family: where the variants differ."""
+    return f"""digraph fam {{
+{HEADER}
+  rankdir=TB; nodesep=0.24; ranksep=0.40; newrank=true; compound=true;
+  label=<<B>One sweep of the sampler family</B><BR/><FONT POINT-SIZE="10" COLOR="{INK2}">all variants share one C kernel; they differ in how the states are drawn and in how the infinite state space is handled</FONT>>;
+  labelloc=t; fontsize=13;
+  start [fillcolor="{DATA_BG}", label={lab("state of the chain", "z, β, π₀, Π, (μₖ, σₖ²), S = α + κ, ρ, γ")}];
+  temp [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("temperature (blocked family)", "likelihood raised to the power b;  annealing: b = 0.02 → 1;", "tempering: replicas at b = 1, 0.6, 0.36, … swap their states")}];
+  subgraph cluster_z {{ label=<<B>1  states z</B>>; style="rounded"; color="{BLUE}"; fontcolor="{BLUE}"; fontsize=11;
+    {{ rank=same;
+    z1 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("blocked · sticky · finite", "upward pass, then all states", "drawn from the roots down")}];
+    z2 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("single-site", "one node at a time given its", "parent and its children")}];
+    z3 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("direct assignment", "one node at a time; Π and (μ, σ²)", "integrated out, new states from β")}];
+    z4 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("beam", "random slices uᵢ below Π leave finitely", "many moves; then as blocked")}]; }}
+    z1 -> z2 -> z3 -> z4 [style=invis];
+  }}
+  {{ rank=same; temp -> start [style=invis]; }}
+  temp -> z2 [lhead=cluster_z, style=dashed, color="{ORANGE}"]; start -> z3 [lhead=cluster_z];
+  tab [label={lab("2  tables", "mⱼₖ from the transition counts nⱼₖ", "(Chinese restaurant franchise)")}];
+  ovr [fillcolor="{VIOLET_BG}", color="{VIOLET}", label={lab("sticky only: overrides", "tables that owe their dish", "to the self-transition bias")}];
+  hyp [label={lab("3  concentrations", "S, γ by auxiliary variables;", "sticky: ρ ~ Beta")}];
+  z2 -> tab [ltail=cluster_z]; tab -> ovr [constraint=false]; tab -> hyp; ovr -> hyp;
+  z4 -> ovr [style=invis];
+  {{ rank=same; tab; ovr; }}
+  beta [label={lab("4  global weights β", "weak limit: Dir(γ/K + mₖ)")}];
+  bet2 [fillcolor="{VIOLET_BG}", color="{VIOLET}", label={lab("direct, beam: exact HDP", "Dir(m₁, m₂, …, γ), the rest", "broken off when it is needed")}];
+  row [label={lab("5  transition rows", "Πⱼ ~ Dir(S((1−ρ)β + ρδⱼ) + nⱼ)", "finite: Dir(1 + nⱼ), no steps 2–4")}];
+  emi [label={lab("6  emissions", "(μₖ, σₖ²) ~ NIG,  leaves (aₖ, sₖ²) ~ NIG")}];
+  keep [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("draw kept", "after burn-in, thinned")}];
+  hyp -> beta; hyp -> bet2; beta -> row; bet2 -> row;
+  {{ rank=same; beta; bet2; }}
+  {{ rank=same; row; emi; keep; }}
+  row -> emi -> keep;
+  emi -> start [label=" next sweep", constraint=false, color="{BLUE}", fontcolor="{BLUE}", style=dashed];
+}}
+"""
+
+
+# ---------------------------------------------------------------------------------- 13
+def exact_chain() -> str:
+    """How the properties of the filter learner's sampler are computed instead of estimated."""
+    return f"""digraph ex {{
+{HEADER}
+  rankdir=TB; nodesep=0.26; ranksep=0.38; newrank=true;
+  label=<<B>The sampler written down: from a gallery to every property of its Markov chain</B>>; labelloc=t; fontsize=13;
+  d [fillcolor="{DATA_BG}", label={lab("gallery of J pairs", "amplitudes Y and precisions W, J × 7 bins")}];
+  e [label={lab("evidence of the 127 sets of bins", "p(Y in one level), NIG closed form")}];
+  h [label={lab("prior of the 877 partitions", "weak-limit HDP-HMM, α and γ", "integrated on a grid")}];
+  t [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("posterior π on 877 partitions", "also with the likelihood", "raised to a power b")}];
+  p [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("seven updates P₁ … P₇", "bin t redrawn given the other six:", "projections, sparse, reversible")}];
+  k [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("one sweep K = P₁ P₂ … P₇", "877 × 877, not reversible;", "random order: reversible")}];
+  q [fillcolor="{VIOLET_BG}", color="{VIOLET}", label={lab("split–merge moves", "two blocks joined or one", "divided in a single step")}];
+  a [fillcolor="{ORANGE_BG}", color="{ORANGE}", label={lab("coordinate ascent", "limit b → ∞: every update", "takes the best block")}];
+  m1 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("eigenvalues", "relaxation time")}];
+  m2 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("powers of K", "distance to π,", "mixing time")}];
+  m3 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("linear systems", "hitting times")}];
+  m4 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("Poisson equation", "variance of a", "run's average")}];
+  m5 [fillcolor="{OUT_BG}", color="{GREEN}", label={lab("local maxima", "and their basins")}];
+  r [fillcolor="{DATA_BG}", label={lab("repository's sampler", "4,000 runs from two starts,", "law after every sweep")}];
+  {{ rank=same; e; h; }}
+  d -> e -> t; h -> t; t -> p; p -> k; p -> a; t -> q [style=dashed]; q -> k [style=dashed, constraint=false];
+  {{ rank=same; p; q; }} {{ rank=same; k; a; }}
+  k -> m1; k -> m2; k -> m3; k -> m4; a -> m5;
+  {{ rank=same; m1; m2; m3; m4; m5; }}
+  r -> m2 [style=dashed, label=" compared", constraint=false]; m2 -> r [style=invis];
+}}
+"""
+
+
+# ---------------------------------------------------------------------------------- 14
+def process_family() -> str:
+    """Twelve synthetic processes: where each one departs from the plain hidden Markov model."""
+    box = lambda n, t, *l: f'{n} [label={lab(t, *l)}];'
+    return f"""digraph pf {{
+{HEADER}
+  rankdir=LR; nodesep=0.14; ranksep=0.50; newrank=true;
+  label=<<B>Twelve synthetic processes and the part of the model that each one stresses</B>>; labelloc=t; fontsize=13;
+  subgraph cluster_model {{ label=<<B>hidden Markov model assumed by every learner</B>>; style=rounded; color="{INK2}";
+    m1 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("number of states", "K")}];
+    m2 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("transitions", "zₜ ~ Π[zₜ₋₁, ·], the same at every t")}];
+    m3 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("dwell times", "geometric")}];
+    m4 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("emissions", "yₜ ~ N(μₖ, σₖ²)")}];
+    m5 [fillcolor="{BLUE_BG}", color="{BLUE}", label={lab("noise", "independent given the states")}];
+    m1 -> m2 -> m3 -> m4 -> m5 [style=invis];
+    {{ rank=same; m1; m2; m3; m4; m5; }}
+  }}
+  subgraph cluster_in {{ label=<<B>inside the model</B>>; style=rounded; color="{GREEN}"; fontcolor="{GREEN}";
+    node [fillcolor="{OUT_BG}", color="{GREEN}"];
+    {box("p1", "persistent", "4 states, self-transition 0.95")}
+    {box("p2", "fast switching", "states drawn independently")}
+    {box("p3", "cyclic", "states 2 and 4 emit the same law")}
+    {box("p4", "rare state", "1 % of the time")}
+    {box("p5", "overlapping states", "neighbours 1.2 s.d. apart")}
+    {box("p6", "eight states", "new sparse matrix each time")}
+    {box("p7", "drawn from the HDP", "parameters from the prior itself")}
+    {box("p8", "left to right", "20 short sequences, absorbing end")}
+  }}
+  subgraph cluster_out {{ label=<<B>outside the model</B>>; style=rounded; color="{ORANGE}"; fontcolor="{ORANGE}";
+    node [fillcolor="{ORANGE_BG}", color="{ORANGE}"];
+    {box("q1", "drifting transitions", "self-transition 0.99 → 0.60")}
+    {box("q2", "semi-Markov dwell times", "1 + Poisson(19) steps")}
+    {box("q3", "heavy-tailed noise", "Student t, 3 degrees of freedom")}
+    {box("q4", "autocorrelated noise", "AR(1), coefficient 0.7")}
+  }}
+  edge [dir=none];
+  p6 -> m1; p7 -> m1; p1 -> m2; p2 -> m2; p3 -> m2; p8 -> m2; p4 -> m4; p5 -> m4;
+  m2 -> q1; m3 -> q2; m4 -> q3; m5 -> q4;
+}}
+"""
+
+
+# ---------------------------------------------------------------------------------- 15
+def wavelet_forest_png() -> None:
+    """Quad-tree of the wavelet coefficients (one orientation) and the chains that the method cuts out of it."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    from matplotlib.patches import Polygon
+    plt.rcParams.update({"font.family": "DejaVu Sans"})
+    fig, axes = plt.subplots(1, 2, figsize=(12.6, 6.6), gridspec_kw={"width_ratios": [1.3, 1.0], "wspace": 0.06})
+    # planes in an oblique projection: (column, row) of a unit square -> page
+    H = {3: 9.0, 2: 6.35, 1: 3.55, 0: 0.35}
+    W, sh, tl = 6.6, 0.42, 0.34
+    P = lambda l, x, y: (W * (x - 0.5) + sh * W * (y - 0.5), H[l] - tl * W * (y - 0.5))
+    ax = axes[0]
+    n = {3: 2, 2: 4, 1: 8, 0: 16}
+    name = {3: "level 3", 2: "level 2", 1: "level 1", 0: "level 0"}
+    col = {3: "#d5e6fb", 2: "#d5e6fb", 1: "#d5e6fb", 0: "#dff2e3"}
+    rng = np.random.default_rng(12)
+    # one hidden Markov tree with three states, drawn from the root down
+    A = np.array([[0.88, 0.12, 0.0], [0.12, 0.74, 0.14], [0.0, 0.26, 0.74]])
+    z = {3: np.array([[2, 0], [1, 1]])}
+    for l in (2, 1, 0):
+        up = np.repeat(np.repeat(z[l + 1], 2, 0), 2, 1) if l else z[1]
+        z[l] = np.array([[rng.choice(3, p=A[v]) for v in r] for r in up])
+    sc = ["#9cc3f5", "#f2a600", "#ec4647"]
+    for l in (0, 1, 2, 3):
+        m = n[l] if l else 8                                           # level 0: one leaf (2 x 2 block) per level-1 node
+        for r in range(m):
+            for c in range(m):
+                q = [P(l, (c + a) / m, (r + b) / m) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                on = r < m // 2 and c < m // 2
+                ax.add_patch(Polygon(q, closed=True, facecolor=col[l], edgecolor="white" if l else "#a9cfb0", lw=1.0, alpha=1.0 if on else 0.55, zorder=1))
+        q = [P(l, a, b) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        ax.add_patch(Polygon(q, closed=True, fill=False, edgecolor=BLUE if l else GREEN, lw=1.2, zorder=2))
+        x, y = P(l, 1.0, 0.5)
+        ax.text(x + 1.75, y + 0.05, f"{name[l]}", fontsize=11, fontweight="bold", color=INK, va="center")
+        ax.text(x + 1.75, y - 0.42, "log₂(1 + |W|) observed" if l else "2 × 2 values w per leaf,\nw = gain · t + noise,\nhidden", fontsize=9, color=INK2, va="center" if l else "top")
+    cen = lambda l, r, c: P(l, (c + 0.5) / (n[l] if l else 8), (r + 0.5) / (n[l] if l else 8))
+    for l in (3, 2, 1):                                                # edges of the tree below the first level-3 node
+        k = n[l] // 2
+        for r in range(k):
+            for c in range(k):
+                kids = [(2 * r + a, 2 * c + b) for a in (0, 1) for b in (0, 1)] if l > 1 else [(r, c)]
+                for a, b in kids:
+                    (x0, y0), (x1, y1) = cen(l, r, c), cen(l - 1, a, b)
+                    ax.plot([x0, x1], [y0, y1], color="#7a7a7a", lw=1.0 if l > 1 else 0.7, zorder=3, alpha=0.9)
+    for l in (3, 2, 1, 0):
+        k = (n[l] if l else 8) // 2
+        for r in range(k):
+            for c in range(k):
+                x, y = cen(l, r, c)
+                ax.scatter([x], [y], s={3: 190, 2: 105, 1: 52, 0: 34}[l], color=sc[z[l][r, c]], edgecolor="white", lw=0.9, zorder=4, marker="o" if l else "s")
+    ax.set_title("Hidden Markov tree: every coefficient is one node", fontsize=12, color=INK)
+    ax.set_xlim(-5.3, 7.9)
+    ax.set_ylim(-1.6, 10.9)
+    # ---- chains
+    ax = axes[1]
+    lev = [9.0, 6.35, 3.55, 0.35]
+    show = [(0, 0), (0, 1), (1, 0), (1, 1), (2, 2), (2, 3), (3, 2), (3, 3)]
+    for i, (r, c) in enumerate(show):
+        x = 0.7 + i * 0.86
+        st = [z[3][0, 0], z[2][r // 2, c // 2], z[1][r, c], z[0][r, c]]
+        ax.plot([x, x], [lev[0], lev[3]], color="#7a7a7a", lw=1.0, zorder=1)
+        for k, v in enumerate(st):
+            ax.scatter([x], [lev[k]], s=[190, 105, 52, 34][k], color=sc[v], edgecolor="white", lw=0.9, zorder=3, marker="o" if k < 3 else "s")
+    x0, x1 = 0.7, 0.7 + 7 * 0.86
+    ax.annotate("", xy=(x0 - 0.3, 9.62), xytext=(x1 + 0.3, 9.62), arrowprops=dict(arrowstyle="|-|", color=RED, lw=1.2, mutation_scale=4))
+    ax.text((x0 + x1) / 2, 9.85, "one coefficient, counted 16 times", ha="center", fontsize=9.5, color=RED)
+    for a in (0, 4):
+        ax.annotate("", xy=(0.7 + a * 0.86 - 0.3, 6.95), xytext=(0.7 + (a + 3) * 0.86 + 0.3, 6.95), arrowprops=dict(arrowstyle="|-|", color=RED, lw=1.2, mutation_scale=4))
+        ax.text(0.7 + (a + 1.5) * 0.86, 7.28, "one, counted 4 times", ha="center", va="center", fontsize=9.5, color=RED, zorder=5,
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
+    ax.text((x0 + x1) / 2, -0.75, "one chain 3 → 2 → 1 → 0 per level-1 coefficient\n(8 of the 16 shown)", ha="center", va="center", fontsize=9.5, color=INK2)
+    ax.set_title("Chains of the method: independent paths through the tree", fontsize=12, color=INK)
+    ax.set_xlim(-0.2, 7.6)
+    ax.set_ylim(-1.6, 10.9)
+    from matplotlib.lines import Line2D
+    axes[0].legend(handles=[Line2D([], [], marker="o", lw=0, ms=9, color=c, label=t) for c, t in zip(sc, ("state 1: small coefficients", "state 2: medium", "state 3: large"))],
+                   loc="lower left", bbox_to_anchor=(0.0, -0.08), ncols=3, frameon=False, fontsize=9.5, handletextpad=0.3, columnspacing=1.2)
+    for a in axes:
+        a.axis("off")
+    save(fig, "wavelet_forest", dpi=170, bbox_inches="tight")
+    print("wrote wavelet_forest")
+
+
+
 def main() -> None:
     render("pipeline_overview", pipeline_overview())
     render("filter_bank", filter_bank())
@@ -469,6 +761,12 @@ def main() -> None:
     render("gibbs_workflow", gibbs_workflow())
     render("dp_hierarchy", dp_hierarchy())
     render("filter_design_workflow", filter_design_workflow())
+    render("stochastic_study", stochastic_study())
+    render("one_pass_four_ways", one_pass_four_ways())
+    render("sampler_family", sampler_family())
+    render("exact_chain", exact_chain())
+    render("process_family", process_family())
+    wavelet_forest_png()
 
 
 if __name__ == "__main__":

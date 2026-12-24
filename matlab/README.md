@@ -12,6 +12,8 @@ Function-by-function MATLAB counterpart of the Python package (base MATLAB, no t
 >> demo_dirichlet_processes   % docs/11: stick breaking, CRP, CRT, weak limit, HDP-HMM prior
 >> demo_wavelet_design        % docs/12: cascade, vanishing moments, coefficient design
 >> demo_effect_gallery        % docs/13: the stages of the method on the extended images
+>> demo_inference_engines     % docs/14: exact posterior of the filter learner, EM, small-variance asymptotics
+>> demo_stochastic            % docs/16-17: the sampler as a Markov chain, Gibbs against EM on a sequence
 >> run_all_tests          % parity with Python (golden vectors), properties, smoke test
 ```
 
@@ -28,9 +30,10 @@ dh_save_model(model, 'my_model.mat');
 | Folder | Contents |
 |---|---|
 | `core/` | random numbers (`DhRng`), filters, matrix 2D-DWT, imresize, trans-band computation, HDP-HMM (`DhHdpHmm`), filter learning, inter-scale model, training, interpolation, datasets, model files; MCMC diagnostics (`dh_mcmc_diagnostics`), Dirichlet-process and wavelet side examples (`dh_dp`, `dh_wavelet_tools`) |
+| `inference/` | exact posterior of the filter learner by enumeration, Baum–Welch EM, small-variance asymptotics; forest sampler and EM for sequences and quad-trees (`dh_forest_*`), the sampler as a Markov chain (`dh_partition_chain`) |
 | `metrics/` | PSNR, SSIM, phase congruency, FSIM, EPSNR and sub-band EPSNR |
 | `baselines/` | nearest, bilinear, bicubic, Lanczos-3, Daub-8 wavelet zero padding |
-| `demos/` | quick start, walkthrough, full evaluation; side examples of chapters 10–13 (Gibbs sampling, Dirichlet processes, wavelet design, effect gallery) |
+| `demos/` | quick start, walkthrough, full evaluation; demos of chapters 10–17 (Gibbs sampling, Dirichlet processes, wavelet design, effect gallery, inference engines, stochastic processes) |
 | `tests/` | `run_all_tests`, golden-vector parity tests (`golden/*.mat` written by `python/scripts/make_golden.py`), property tests, smoke test |
 
 Python and MATLAB share the portable random number generator and its consumption order, so a

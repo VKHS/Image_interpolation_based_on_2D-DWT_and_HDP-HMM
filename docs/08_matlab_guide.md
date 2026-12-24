@@ -36,6 +36,7 @@ the top of the demo to train the model in MATLAB instead.
 | HDP-HMM | `DhHdpHmm` (handle class: `sweep`, `sweep_shared_collapsed`, `ffbs`, `sample_tables`, `sample_emissions`, `sample_hyper`, `crp_seat`, `init_params_from_assignment`), `dh_nig_log_evidence`, `dh_nig_log_evidence_w` |
 | random numbers | `DhRng(seed)` (`uniform`, `normal`, `log_gamma`, `gamma`, `beta`, `dirichlet`), `dh_categorical` |
 | inference engines (chapter 14) | `P = dh_inf_problem(Y, W, prior)`; `post = dh_exact_posterior(P, 'model', 'weak-limit' \| 'hdp', 'hyper', 'integrate' \| 'fixed')` (all Bell(7) partitions, α and γ integrated on a grid); `dh_em_fit(P, K, DhRng(seed))` (Baum–Welch, MAP emissions); `dh_sva_cost`, `dh_sva_exact` (small-variance asymptotics); `dh_set_partitions`, `dh_franchise_terms`, `dh_log_prior_partition`, `dh_forward_backward` |
+| Gibbs sampling and EM on a forest (chapters 16–18) | `parent` (n × 1, `parent(i) < i`, 0 = root) describes sequences and quad-trees; `st = dh_forest_start(parent, y, z, K, prior)`; `[st, tr] = dh_forest_gibbs(parent, y, st, prior, sweeps, DhRng(seed), 'sticky', false, 'leaf', [])` (blocked weak-limit HDP-HMM); `[st, trace, G] = dh_forest_em(parent, y, st, prior, max_iter, tol)`; `dh_forest_upward`, `dh_forest_loglik`; `ch = dh_partition_chain(ex.log_weights)` (877 × 877 transition matrix, eigenvalue, hitting times, distance to the posterior, CLT variance) |
 | metrics | `dh_psnr`, `dh_ssim`, `dh_fsim`, `dh_phase_congruency`, `dh_edge_metrics('epsnr' \| 'mask' \| 'pool' \| 'subband', ...)` |
 | baselines | `dh_baseline('nearest' \| 'bilinear' \| 'bicubic' \| 'lanczos3' \| 'wzp_db8' \| 'wzp_db8sym', lr)`, `dh_imresize` |
 
@@ -55,13 +56,14 @@ Python.
 | `demo_wavelet_design` | chapter 12: cascade algorithm, vanishing moments, five coefficient designs on the fold-A test images, ramp error and noise gain, filter-bank distortion |
 | `demo_effect_gallery` | chapter 13: the stages of the method on the ten extended images with the bundled model, and the `cell` control |
 | `demo_inference_engines` | chapter 14: the fold-A gallery (30 pairs), its exact posterior over the 877 partitions of the bins (weak limit and HDP), EM with K chosen by BIC, and the global minimum of the small-variance-asymptotics objective — the same numbers as Python (log p(Y) = 408.863, P(bins 6, 7 tied) = 0.963) |
+| `demo_stochastic` | chapters 16–17: the filter learner's sampler as a Markov chain on 877 partitions (relaxation time, hitting times, distance to the posterior), and one hidden Markov sequence learned by the blocked Gibbs sampler and by EM from the same start |
 
 The four demos of chapters 10–13 print the Python values of the chapters next to their own; they
 use the side-example functions `dh_mcmc_diagnostics`, `dh_dp` and `dh_wavelet_tools` (base MATLAB).
 
 ## 8.4 Tests
 
-`run_all_tests` runs thirteen test groups and prints `PASS`/`FAIL` per group:
+`run_all_tests` runs fourteen test groups and prints `PASS`/`FAIL` per group:
 
 * **Golden-vector parity** (`test_*_golden`): the MATLAB result of every module is compared with
   vectors written by the Python implementation ([`python/scripts/make_golden.py`](../python/scripts/make_golden.py),
@@ -72,6 +74,10 @@ use the side-example functions `dh_mcmc_diagnostics`, `dh_dp` and `dh_wavelet_to
   priors, the exact posterior (partition law, log evidence, amplitude moments, co-assignment, α and γ),
   one EM run with the portable generator and the small-variance-asymptotics objective of every partition
   against Python (tolerance 10⁻⁸–10⁻¹¹; the partitions and the SVA minimiser exactly).
+* **Stochastic processes** (`test_stochastic_golden`): 20 sweeps of the forest sampler, blocked with
+  regression leaves and sticky, state by state against Python; 12 EM iterations on the same forest; the
+  exact partition chain: transition probabilities, second eigenvalue, hitting times, distance to the
+  posterior and the variance constant of the central limit theorem (tolerance 10⁻⁷–10⁻¹³).
 * **Properties** (`test_properties`): perfect reconstruction (Haar in symmetric mode, Daub-8 in
   periodic mode), near-perfect reconstruction with the symmetrised Daub-8, orientation of LH/HL,
   WZP of a constant, antisymmetric QMF, CPCF exact on quadratics, the quarter-offset grid.

@@ -1,0 +1,33 @@
+digraph ways {
+
+  graph [fontname="DejaVu Sans", fontsize=11, color="#666666", fontcolor="#191919", bgcolor="white",
+         pad=0.25, nodesep=0.35, ranksep=0.38];
+  node  [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor=white,
+         color="#666666", fontcolor="#191919", penwidth=1.1, margin="0.14,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9, color="#7a7a7a", fontcolor="#666666", arrowsize=0.7, penwidth=1.1];
+
+  rankdir=TB; nodesep=0.28; ranksep=0.40; newrank=true;
+  label=<<B>One upward pass, four ways down</B><BR/><FONT POINT-SIZE="10" COLOR="#666666">hidden Markov model on a forest: sequences (one child per node) and wavelet quad-trees (four children)</FONT>>;
+  labelloc=t; fontsize=13;
+  theta [fillcolor="#f4f4f4", label=<<B>parameters θ of pass s</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">π₀, Π, (μₖ, σₖ²), leaves (aₖ, sₖ²);</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">Gibbs also β, S, ρ, γ</FONT>>];
+  data [fillcolor="#f4f4f4", label=<<B>data on a forest</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">one observation yᵢ per node,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">leaves of a wavelet tree: pairs (w, t)</FONT>>];
+  up [fillcolor="#e8f1fc", color="#257de0", label=<<B>upward pass, children to parents</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">Bᵢ(k) = p(yᵢ | k) · ∏ over the children j of Σₗ Π[k, l] Bⱼ(l)</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">at the roots: log p(y | θ)</FONT>>];
+  draw [fillcolor="#e8f1fc", color="#257de0", label=<<B>draw</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">zᵢ ~ Π[state of the parent, ·] Bᵢ</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">one random configuration</FONT>>];
+  avg [fillcolor="#fdeee5", color="#f47230", label=<<B>average</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">P(zᵢ = k | y),  E[nⱼₖ | y]</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">expected counts</FONT>>];
+  mx [fillcolor="#fdeee5", color="#f47230", label=<<B>maximise</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">most probable configuration</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(Viterbi)</FONT>>];
+  g [fillcolor="#e8f1fc", color="#257de0", label=<<B>Gibbs sampling</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">θ drawn: tables → β → rows ~ Dir,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">(μₖ, σₖ²) ~ NIG, concentrations</FONT>>];
+  se [fillcolor="#efecfc", color="#6a4ce2", label=<<B>stochastic EM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">θ at its mode</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">given the drawn z</FONT>>];
+  em [fillcolor="#fdeee5", color="#f47230", label=<<B>EM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">θ at the mode of</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">E[log p(y, z | θ)]</FONT>>];
+  he [fillcolor="#fdeee5", color="#f47230", label=<<B>hard EM</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">θ at its mode</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">given the best z</FONT>>];
+  rg [fillcolor="#e7f5ea", color="#008a17", label=<<B>Markov chain on (z, θ)</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">stationary law = posterior</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">result: average over the draws</FONT>>];
+  rs [fillcolor="#e7f5ea", color="#008a17", label=<<B>Markov chain on θ</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">fluctuates around a mode</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">with spread ~ 1/√n</FONT>>];
+  re [fillcolor="#e7f5ea", color="#008a17", label=<<B>deterministic map</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">fixed points = stationary points,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">contraction = missing information</FONT>>];
+  rh [fillcolor="#e7f5ea", color="#008a17", label=<<B>deterministic, finite</B><BR/><FONT POINT-SIZE="9" COLOR="#666666">ends in one configuration,</FONT><BR/><FONT POINT-SIZE="9" COLOR="#666666">biased when states overlap</FONT>>];
+  theta -> up; data -> up;
+  { rank=same; data -> theta [style=invis]; }
+  up -> draw; up -> avg; up -> mx;
+  draw -> g; draw -> se; avg -> em; mx -> he;
+  g -> rg; se -> rs; em -> re; he -> rh;
+  { rank=same; draw; avg; mx; } { rank=same; g; se; em; he; } { rank=same; rg; rs; re; rh; }
+  g:e -> theta:e [label=" pass s + 1\n (all four) ", color="#257de0", fontcolor="#257de0", constraint=false, style=dashed];
+}

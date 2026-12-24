@@ -5,7 +5,7 @@ function post = dh_exact_posterior(P, varargin)
 %   Mirror of python inference.exact.ExactEnumeration (docs/14, Sect. 14.2): transition rows, global
 %   weights and emissions are integrated out in closed form; alpha and gamma are integrated on a
 %   logarithmic grid (trapezoid rule in log alpha, log gamma) or held fixed.
-%   Fields: partitions (B x T, 0-based labels), weights (B x 1), log_evidence, amp_mean, amp_sd,
+%   Fields: partitions (B x T, 0-based labels), weights, log_weights (B x 1), log_evidence, amp_mean, amp_sd,
 %   coassign, n_states, alpha (mean, s.d.), gamma (mean, s.d.), and the alpha-gamma posterior.
 o = struct('model', 'weak-limit', 'hyper', 'integrate', 'alpha', 1, 'gamma', 1, 'grid', 81, ...
            'lo', 1e-4, 'hi', 50);
@@ -33,7 +33,8 @@ if strcmp(o.hyper, 'integrate')
         joint(b, :, :) = dh_log_prior_partition(dh_franchise_terms(parts(b, :)), A, G, K) + base + lev(b);
     end
     logZ = lse(joint(:));
-    w = exp(lse_dims(joint, [2 3]) - logZ);
+    lw = lse_dims(joint, [2 3]) - logZ;
+    w = exp(lw);
     pag = exp(reshape(lse_dims(joint, 1), numel(a), numel(g)) - logZ);
     pa = sum(pag, 2);
     pgm = sum(pag, 1)';
@@ -49,12 +50,14 @@ else
     end
     joint = lp + lev;
     logZ = lse(joint);
-    w = exp(joint - logZ);
+    lw = joint - logZ;
+    w = exp(lw);
     post.alpha = [o.alpha, 0];
     post.gamma = [o.gamma, 0];
 end
 post.partitions = parts;
 post.weights = w(:);
+post.log_weights = lw(:);
 post.log_evidence = logZ;
 post.log_evidence_partition = lev;
 [post.amp_mean, post.amp_sd, post.coassign, post.n_states] = summarize(P, parts, post.weights);

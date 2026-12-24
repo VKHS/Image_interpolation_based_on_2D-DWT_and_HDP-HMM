@@ -5,7 +5,7 @@ Because both implementations use the same portable random number generator and
 consume it in the same order, even the Gibbs sampler is compared sweep by sweep.
 
 Run from the repository root:  python python/scripts/make_golden.py   (inference engines only:
-python python/scripts/make_golden.py inference)
+python python/scripts/make_golden.py inference; the study of chapters 16-18 only: ... stochastic)
 """
 
 from __future__ import annotations
@@ -14,8 +14,11 @@ import copy
 import sys
 from pathlib import Path
 
-import numpy as np
-import scipy.io as sio
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _environment  # noqa: E402,F401  (before NumPy: runs repeat bit for bit)
+
+import numpy as np  # noqa: E402
+import scipy.io as sio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
@@ -250,12 +253,63 @@ def inference_golden() -> None:
          sva_argmin=parts[int(np.argmin(costs))].astype(float))
 
 
+def stochastic_golden() -> None:
+    """Forest sampler, EM on a forest and the exact partition chain (docs/16-18) for the MATLAB counterparts."""
+    from dwt_hdphmm.inference.core import Problem
+    from dwt_hdphmm.inference.synthetic import FILTER_PRIOR
+    from dwt_hdphmm.stochastic import chain as C
+    from dwt_hdphmm.stochastic.forest import Forest, Observations, Prior
+    from dwt_hdphmm.stochastic.reference import blocked_sweep, em_step
+    from dwt_hdphmm.stochastic.samplers import initial_state
+    r = np.random.default_rng(7)
+    parent = np.array([-1, 0, 0, 0, 0, 1, 1, 2, 3, 3, -1, 10, 10, 11, 12, 13])
+    y = np.round(r.normal(size=parent.size) * 1.5, 6)
+    y[4] = np.nan
+    t, w = np.round(r.normal(size=(parent.size, 4)), 6), np.round(r.normal(size=(parent.size, 4)), 6)
+    on = np.isin(np.arange(parent.size), (5, 14, 15))
+    stt, stw, sww = (np.where(on, a.sum(axis=1), np.nan) for a in (t * t, t * w, w * w))
+    prior, K = Prior(), 5
+    out = {"parent": parent + 1.0, "y": y, "stt": stt, "stw": stw, "sww": sww, "z0": np.arange(parent.size) % 3 + 1.0,
+           "prior": {k: float(v) for k, v in prior.__dict__.items()}}
+    for tag, sticky, leaf in (("blocked", False, True), ("sticky", True, False)):
+        obs = Observations(Forest(parent), y, *((stt, stw, sww, 4) if leaf else ()))
+        st = initial_state(obs, K, prior, np.arange(parent.size) % 3, hyper=(1.0, 0.3 if sticky else 0.0, 1.0))
+        keep = {k: np.array(getattr(st, k), dtype=float, copy=True) for k in ("hyper", "beta", "pi0", "Pi", "mu", "sig2", "ra", "rs2")}
+        rng, Z, ll = PortableRNG(2022), [], []
+        for _ in range(20):
+            ll.append(blocked_sweep(obs, st, prior, rng, sticky))
+            Z.append(st.z + 1.0)
+        out |= {f"{tag}_{k}": v for k, v in keep.items()}
+        out |= {f"{tag}_Z": np.array(Z).T, f"{tag}_ll": np.array(ll), f"{tag}_mu_end": st.mu, f"{tag}_Pi_end": st.Pi, f"{tag}_hyper_end": st.hyper}
+    obs = Observations(Forest(parent), y)
+    st = initial_state(obs, 3, prior, np.arange(parent.size) % 3)
+    out |= {f"em_{k}0": np.array(getattr(st, k), dtype=float, copy=True) for k in ("pi0", "Pi", "mu", "sig2")}
+    q, tr = (st.pi0, st.Pi, st.mu, st.sig2), []
+    for _ in range(12):
+        *q, ll = em_step(obs, *q, prior)
+        tr.append(ll)
+    out |= {"em_pi0": q[0], "em_Pi": q[1], "em_mu": q[2], "em_sig2": q[3], "em_trace": np.array(tr)}
+    # exact chain of a small gallery
+    Y = np.round(np.array([1.0, 1.0, 1.02, 1.04, 0.5, 0.45, 0.4]) + 0.05 * r.normal(size=(3, 7)), 6)
+    pb = Problem(Y, np.ones_like(Y), FILTER_PRIOR)
+    lp = C.log_target(pb)
+    ch = C.PartitionChain(lp)
+    Km = ch.kernel()
+    seed, top = ch.index([0, 0, 0, 0, 1, 1, 1]), int(np.argmax(ch.pi))
+    f = ch.parts.max(axis=1) + 1.0
+    save("golden_stochastic", **out, pc_Y=Y, pc_W=np.ones_like(Y), pc_cfg=cfg_dict(FILTER_PRIOR), pc_log_pi=lp, pc_lambda2=ch.second_systematic(),
+         pc_seed=seed + 1.0, pc_top=top + 1.0, pc_hit=C.hitting_times(Km, np.arange(ch.size) == top), pc_tv=ch.tv_profile([seed], 8)[0],
+         pc_row=Km[seed], pc_variance=C.asymptotic_variance(Km, ch.pi, f)[0])
+
+
 if __name__ == "__main__":
     # python make_golden.py                 every golden file
     # python make_golden.py hdphmm ...      only golden_hdphmm.mat, ... (names without the golden_ prefix)
     names = sys.argv[1:]
     ONLY.update(f"golden_{n}" for n in names)
-    if names != ["inference"]:
+    if not names or set(names) - {"inference", "stochastic"}:
         main()
     if not names or "inference" in names:
         inference_golden()
+    if not names or "stochastic" in names:
+        stochastic_golden()
